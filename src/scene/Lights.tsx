@@ -31,8 +31,9 @@ export function Lights() {
   })
   return (
     <>
-      <hemisphereLight args={['#fff6e6', '#b9dca0', 1.15]} />
-      <directionalLight ref={sun} color="#fff1d8" intensity={1.25} castShadow />
+      {/* Himmel leicht kühl, Sonne warm: so werden Schatten bläulich statt grau */}
+      <hemisphereLight args={['#e9f0ff', '#c8bde6', 2.15]} />
+      <directionalLight ref={sun} color="#fff0d2" intensity={1.45} castShadow />
     </>
   )
 }

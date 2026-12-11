@@ -337,7 +337,31 @@ button {
   place-items: center;
 }
 
+.slam-paper {
+  position: absolute;
+  inset: 8px -18px;
+  border-radius: 22px;
+  background: var(--creme);
+  background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgba(107, 84, 52, 0.07) 23px 24px);
+  box-shadow: 0 5px 0 rgba(107, 84, 52, 0.16), 0 18px 40px rgba(40, 70, 110, 0.25);
+  opacity: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.slam-paper-title {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0.55;
+  padding: 0 14px;
+  text-align: center;
+}
+
 .slam-stamp {
+  position: relative;
   opacity: 0;
   filter: drop-shadow(0 6px 14px rgba(255, 248, 228, 0.9));
 }

@@ -12,12 +12,18 @@ export function StampSlam() {
   const reduced = useGame((s) => s.settings.reducedMotion)
   const stampRef = useRef<HTMLDivElement>(null)
   const dotsRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
   const item = slam ? journal.items.find((i) => i.id === slam.itemId) : null
 
   useEffect(() => {
     if (!slam || !stampRef.current) return
     const el = stampRef.current
     const timers: number[] = []
+    const paper = cardRef.current?.querySelector('.slam-paper') as HTMLElement | null
+    paper?.animate(
+      [{ transform: 'translateY(60px) rotate(6deg) scale(0.7)', opacity: 0 }, { transform: 'rotate(-2deg) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'rotate(-2deg)', opacity: 1 }],
+      { duration: 300, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'forwards' },
+    )
     const slamIn = el.animate(
       reduced
         ? [{ opacity: 0 }, { opacity: 1 }]
@@ -27,17 +33,18 @@ export function StampSlam() {
             { transform: 'scale(0.86) rotate(-6deg)', opacity: 1, offset: 0.82 },
             { transform: 'scale(1) rotate(-8deg)', opacity: 1 },
           ],
-      { duration: reduced ? 200 : 420, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' },
+      { duration: reduced ? 200 : 420, delay: 220, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' },
     )
     timers.push(
       window.setTimeout(() => {
         stampThud()
         dotsRef.current?.classList.add('burst')
-      }, reduced ? 100 : 340),
+      }, reduced ? 320 : 560),
     )
     slamIn.finished
       .then(() => new Promise((r) => timers.push(window.setTimeout(r, 750))))
       .then(() => {
+        paper?.animate([{ opacity: 1 }, { transform: 'translateY(30px) rotate(-6deg) scale(0.9)', opacity: 0 }], { duration: 300, fill: 'forwards' })
         const target = document.getElementById('stamp-counter')?.getBoundingClientRect()
         const me = el.getBoundingClientRect()
         const dx = target ? target.left + target.width / 2 - (me.left + me.width / 2) : 0
@@ -62,7 +69,10 @@ export function StampSlam() {
   if (!slam || !item) return null
   return (
     <div className="slam-layer" key={slam.key}>
-      <div className="slam-card">
+      <div className="slam-card" ref={cardRef}>
+        <div className="slam-paper">
+          <span className="slam-paper-title">{item.title}</span>
+        </div>
         <div className="slam-dots" ref={dotsRef}>
           {Array.from({ length: 8 }, (_, i) => (
             <span key={i} style={{ ['--a' as string]: `${i * 45}deg` }} />

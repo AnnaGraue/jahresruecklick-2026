@@ -16,7 +16,7 @@ import { Stations } from './Stations'
 import { Water } from './Water'
 
 const debug = typeof location !== 'undefined' && location.search.includes('debug')
-if (debug) void exposeDebugHooks()
+if (debug) exposeDebugHooks()
 
 export function Scene() {
   return (

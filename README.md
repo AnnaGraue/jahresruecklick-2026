@@ -21,3 +21,21 @@ Alles, was Claude Code braucht, um dein Jahr als gemütliches Handyspiel zu baue
 - Die Daten enthalten Privates (Gesundheit, Freundschaften). Repo privat halten; online nur mit Passwortschutz.
 - Stil: gemütlich wie Insel-Spiele, aber alles eigen – keine Nintendo-Inhalte.
 - Visuelle Vorlage für Farben und Stimmung: dein Reise-Journal auf claude.ai.
+
+## Entwickeln & Testen
+
+```bash
+npm install
+npm run dev -- --host      # Dev-Server; die „Network“-Adresse im selben WLAN auf dem iPhone öffnen
+npm run build              # fertige App in dist/
+```
+
+- `?debug` an die Adresse hängen zeigt fps, Draw Calls und Dreiecke.
+- Welche Monate schon Stationen zeigen, steht in `src/config.ts` (`CONTENT_MONTHS`).
+- Neue Wahrzeichen: Komponente in `src/scene/landmarks/`, Eintrag in `src/scene/Stations.tsx` (`LANDMARKS`) und Maße in `src/world/landmarkMeta.ts`.
+
+## Stand
+
+- **M0 – Grundgerüst**: Vite/React/R3F/PWA, Toon-Licht mit bläulichen Schatten, Insel mit Meer, Rolling-Log-Kamera.
+- **M1 – Januar**: Spielfigur läuft per Tippen, Haus in der Mitte, Januar mit Schnee, Fernsehturm (Berlin) und Herz (Stuttgart),
+  kleine Erinnerungen ums Haus, Sprechblase mit Schreibmaschinen-Text und Blips, Stempel mit Animation, Einstellungen.

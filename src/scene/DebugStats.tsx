@@ -1,5 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
+import { useGame } from '../store/game'
+import { stations } from '../world/layout'
+import { runtime } from '../world/runtime'
 
 /** Mit ?debug in der Adresse: fps, Draw Calls, Dreiecke */
 export function DebugStats() {
@@ -30,11 +33,6 @@ export function DebugStats() {
 }
 
 /** Nur mit ?debug: Zugriff für automatische Tests (Playwright) */
-export async function exposeDebugHooks() {
-  const [{ runtime }, { useGame }, { stations }] = await Promise.all([
-    import('../world/runtime'),
-    import('../store/game'),
-    import('../world/layout'),
-  ])
+export function exposeDebugHooks() {
   ;(window as unknown as Record<string, unknown>).__insel = { runtime, useGame, stations }
 }

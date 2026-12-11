@@ -5,7 +5,7 @@ import { toon } from '../materials/toon'
 import { HARBOR_HALF, SECTOR, bearing, pathDistance, seasonOf, type Season } from '../world/layout'
 
 const GROUND: Record<Season, string> = {
-  winter: '#eef4fb',
+  winter: '#f6f9ff',
   spring: '#a6dd7a',
   summer: '#86cc5e',
   autumn: '#d2c46a',

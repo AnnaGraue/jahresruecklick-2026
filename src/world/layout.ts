@@ -100,7 +100,7 @@ export const monthSigns = Array.from({ length: 12 }, (_, m) => {
 })
 
 export const SPAWN = (() => {
-  const p = polar(0, 9.6)
+  const p = polar(0, 13.2)
   return { x: p.x, z: p.z }
 })()
 

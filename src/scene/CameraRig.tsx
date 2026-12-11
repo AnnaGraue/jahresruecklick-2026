@@ -47,7 +47,15 @@ export function CameraRig() {
       const k = 1 - (runtime.introUntil - t) / 2.2
       const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
       runtime.camYaw = s.introFrom + wrap(START_YAW - s.introFrom) * e
-    } else if (!game.dialog && runtime.speed > 0.4) {
+    } else if (game.dialog) {
+      // Sprechblase: Kamera schwenkt etwas zur Seite, damit Figur und Wahrzeichen gut zu sehen sind
+      const sta = stationById.get(game.dialog.stationId)
+      if (sta) {
+        const toSta = Math.atan2(sta.x - p.x, sta.z - p.z)
+        const side = wrap(runtime.camYaw - toSta) >= 0 ? 0.5 : -0.5
+        runtime.camYaw += wrap(toSta + side - runtime.camYaw) * (1 - Math.exp(-2.5 * dt))
+      }
+    } else if (runtime.speed > 0.4) {
       const diff = wrap(runtime.playerYaw - runtime.camYaw)
       const follow = CAMERA.yawFollow * THREE.MathUtils.clamp(Math.cos(diff) + 0.35, 0, 1)
       runtime.camYaw += diff * (1 - Math.exp(-follow * dt))
@@ -57,8 +65,11 @@ export function CameraRig() {
     const dialogOpen = !!game.dialog
     s.focusMix = THREE.MathUtils.damp(s.focusMix, dialogOpen ? 1 : 0, 3, dt)
     const playing = game.phase === 'play'
-    const targetDist = playing ? THREE.MathUtils.lerp(CAMERA.distance, CAMERA.focusDistance, s.focusMix) : 10.5
-    const targetH = playing ? THREE.MathUtils.lerp(CAMERA.height, CAMERA.focusHeight, s.focusMix) : 4.4
+    const focusSta = game.dialog ? stationById.get(game.dialog.stationId) : null
+    const fDist = Math.max(CAMERA.focusDistance, (focusSta?.height ?? 0) * 1.15)
+    const fHeight = Math.max(CAMERA.focusHeight, (focusSta?.height ?? 0) * 0.5)
+    const targetDist = playing ? THREE.MathUtils.lerp(CAMERA.distance, fDist, s.focusMix) : 10.5
+    const targetH = playing ? THREE.MathUtils.lerp(CAMERA.height, fHeight, s.focusMix) : 4.4
     const targetLook = playing ? CAMERA.lookHeight : 2.4
     s.dist = THREE.MathUtils.damp(s.dist, targetDist, 2.2, dt)
     s.height = THREE.MathUtils.damp(s.height, targetH, 2.2, dt)
@@ -71,8 +82,8 @@ export function CameraRig() {
     // bei offener Sprechblase etwas zur Station hin schauen
     const sta = game.dialog ? stationById.get(game.dialog.stationId) : null
     if (sta) {
-      focus.set(sta.x, Math.min(sta.height * 0.4, 2.5), sta.z)
-      look.lerp(focus, 0.35 * s.focusMix)
+      focus.set(sta.x, sta.height * 0.45, sta.z)
+      look.lerp(focus, 0.45 * s.focusMix)
     }
     camera.lookAt(look)
 
