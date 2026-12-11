@@ -1,0 +1,764 @@
+{
+ "about": "Persönliches Jahr 2026 von Anna, aus Google Kalender + eigenen Ergänzungen. Privat behandeln.",
+ "kinds": {
+  "reise": "Reise",
+  "konferenz": "Konferenz/Training",
+  "lokal": "Zuhause erlebt (Mannheim/Rhein-Neckar)",
+  "meilenstein": "Meilenstein",
+  "schwer": "Schwere Zeit – leise, respektvoll darstellen, nie gamifizieren"
+ },
+ "today": "2026-12-11",
+ "home": "home",
+ "places": {
+  "home": {
+   "name": "Mannheim",
+   "sub": "Zuhause · Rhein-Neckar",
+   "lon": 8.466,
+   "lat": 49.488,
+   "country": "DE",
+   "landmark": "Haus mit rotem Dach (Zuhause)"
+  },
+  "berlin": {
+   "name": "Berlin",
+   "sub": "mit Eberswalde",
+   "lon": 13.405,
+   "lat": 52.52,
+   "country": "DE",
+   "landmark": "Fernsehturm mit blinkendem Licht"
+  },
+  "stuttgart": {
+   "name": "Stuttgart",
+   "lon": 9.183,
+   "lat": 48.776,
+   "country": "DE",
+   "landmark": "pochendes Herz (Leah)"
+  },
+  "karlsruhe": {
+   "name": "Karlsruhe",
+   "lon": 8.404,
+   "lat": 49.007,
+   "country": "DE",
+   "landmark": "Ruderboot (Arons Wettkampf) + Notenschlüssel (Konzert)"
+  },
+  "muenchen": {
+   "name": "München",
+   "lon": 11.582,
+   "lat": 48.135,
+   "country": "DE",
+   "landmark": "Discokugel mit Glitzer (Events mit Daniel)"
+  },
+  "nl": {
+   "name": "Amsterdam & Haarlem",
+   "lon": 4.8,
+   "lat": 52.37,
+   "country": "NL",
+   "landmark": "Windmühle mit drehenden Flügeln"
+  },
+  "chemnitz": {
+   "name": "Chemnitz & Moosheim",
+   "lon": 12.92,
+   "lat": 50.83,
+   "country": "DE",
+   "approx": true,
+   "landmark": "Lagerfeuer (Retreat Moosheim)"
+  },
+  "bcn": {
+   "name": "Barcelona & Girona",
+   "lon": 2.4,
+   "lat": 41.6,
+   "country": "ES",
+   "landmark": "Palme + Sonne (Geburtstag)"
+  },
+  "dbv": {
+   "name": "Dubrovnik",
+   "lon": 18.094,
+   "lat": 42.651,
+   "country": "HR",
+   "landmark": "Segelboot am Meer"
+  },
+  "gva": {
+   "name": "Genf",
+   "lon": 6.143,
+   "lat": 46.204,
+   "country": "CH",
+   "landmark": "oranges Zelt mit Fähnchen (Camping)"
+  },
+  "zrh": {
+   "name": "Zürich",
+   "lon": 8.541,
+   "lat": 47.377,
+   "country": "CH",
+   "landmark": "verschneiter Berg"
+  },
+  "fr": {
+   "name": "Frankreich",
+   "lon": 3.0,
+   "lat": 47.6,
+   "country": "FR",
+   "approx": true,
+   "landmark": "Feuerwerk (Silvester)"
+  }
+ },
+ "items": [
+  {
+   "id": 0,
+   "start": "2026-01-01",
+   "end": "2026-01-05",
+   "title": "Jahresstart in Berlin",
+   "text": "Das Jahr bei der Familie begonnen.",
+   "kind": "reise",
+   "place": "berlin",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 1,
+   "start": "2026-01-05",
+   "end": "2026-01-05",
+   "title": "Hörsturz in Berlin",
+   "text": "Danach mehrere Monate mit den Folgen zu kämpfen gehabt. Auch das hast du getragen.",
+   "kind": "schwer",
+   "place": "berlin",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 2,
+   "start": "2026-01-09",
+   "end": "2026-01-09",
+   "title": "Fotoshooting mit Lena",
+   "text": "Neue Bilder von dir.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 3,
+   "start": "2026-01-12",
+   "end": "2026-01-12",
+   "title": "Erster Tag bei Pathmate",
+   "text": "Neuer Job, neues Kapitel.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 4,
+   "start": "2026-01-14",
+   "end": "2026-01-14",
+   "title": "KI-Abend im TECHNOSEUM",
+   "text": "Vortrag: Wie KI die Arbeitswelt verändert.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 5,
+   "start": "2026-01-15",
+   "end": "2026-01-15",
+   "title": "Kick-off Digital Transformation",
+   "text": "Online-Programm neben der Uni gestartet.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 6,
+   "start": "2026-01-28",
+   "end": "2026-02-01",
+   "title": "Leah & Papa in Stuttgart",
+   "text": "Deine Schwester Leah ein letztes Mal vor ihrer Weltreise gesehen.",
+   "kind": "reise",
+   "place": "stuttgart",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 7,
+   "start": "2026-02-13",
+   "end": "2026-02-13",
+   "title": "Neu angemeldet in Ludwigshafen",
+   "text": "Neue Adresse, neuer Alltag.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 8,
+   "start": "2026-02-14",
+   "end": "2026-02-14",
+   "title": "Sauna, Planetarium & Kino",
+   "text": "Ein Tag zum Genießen.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 9,
+   "start": "2026-02-18",
+   "end": "2026-02-18",
+   "title": "Wave-Abend im flow",
+   "text": "Atmen, spüren, ankommen.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 10,
+   "start": "2026-03-02",
+   "end": "2026-03-02",
+   "title": "Grandbrother-Konzert",
+   "text": "Live-Musik in Karlsruhe.",
+   "kind": "reise",
+   "place": "karlsruhe",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 11,
+   "start": "2026-03-06",
+   "end": "2026-03-06",
+   "title": "Female Founders Night",
+   "text": "Im Schloss der Uni Mannheim.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 12,
+   "start": "2026-03-14",
+   "end": "2026-03-14",
+   "title": "Breakdance Battle",
+   "text": "Mitten im Geschehen.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 13,
+   "start": "2026-03-17",
+   "end": "2026-03-17",
+   "title": "START Rhein-Neckar",
+   "text": "Gründer:innen-Event im Rosengarten.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 14,
+   "start": "2026-03-19",
+   "end": "2026-03-22",
+   "title": "DeGPT-Jahrestagung",
+   "text": "Fachtagung in Berlin.",
+   "kind": "konferenz",
+   "place": "berlin",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 15,
+   "start": "2026-04-03",
+   "end": "2026-04-06",
+   "title": "Camping in Genf mit Hadi",
+   "text": "Zelt, See und ein paar freie Tage zu Ostern.",
+   "kind": "reise",
+   "place": "gva",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 16,
+   "start": "2026-04-09",
+   "end": "2026-04-09",
+   "title": "Q Summit",
+   "text": "Konferenz-Tag in Mannheim.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 17,
+   "start": "2026-04-12",
+   "end": "2026-04-13",
+   "title": "Event mit Daniel in München",
+   "text": "Mit dem Zug ab in den Süden.",
+   "kind": "reise",
+   "place": "muenchen",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 18,
+   "start": "2026-04-21",
+   "end": "2026-04-23",
+   "title": "Career Fair Uni Mannheim",
+   "text": "Drei Tage Netzwerken.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 19,
+   "start": "2026-05-16",
+   "end": "2026-05-16",
+   "title": "Janine zu Besuch",
+   "text": "Luisenpark-Tag.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 20,
+   "start": "2026-05-22",
+   "end": "2026-05-24",
+   "title": "Svastha Family Gathering",
+   "text": "Ein Wochenende mit deiner Community.",
+   "kind": "reise",
+   "place": null,
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 21,
+   "start": "2026-06-01",
+   "end": "2026-06-01",
+   "title": "Multi-Klausur geschafft",
+   "text": "Prüfungsphase gemeistert.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 22,
+   "start": "2026-06-03",
+   "end": "2026-06-07",
+   "title": "ICPR in Haarlem",
+   "text": "Internationale Psychedelika-Forschungskonferenz, Pub-Quiz und Afterparty in Ruigoord.",
+   "kind": "konferenz",
+   "place": "nl",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 23,
+   "start": "2026-06-12",
+   "end": "2026-06-29",
+   "title": "Psychedelic Summer School",
+   "text": "Gut zweieinhalb Wochen Amsterdam: lernen, Leute treffen, Flohmarkt, Konzerte.",
+   "kind": "konferenz",
+   "place": "nl",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 24,
+   "start": "2026-06-21",
+   "end": "2026-06-21",
+   "title": "Digital Transformation durchgezogen",
+   "text": "Ein halbes Jahr neben der Uni: KI, Leadership, Change Management und Digital Ethics.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 25,
+   "start": "2026-07-11",
+   "end": "2026-07-11",
+   "title": "CSD Mannheim",
+   "text": "Bunt und laut gefeiert.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 26,
+   "start": "2026-07-16",
+   "end": "2026-07-22",
+   "title": "Chemnitz & Moosheim",
+   "text": "Wochenende mit Taita Miguel, danach Chemnitz.",
+   "kind": "reise",
+   "place": "chemnitz",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 27,
+   "start": "2026-07-23",
+   "end": "2026-07-28",
+   "title": "Berlin & Eberswalde",
+   "text": "Taita Miguel in Berlin, Ausflug nach Eberswalde.",
+   "kind": "reise",
+   "place": "berlin",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 28,
+   "start": "2026-07-31",
+   "end": "2026-07-31",
+   "title": "Gutachten abgegeben",
+   "text": "Ein großes Stück Arbeit erledigt.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 29,
+   "start": "2026-08-07",
+   "end": "2026-08-09",
+   "title": "Zurück nach Moosheim",
+   "text": "Zweites Wochenende mit Taita Miguel.",
+   "kind": "reise",
+   "place": "chemnitz",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 30,
+   "start": "2026-08-16",
+   "end": "2026-08-24",
+   "title": "New Healing",
+   "text": "Eine Woche in Berlin.",
+   "kind": "reise",
+   "place": "berlin",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 31,
+   "start": "2026-08-31",
+   "end": "2026-08-31",
+   "title": "Prüfung Gesundheitspsychologie",
+   "text": "Zweite Prüfungsphase geschafft.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 32,
+   "start": "2026-09-07",
+   "end": "2026-09-07",
+   "title": "Start ambulantes Praktikum",
+   "text": "Rein in die Praxis.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 33,
+   "start": "2026-09-10",
+   "end": "2026-09-14",
+   "title": "World Ayahuasca Forum",
+   "text": "Barcelona & Girona, mit deinem Geburtstag mittendrin.",
+   "kind": "konferenz",
+   "place": "bcn",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 34,
+   "start": "2026-09-12",
+   "end": "2026-09-12",
+   "title": "Geburtstag in Spanien",
+   "text": "Ein neues Lebensjahr unter katalanischer Sonne.",
+   "kind": "meilenstein",
+   "place": "bcn",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 35,
+   "start": "2026-09-25",
+   "end": "2026-09-25",
+   "title": "DeGPT-Beitrag eingereicht",
+   "text": "Plus Bewerbung fürs Tagungsstipendium.",
+   "kind": "meilenstein",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 36,
+   "start": "2026-09-26",
+   "end": "2026-09-27",
+   "title": "Arons Ruder-Wettkampf",
+   "text": "Aron beim Rudern angefeuert, zwischen Karlsruhe und Stuttgart.",
+   "kind": "reise",
+   "place": "karlsruhe",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 37,
+   "start": "2026-10-01",
+   "end": "2026-10-05",
+   "title": "Urlaub in Dubrovnik",
+   "text": "Meer, Altstadt, durchatmen.",
+   "kind": "reise",
+   "place": "dbv",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 38,
+   "start": "2026-10-07",
+   "end": "2026-10-07",
+   "title": "Aerial Hammock ausprobiert",
+   "text": "Kopfüber in etwas Neues.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 39,
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "title": "The Parental Vogue Night",
+   "text": "Ein Abend voller Ballroom.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 40,
+   "start": "2026-10-22",
+   "end": "2026-10-25",
+   "title": "Tanzfestival Mannheim",
+   "text": "Vier Tage EinTanzHaus.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 41,
+   "start": "2026-10-25",
+   "end": "2026-10-25",
+   "title": "Museumstag",
+   "text": "Zeit für Kunst.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 42,
+   "start": "2026-11-02",
+   "end": "2026-11-02",
+   "title": "Zusammen mit Clemens",
+   "text": "Seit dem 2. November seid ihr ein Paar.",
+   "kind": "meilenstein",
+   "place": null,
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 43,
+   "start": "2026-11-05",
+   "end": "2026-11-08",
+   "title": "Event mit Daniel in München",
+   "text": "Wieder ein Wochenende mit Daniels Event.",
+   "kind": "reise",
+   "place": "muenchen",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 44,
+   "start": "2026-11-26",
+   "end": "2026-11-30",
+   "title": "ADEPT In-Person-Training",
+   "text": "Vier intensive Tage in der Meditatietuin in Amsterdam.",
+   "kind": "konferenz",
+   "place": "nl",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 45,
+   "start": "2026-12-04",
+   "end": "2026-12-04",
+   "title": "Kakao-Zeremonie in Schwetzingen",
+   "text": "Ein warmer Abend kurz vor Advent.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 46,
+   "start": "2026-12-08",
+   "end": "2026-12-09",
+   "title": "Pathmate-Workshop & Teamabend",
+   "text": "Zwei Tage mit dem ganzen Team.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 47,
+   "start": "2026-12-10",
+   "end": "2026-12-10",
+   "title": "Weihnachtsfeier am ZI",
+   "text": "Jahresabschluss mit den Kolleg:innen.",
+   "kind": "lokal",
+   "place": "home",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 48,
+   "start": "2026-12-11",
+   "end": "2026-12-11",
+   "title": "Heute: Zürich",
+   "text": "Du bist gerade unterwegs, während dieses Journal entsteht.",
+   "kind": "reise",
+   "place": "zrh",
+   "soon": false,
+   "year": 2026
+  },
+  {
+   "id": 49,
+   "start": "2026-12-17",
+   "end": "2026-12-18",
+   "title": "Höhlengang bei Clemens",
+   "text": "Kommt noch.",
+   "kind": "reise",
+   "place": null,
+   "soon": true,
+   "year": 2026
+  },
+  {
+   "id": 50,
+   "start": "2026-12-19",
+   "end": "2026-12-31",
+   "title": "Weihnachten & Rauhnächte in Berlin",
+   "text": "Mit Mama, danach Rauhnächte mit Momo.",
+   "kind": "reise",
+   "place": "berlin",
+   "soon": true,
+   "year": 2026
+  },
+  {
+   "id": 51,
+   "start": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "Silvester in Frankreich",
+   "text": "Der Start ins nächste Abenteuer.",
+   "kind": "reise",
+   "place": "fr",
+   "soon": true,
+   "year": 2026
+  }
+ ],
+ "people": {
+  "liebe": {
+   "name": "Clemens",
+   "seit": "2026-11-02"
+  },
+  "naeher": [
+   "Paul",
+   "Moritz",
+   "Lara",
+   "Richard"
+  ],
+  "abschied": [
+   "Tom",
+   "Lars"
+  ],
+  "hinweis": "Freund:innen als eigene, originale Inselbewohner gestalten. Tom & Lars: nur nach Rückfrage, leiser Ort statt Figur."
+ },
+ "stats": {
+  "erlebnisse": 48,
+  "orte": 10,
+  "laender": 5,
+  "laenderListe": [
+   "CH",
+   "DE",
+   "ES",
+   "HR",
+   "NL"
+  ],
+  "km": 13970.0,
+  "naechte": 75,
+  "konferenzen": 5,
+  "meilensteine": 11,
+  "tanz": 138,
+  "tanzStunden": 166,
+  "soma": 43
+ },
+ "timeHours": [
+  {
+   "cat": "Job: Pathmate & ZI",
+   "h": 593,
+   "n": 100
+  },
+  {
+   "cat": "Studium & Ausbildung",
+   "h": 279,
+   "n": 124
+  },
+  {
+   "cat": "Alltag & Organisatorisches",
+   "h": 211,
+   "n": 227
+  },
+  {
+   "cat": "Weiterbildung & Community",
+   "h": 175,
+   "n": 70
+  },
+  {
+   "cat": "Bewegung & Tanz",
+   "h": 166,
+   "n": 138
+  },
+  {
+   "cat": "Unterwegs",
+   "h": 139,
+   "n": 53
+  },
+  {
+   "cat": "Freunde, Familie & Liebe",
+   "h": 133,
+   "n": 65
+  },
+  {
+   "cat": "Eigenes Business",
+   "h": 131,
+   "n": 95
+  },
+  {
+   "cat": "Erlebnisse & Kultur",
+   "h": 65,
+   "n": 19
+  },
+  {
+   "cat": "Erholung & Me-Time",
+   "h": 23,
+   "n": 5
+  }
+ ]
+}
