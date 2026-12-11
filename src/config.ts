@@ -32,10 +32,10 @@ export const ISLAND = {
 } as const
 
 /**
- * Welche Monate schon Stationen zeigen. M1 = nur Januar.
+ * Welche Monate schon Stationen zeigen (M2: alle).
  * Boden, Bäume und Schilder gibt es für alle Monate.
  */
-export const CONTENT_MONTHS: number[] = [0]
+export const CONTENT_MONTHS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 export const CAMERA = {
   fov: 50,

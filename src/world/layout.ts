@@ -1,6 +1,6 @@
 import { CONTENT_MONTHS, ISLAND } from '../config'
 import { buildStations, journal, type Station } from '../data/journal'
-import { landmarkMeta, markerMeta } from './landmarkMeta'
+import { landmarkMeta, markerMeta, revisitMeta } from './landmarkMeta'
 import { mulberry32 } from './rng'
 
 // Koordinaten: x nach rechts (Osten), z zur Kamera hin (Süden). Der Hafen liegt im Süden.
@@ -52,6 +52,8 @@ export interface PlacedStation extends Station {
   yaw: number
 }
 
+const facePath = (x: number, z: number, outside: boolean) => Math.atan2(-x, -z) + (outside ? 0 : Math.PI)
+
 function placeStations(): PlacedStation[] {
   const all = buildStations(journal).filter((s) => CONTENT_MONTHS.includes(s.month))
   const placed: PlacedStation[] = []
@@ -59,27 +61,38 @@ function placeStations(): PlacedStation[] {
     const inMonth = all.filter((s) => s.month === m)
     const a0 = sectorStart(m)
 
-    const landmarks = inMonth.filter((s) => s.type === 'landmark' && s.placeId && landmarkMeta[s.placeId])
-    landmarks.forEach((s, i) => {
-      const n = landmarks.length
-      const phi = a0 + SECTOR * (0.08 + 0.9 * ((i + 0.5) / n))
-      const outside = i % 2 === 0
-      const r = outside ? 44 : 28.5
-      const { x, z } = polar(phi, r)
-      const meta = landmarkMeta[s.placeId!]
-      // Wahrzeichen schauen zum Rundweg
-      const yaw = Math.atan2(-x, -z) + (outside ? 0 : Math.PI)
-      placed.push({ ...s, x, z, height: meta.height, radius: meta.radius, yaw })
+    // Wahrzeichen, Wegweiser und Markierungen entlang des Rundwegs, nach Datum sortiert
+    const away = inMonth
+      .filter((s) => s.type !== 'home' && (s.type !== 'landmark' || (s.placeId && landmarkMeta[s.placeId])))
+      .sort((a, b) => a.items[0].start.localeCompare(b.items[0].start))
+    let lm = 0
+    let small = 0
+    away.forEach((s, i) => {
+      const n = away.length
+      const phi = a0 + SECTOR * (0.1 + 0.85 * ((i + 0.5) / n))
+      if (s.type === 'landmark') {
+        const outside = lm++ % 2 === 0
+        const meta = landmarkMeta[s.placeId!]
+        const r = outside ? 44.5 - Math.max(0, meta.radius - 2) : 28.5
+        const { x, z } = polar(phi, r)
+        placed.push({ ...s, x, z, height: meta.height, radius: meta.radius, yaw: facePath(x, z, outside) })
+      } else {
+        const outside = small++ % 2 === 1
+        const r = outside ? ISLAND.ringRadius + 4.4 : ISLAND.ringRadius - 4.4
+        const { x, z } = polar(phi, r)
+        const meta = s.type === 'revisit' ? revisitMeta : markerMeta
+        placed.push({ ...s, x, z, height: meta.height, radius: meta.radius, yaw: facePath(x, z, outside) })
+      }
     })
 
-    const homes = inMonth.filter((s) => s.type === 'home' || s.type === 'marker')
+    // Erlebnisse zuhause: kleine Objekte rund ums Haus, im Uhrzeigersinn nach Monat
+    const homes = inMonth.filter((s) => s.type === 'home')
     homes.forEach((s, i) => {
       const n = homes.length
       const phi = a0 + SECTOR * (0.15 + 0.8 * ((i + 0.5) / n))
-      const r = s.type === 'home' ? (i % 2 ? 13.6 : 10.8) : 31
+      const r = i % 2 ? 13.6 : 10.8
       const { x, z } = polar(phi, r)
-      const yaw = Math.atan2(x, z) // schaut nach außen, also zum Spieler auf dem Weg
-      placed.push({ ...s, x, z, height: markerMeta.height, radius: markerMeta.radius, yaw })
+      placed.push({ ...s, x, z, height: markerMeta.height, radius: markerMeta.radius, yaw: Math.atan2(x, z) })
     })
   }
   return placed
@@ -87,6 +100,8 @@ function placeStations(): PlacedStation[] {
 
 export const stations: PlacedStation[] = placeStations()
 export const stationById = new Map(stations.map((s) => [s.id, s]))
+/** Wahrzeichen-Station eines Ortes (für Wegweiser) */
+export const landmarkOf = (placeId: string | null) => (placeId ? stationById.get(`place-${placeId}`) : undefined)
 
 // ---------------------------------------------------------------- Schilder & Hafen
 
@@ -122,10 +137,37 @@ export function pathDistance(x: number, z: number): number {
   return Math.min(ring, spoke, plaza)
 }
 
+// ---------------------------------------------------------------- Hügel
+
+const smooth = (x: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Sanfte Hügel zwischen den Wegen. Wege, Zuhause, Stationen und Küste bleiben flach.
+ */
+export function heightAt(x: number, z: number): number {
+  const r = Math.hypot(x, z)
+  if (r < ISLAND.homeRadius + 1 || r > ISLAND.radius - 1) return 0
+  let w = smooth(pathDistance(x, z), 1.2, 6) * smooth(r, 17, 22) * (1 - smooth(r, 45, 50.5))
+  if (w <= 0) return 0
+  for (const s of stations) {
+    if (s.type === 'home') continue
+    const d = Math.hypot(s.x - x, s.z - z) - (s.radius + 2.2)
+    if (d < 4) w *= smooth(d, 0, 4)
+    if (w <= 0) return 0
+  }
+  const h1 = 0.5 + 0.5 * Math.sin(x * 0.16 + 1.7) * Math.sin(z * 0.14 - 0.4)
+  const h2 = 0.5 + 0.5 * Math.sin((x - z) * 0.09 + 2.1)
+  return (h1 * h1 * 2.8 + h2 * 0.9) * w
+}
+
 // ---------------------------------------------------------------- Natur
 
 export interface Prop {
   x: number
+  y: number
   z: number
   s: number
   rot: number
@@ -135,6 +177,7 @@ export interface Prop {
 }
 
 export interface Nature {
+  tufts: Prop[]
   roundTrees: Prop[]
   pines: Prop[]
   rocks: Prop[]
@@ -148,10 +191,16 @@ const CROWN_COLORS: Record<Season, number[]> = {
   summer: [0x6cc24a, 0x5fb54a, 0x84d05a, 0x4fa84a],
   autumn: [0xf29b38, 0xe7663d, 0xf2c14e, 0xd9532f],
 }
+const TUFT_COLORS: Record<Season, number[]> = {
+  winter: [0xffffff],
+  spring: [0x7fc95a, 0x92d468, 0x6dbb4d],
+  summer: [0x6cb84a, 0x5aa83c, 0x7cc256],
+  autumn: [0xb8a447, 0xc99a45, 0xa8a04a],
+}
 const FLOWER_COLORS = [0xffffff, 0xffd23f, 0xff4f6d, 0xb48cff, 0xff9fbf]
 
 function generateNature(): Nature {
-  const out: Nature = { roundTrees: [], pines: [], rocks: [], flowers: [], bushes: [] }
+  const out: Nature = { tufts: [], roundTrees: [], pines: [], rocks: [], flowers: [], bushes: [] }
   const occupied: { x: number; z: number; r: number }[] = [
     { x: 0, z: 0, r: ISLAND.homeRadius - 2 },
     ...stations.map((s) => ({ x: s.x, z: s.z, r: s.radius + 3 })),
@@ -169,7 +218,8 @@ function generateNature(): Nature {
     const pick = (rMin: number, rMax: number) => {
       const phi = a0 + SECTOR * (0.03 + 0.94 * rnd())
       const r = Math.sqrt(rMin * rMin + (rMax * rMax - rMin * rMin) * rnd())
-      return polar(phi, r)
+      const p = polar(phi, r)
+      return { ...p, y: heightAt(p.x, p.z) - 0.04 }
     }
     const pickColor = (list: number[]) => list[Math.floor(rnd() * list.length)]
 
@@ -205,7 +255,12 @@ function generateNature(): Nature {
       out.bushes.push({ ...p, s, rot: rnd() * TAU, color, season, month: m })
     }
     if (season !== 'winter') {
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 230; i++) {
+        const p = pick(17, 50.5)
+        if (pathDistance(p.x, p.z) < 0.3) continue
+        out.tufts.push({ ...p, s: 0.7 + rnd() * 0.7, rot: rnd() * TAU, color: pickColor(TUFT_COLORS[season]), season, month: m })
+      }
+      for (let i = 0; i < 60; i++) {
         const p = pick(17, 50)
         if (pathDistance(p.x, p.z) < 0.4) continue
         out.flowers.push({ ...p, s: 0.7 + rnd() * 0.6, rot: rnd() * TAU, color: pickColor(FLOWER_COLORS), season, month: m })
@@ -217,10 +272,18 @@ function generateNature(): Nature {
   for (let i = 0; i < 40; i++) {
     const phi = rnd() * TAU
     const r = 8.2 + rnd() * 6.5
-    const p = polar(phi, r)
+    const p = { ...polar(phi, r), y: 0 }
     if (pathDistance(p.x, p.z) < 0.4) continue
     if (stations.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 2.2)) continue
     out.flowers.push({ ...p, s: 0.7 + rnd() * 0.5, rot: rnd() * TAU, color: FLOWER_COLORS[Math.floor(rnd() * FLOWER_COLORS.length)], season: 'spring', month: -1 })
+  }
+  // Grasbüschel ums Haus
+  for (let i = 0; i < 260; i++) {
+    const phi = rnd() * TAU
+    const r = 6.5 + rnd() * 12
+    const p = { ...polar(phi, r), y: 0 }
+    if (pathDistance(p.x, p.z) < 0.3 || Math.hypot(p.x, p.z) < 4.2) continue
+    out.tufts.push({ ...p, y: heightAt(p.x, p.z) - 0.02, s: 0.7 + rnd() * 0.6, rot: rnd() * TAU, color: TUFT_COLORS.summer[Math.floor(rnd() * 3)], season: 'summer', month: -1 })
   }
   return out
 }

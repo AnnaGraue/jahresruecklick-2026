@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { curveDrop } from '../materials/curve'
-import { stations, type PlacedStation } from '../world/layout'
+import { heightAt, stations, type PlacedStation } from '../world/layout'
 
 const ray = new THREE.Raycaster()
 const p = new THREE.Vector3()
@@ -17,7 +17,7 @@ export function groundHit(camera: THREE.Camera, ndc: THREE.Vector2): THREE.Vecto
   const d = ray.ray.direction
   const f = (t: number) => {
     p.copy(o).addScaledVector(d, t)
-    return p.y + curveDrop(p.x, p.z)
+    return p.y - heightAt(p.x, p.z) + curveDrop(p.x, p.z)
   }
   let prev = 0
   for (let t = 0.5; t < 260; t += 0.5) {
@@ -30,7 +30,7 @@ export function groundHit(camera: THREE.Camera, ndc: THREE.Vector2): THREE.Vecto
         else b = m
       }
       f(b)
-      return new THREE.Vector3(p.x, 0, p.z)
+      return new THREE.Vector3(p.x, heightAt(p.x, p.z), p.z)
     }
     prev = t
   }

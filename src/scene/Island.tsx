@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { ISLAND, PALETTE } from '../config'
 import { toon } from '../materials/toon'
-import { HARBOR_HALF, SECTOR, bearing, pathDistance, seasonOf, type Season } from '../world/layout'
+import { HARBOR_HALF, SECTOR, bearing, heightAt, pathDistance, seasonOf, type Season } from '../world/layout'
 
 const GROUND: Record<Season, string> = {
   winter: '#f6f9ff',
@@ -51,13 +51,14 @@ function buildGround() {
       const phi = (i / seg) * Math.PI * 2
       const x = -Math.sin(phi) * r
       const z = Math.cos(phi) * r
-      pos.push(x, 0, z)
+      const y = heightAt(x, z)
+      pos.push(x, y, z)
       // Jahreszeit außen, Wiese zuhause
       seasonColorAt(bearing(x, z), tmp)
       const homeMix = THREE.MathUtils.smoothstep(r, ISLAND.homeRadius - 2.5, ISLAND.homeRadius + 2.5)
       tmp.lerpColors(HOME, tmp, homeMix)
       // leichte Farbwolken für Lebendigkeit
-      tmp.multiplyScalar(1 + noise(x, z) * 0.035)
+      tmp.multiplyScalar(1 + noise(x, z) * 0.04 + noise(x * 3.1, z * 2.7) * 0.025 + y * 0.018)
       // Wege mit unregelmäßigem Rand
       const d = pathDistance(x, z) + noise(x * 2.3, z * 2.3) * 0.25
       if (d < 0.35) tmp.lerp(PATH, THREE.MathUtils.clamp((0.35 - d) / 0.5, 0, 1))

@@ -33,7 +33,7 @@ export function Harbor() {
           </mesh>
         </group>
       ))}
-      <group ref={boat} position={[3.2, -0.3, z0 + 7.5]}>
+      <group ref={boat} userData={{ dynamic: true }} position={[3.2, -0.3, z0 + 7.5]}>
         <mesh material={toon('#fff8e4')} scale={[0.95, 0.42, 1.9]} castShadow>
           <sphereGeometry args={[1, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
         </mesh>

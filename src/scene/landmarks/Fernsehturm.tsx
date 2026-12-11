@@ -50,10 +50,10 @@ export function Fernsehturm() {
           <cylinderGeometry args={[0.1 - i * 0.008, 0.11 - i * 0.008, 0.3, 8]} />
         </mesh>
       ))}
-      <mesh ref={light} material={flat('#ff4f6d')} position-y={11.6}>
+      <mesh ref={light} userData={{ dynamic: true }} material={flat('#ff4f6d')} position-y={11.6}>
         <sphereGeometry args={[0.2, 12, 10]} />
       </mesh>
-      <mesh ref={halo} material={flat('#ff8095', { transparent: true, opacity: 0.35, additive: true })} position-y={11.6}>
+      <mesh ref={halo} userData={{ dynamic: true }} material={flat('#ff8095', { transparent: true, opacity: 0.35, additive: true })} position-y={11.6}>
         <sphereGeometry args={[0.55, 12, 10]} />
       </mesh>
     </group>

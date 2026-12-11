@@ -25,8 +25,8 @@ export function Lights() {
     const l = sun.current
     if (!l) return
     const p = runtime.player
-    l.position.set(p.x - 18, 34, p.z + 14)
-    l.target.position.set(p.x, 0, p.z)
+    l.position.set(p.x - 18, p.y + 34, p.z + 14)
+    l.target.position.set(p.x, p.y, p.z)
     l.target.updateMatrixWorld()
   })
   return (

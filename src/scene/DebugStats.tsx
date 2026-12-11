@@ -7,6 +7,10 @@ import { runtime } from '../world/runtime'
 /** Mit ?debug in der Adresse: fps, Draw Calls, Dreiecke */
 export function DebugStats() {
   const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  useEffect(() => {
+    ;(window as unknown as Record<string, unknown>).__scene = scene
+  }, [scene])
   const el = useRef<HTMLDivElement | null>(null)
   const acc = useRef({ frames: 0, time: 0 })
   useEffect(() => {

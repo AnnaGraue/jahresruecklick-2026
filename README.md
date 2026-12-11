@@ -31,11 +31,18 @@ npm run build              # fertige App in dist/
 ```
 
 - `?debug` an die Adresse hängen zeigt fps, Draw Calls und Dreiecke.
-- Welche Monate schon Stationen zeigen, steht in `src/config.ts` (`CONTENT_MONTHS`).
+- Welche Monate Stationen zeigen, steht in `src/config.ts` (`CONTENT_MONTHS`).
 - Neue Wahrzeichen: Komponente in `src/scene/landmarks/`, Eintrag in `src/scene/Stations.tsx` (`LANDMARKS`) und Maße in `src/world/landmarkMeta.ts`.
+  Bewegte Teile mit `userData={{ dynamic: true }}` markieren – alles andere wird automatisch zusammengefasst (`StaticMerge`).
 
 ## Stand
 
 - **M0 – Grundgerüst**: Vite/React/R3F/PWA, Toon-Licht mit bläulichen Schatten, Insel mit Meer, Rolling-Log-Kamera.
 - **M1 – Januar**: Spielfigur läuft per Tippen, Haus in der Mitte, Januar mit Schnee, Fernsehturm (Berlin) und Herz (Stuttgart),
   kleine Erinnerungen ums Haus, Sprechblase mit Schreibmaschinen-Text und Blips, Stempel mit Animation, Einstellungen.
+- **Look**: Kantenlicht („Knete“), bläuliche Schatten, Grasbüschel, Wind in Bäumen und Blumen, sanfte Hügel,
+  Figur mit großem Kopf, die sich im Stehen umschaut, Schmetterlinge.
+- **M2 – Alle Monate**: alle 12 Bereiche mit Stationen aus den Daten. Wahrzeichen: Fernsehturm, Herz, Teich mit Ruderboot
+  und Noten, Discokugel, Windmühle, Lagerfeuer, Palme mit Sonne und Geburtstagskuchen, Segelboot, Zelt, verschneiter Berg,
+  Feuerwerk. Spätere Besuche als Wegweiser, Erlebnisse ohne Ort als Laternen, „Du bist hier“ (heute) und „Bald“ (kommt noch).
+  Schnee, Kirschblüten und Herbstlaub als Partikel.

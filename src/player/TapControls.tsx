@@ -78,7 +78,7 @@ function TapMarker() {
       return
     }
     m.visible = true
-    m.position.set(runtime.tapAt.x, 0.06, runtime.tapAt.z)
+    m.position.set(runtime.tapAt.x, runtime.tapAt.y + 0.06, runtime.tapAt.z)
     const k = age / 0.6
     m.scale.setScalar(0.4 + k * 1.1)
     ;(m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k)

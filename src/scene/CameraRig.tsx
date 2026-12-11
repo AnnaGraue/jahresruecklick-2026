@@ -22,7 +22,7 @@ const focus = new THREE.Vector3()
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera)
-  const st = useRef({ dist: 10.5, height: 4.4, lookH: 2.4, focusMix: 0, init: false, introFrom: 0 })
+  const st = useRef({ dist: 10.5, height: 4.4, lookH: 2.4, focusMix: 0, init: false, introFrom: 0, baseY: 0 })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -77,8 +77,9 @@ export function CameraRig() {
 
     const fx = Math.sin(runtime.camYaw)
     const fz = Math.cos(runtime.camYaw)
-    camera.position.set(p.x - fx * s.dist, s.height, p.z - fz * s.dist)
-    look.set(p.x + fx * CAMERA.lookAhead, s.lookH, p.z + fz * CAMERA.lookAhead)
+    s.baseY = THREE.MathUtils.damp(s.baseY, p.y, 3, dt)
+    camera.position.set(p.x - fx * s.dist, s.baseY + s.height, p.z - fz * s.dist)
+    look.set(p.x + fx * CAMERA.lookAhead, s.baseY + s.lookH, p.z + fz * CAMERA.lookAhead)
     // bei offener Sprechblase etwas zur Station hin schauen
     const sta = game.dialog ? stationById.get(game.dialog.stationId) : null
     if (sta) {
@@ -91,6 +92,7 @@ export function CameraRig() {
     curveUniforms.uCurveOrigin.value.set(camera.position.x, camera.position.z)
     curveUniforms.uCurveDir.value.set(fx, fz)
     curveUniforms.uCurveStart.value = s.dist - 1
+    curveUniforms.uTime.value = t
     runtime.time = t
   })
   return null

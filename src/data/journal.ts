@@ -59,7 +59,7 @@ export const isStampable = (item: Item) => item.kind !== 'schwer' && !item.soon
 
 export const STAMP_TOTAL = journal.items.filter(isStampable).length
 
-export type StationType = 'landmark' | 'home' | 'marker'
+export type StationType = 'landmark' | 'revisit' | 'home' | 'marker'
 
 export interface Station {
   id: string
@@ -87,6 +87,7 @@ export function buildStations(j: Journal = journal): Station[] {
     if (it.place && it.place !== j.home && !firstMonth.has(it.place)) firstMonth.set(it.place, monthOf(it))
   }
   const landmarkStations = new Map<string, Station>()
+  const revisitStations = new Map<string, Station>()
   for (const it of items) {
     const m = monthOf(it)
     if (it.place === j.home) {
@@ -101,11 +102,23 @@ export function buildStations(j: Journal = journal): Station[] {
         stations.push(st)
       }
       st.items.push(it)
+    } else {
+      // späterer Besuch: Wegweiser im jeweiligen Monat, der zum Wahrzeichen zeigt
+      const key = `${it.place}-${m}`
+      let st = revisitStations.get(key)
+      if (!st) {
+        st = { id: `visit-${key}`, type: 'revisit', placeId: it.place, month: m, items: [] }
+        revisitStations.set(key, st)
+        stations.push(st)
+      }
+      st.items.push(it)
     }
-    // spätere Besuche: kommen in M2 als Wegweiser
   }
   return stations
 }
+
+/** Ist das Erlebnis gerade jetzt (laut "today" in den Daten)? */
+export const isToday = (it: Item, j: Journal = journal) => it.start <= j.today && j.today <= it.end
 
 export function stationName(st: Station, j: Journal = journal): string {
   if (st.type === 'home') return 'Zuhause'

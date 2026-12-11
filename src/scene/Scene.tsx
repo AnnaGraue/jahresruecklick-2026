@@ -1,7 +1,8 @@
 import { Canvas } from '@react-three/fiber'
-import { CAMERA } from '../config'
+import { CAMERA, ISLAND } from '../config'
 import { Player } from '../player/Player'
 import { TapControls } from '../player/TapControls'
+import { Butterflies } from './Butterflies'
 import { CameraRig } from './CameraRig'
 import { DebugStats, exposeDebugHooks } from './DebugStats'
 import { Harbor } from './Harbor'
@@ -11,8 +12,10 @@ import { Lights } from './Lights'
 import { MonthSigns } from './MonthSigns'
 import { Nature } from './Nature'
 import { Sky, SKY } from './Sky'
-import { Snow } from './Snow'
+import { SeasonParticles } from './SeasonParticles'
+import { StaticMerge } from './StaticMerge'
 import { Stations } from './Stations'
+import { Culled } from './useHorizonCull'
 import { Water } from './Water'
 
 const debug = typeof location !== 'undefined' && location.search.includes('debug')
@@ -33,13 +36,22 @@ export function Scene() {
       <Lights />
       <Water />
       <Island />
-      <Harbor />
-      <House />
+      <Culled x={0} z={ISLAND.radius + 3} radius={7} height={3}>
+        <StaticMerge>
+          <Harbor />
+        </StaticMerge>
+      </Culled>
+      <Culled x={0} z={0} radius={4} height={6}>
+        <StaticMerge>
+          <House />
+        </StaticMerge>
+      </Culled>
       <Nature />
       <MonthSigns />
       <Stations />
       <Player />
-      <Snow />
+      <SeasonParticles />
+      <Butterflies />
       <CameraRig />
       <TapControls />
       {debug && <DebugStats />}

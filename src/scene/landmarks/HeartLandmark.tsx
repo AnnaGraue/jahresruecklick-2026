@@ -36,7 +36,7 @@ export function HeartLandmark() {
       <mesh material={toon('#e4dccf')} position-y={0.65} castShadow>
         <cylinderGeometry args={[0.75, 0.85, 0.2, 12]} />
       </mesh>
-      <mesh ref={heart} geometry={geo} material={toon(PALETTE.koralle)} position-y={2.15} castShadow />
+      <mesh ref={heart} userData={{ dynamic: true }} geometry={geo} material={toon(PALETTE.koralle)} position-y={2.15} castShadow />
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const a = (i / 6) * Math.PI * 2
         return (

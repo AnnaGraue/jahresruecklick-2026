@@ -6,7 +6,7 @@ import { ISLAND, PALETTE, PLAYER } from '../config'
 import { sparkle, step } from '../audio/sound'
 import { toon } from '../materials/toon'
 import { useGame } from '../store/game'
-import { colliders, monthAt, seasonOf, stationById, stations, START_YAW } from '../world/layout'
+import { colliders, heightAt, monthAt, seasonOf, stationById, stations, START_YAW } from '../world/layout'
 import { runtime } from '../world/runtime'
 
 const SKIN = '#ffd8b5'
@@ -30,6 +30,7 @@ export function Player() {
   const footL = useRef<THREE.Mesh>(null)
   const footR = useRef<THREE.Mesh>(null)
   const eyes = useRef<THREE.Group>(null)
+  const head = useRef<THREE.Group>(null)
   const puffs = useRef<THREE.InstancedMesh>(null)
   const st = useRef({
     phase: 0,
@@ -40,6 +41,9 @@ export function Player() {
     blinkAt: 2,
     stuck: 0,
     lastNear: null as string | null,
+    idle: 0,
+    lookYaw: 0,
+    lookNext: 3,
     puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })),
     puffIdx: 0,
     started: false,
@@ -163,8 +167,9 @@ export function Player() {
     const breathe = Math.sin(t * 2.2) * 0.015 * (1 - speedNorm)
     const sq = s.squash * 0.12 + breathe - Math.cos(s.phase * 2) * 0.035 * speedNorm
 
+    p.y = THREE.MathUtils.damp(p.y, heightAt(p.x, p.z), 14, dt)
     if (root.current) {
-      root.current.position.set(p.x, 0, p.z)
+      root.current.position.set(p.x, p.y, p.z)
       root.current.rotation.y = runtime.playerYaw
     }
     if (body.current) {
@@ -183,6 +188,20 @@ export function Player() {
     if (footR.current) {
       footR.current.position.z = 0.05 - Math.sin(s.phase) * 0.2 * speedNorm
       footR.current.position.y = 0.09 + Math.max(0, -Math.cos(s.phase)) * 0.1 * speedNorm
+    }
+    // Umschauen, wenn man eine Weile still steht
+    s.idle = moving || game.dialog ? 0 : s.idle + dt
+    if (s.idle > s.lookNext) {
+      s.lookYaw = s.lookYaw === 0 ? (Math.random() < 0.5 ? -0.6 : 0.6) : 0
+      s.lookNext = s.idle + (s.lookYaw === 0 ? 3 + Math.random() * 3 : 1.4)
+    }
+    if (s.idle === 0) {
+      s.lookYaw = 0
+      s.lookNext = 3
+    }
+    if (head.current) {
+      head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, s.lookYaw, 5, dt)
+      head.current.rotation.z = Math.sin(s.phase) * 0.04 * speedNorm + Math.sin(t * 1.3) * 0.02 * (1 - speedNorm)
     }
     // Blinzeln
     if (eyes.current) {
@@ -207,7 +226,7 @@ export function Player() {
         pf.age += dt
         const k = pf.age / 0.55
         const sc = k < 1 ? Math.sin(k * Math.PI) * 0.9 : 0
-        dummy.position.set(pf.x, 0.12 + k * 0.35, pf.z)
+        dummy.position.set(pf.x, p.y + 0.12 + k * 0.35, pf.z)
         dummy.scale.setScalar(sc)
         dummy.updateMatrix()
         puffs.current!.setMatrixAt(i, dummy.matrix)
@@ -221,50 +240,53 @@ export function Player() {
       <group ref={root}>
         <group ref={body}>
           {/* Körper */}
-          <mesh material={toon(TOP)} position-y={0.55} scale={[1, 1.04, 0.94]} castShadow>
-            <sphereGeometry args={[0.42, 20, 14]} />
+          <mesh material={toon(TOP)} position-y={0.52} scale={[1, 1.0, 0.94]} castShadow>
+            <sphereGeometry args={[0.39, 20, 14]} />
           </mesh>
-          {/* Kopf */}
-          <mesh material={toon(SKIN)} position-y={1.32} castShadow>
-            <sphereGeometry args={[0.5, 24, 18]} />
-          </mesh>
-          {/* Haare: Kappe, Pony, Dutt */}
-          <mesh material={toon(HAIR)} position={[0, 1.5, -0.1]} scale={[1.08, 0.86, 1.05]} castShadow>
-            <sphereGeometry args={[0.5, 22, 16]} />
-          </mesh>
-          <mesh material={toon(HAIR)} position={[-0.17, 1.62, 0.3]} rotation-z={0.5} scale={[1.3, 0.55, 0.7]}>
-            <sphereGeometry args={[0.2, 12, 10]} />
-          </mesh>
-          <mesh material={toon(HAIR)} position={[0.15, 1.64, 0.3]} rotation-z={-0.4} scale={[1.1, 0.5, 0.7]}>
-            <sphereGeometry args={[0.18, 12, 10]} />
-          </mesh>
-          <mesh material={toon(HAIR)} position={[0, 1.95, -0.12]} castShadow>
-            <sphereGeometry args={[0.2, 14, 12]} />
-          </mesh>
-          <mesh material={toon(PALETTE.gold)} position={[0, 1.82, -0.1]} rotation-x={0.3}>
-            <torusGeometry args={[0.13, 0.04, 6, 14]} />
-          </mesh>
-          {/* Gesicht */}
-          <group ref={eyes} position={[0, 1.3, 0]}>
-            {[-0.17, 0.17].map((x) => (
-              <group key={x} position={[x, 0, 0.455]}>
-                <mesh material={toon('#3b2a1e')} scale={[1, 1.35, 0.6]}>
-                  <sphereGeometry args={[0.075, 12, 10]} />
-                </mesh>
-                <mesh material={toon('#ffffff')} position={[0.022, 0.035, 0.04]}>
-                  <sphereGeometry args={[0.024, 8, 6]} />
-                </mesh>
-              </group>
-            ))}
-          </group>
-          {[-0.29, 0.29].map((x) => (
-            <mesh key={x} material={toon('#ff9aa8')} position={[x, 1.17, 0.39]} scale={[1, 0.6, 0.4]}>
-              <sphereGeometry args={[0.08, 10, 8]} />
+          {/* Kopf: groß und rund, dreht sich beim Umschauen */}
+          <group ref={head} position-y={0.95} scale={1.14}>
+            {/* Kopf */}
+            <mesh material={toon(SKIN)} position-y={0.37} castShadow>
+              <sphereGeometry args={[0.5, 24, 18]} />
             </mesh>
-          ))}
-          <mesh material={toon('#c0574a')} position={[0, 1.13, 0.48]} rotation-x={Math.PI / 2} scale={[1, 1, 0.6]}>
-            <torusGeometry args={[0.045, 0.014, 6, 10, Math.PI]} />
-          </mesh>
+            {/* Haare: Kappe, Pony, Dutt */}
+            <mesh material={toon(HAIR)} position={[0, 0.55, -0.1]} scale={[1.08, 0.86, 1.05]} castShadow>
+              <sphereGeometry args={[0.5, 22, 16]} />
+            </mesh>
+            <mesh material={toon(HAIR)} position={[-0.17, 0.67, 0.3]} rotation-z={0.5} scale={[1.3, 0.55, 0.7]}>
+              <sphereGeometry args={[0.2, 12, 10]} />
+            </mesh>
+            <mesh material={toon(HAIR)} position={[0.15, 0.69, 0.3]} rotation-z={-0.4} scale={[1.1, 0.5, 0.7]}>
+              <sphereGeometry args={[0.18, 12, 10]} />
+            </mesh>
+            <mesh material={toon(HAIR)} position={[0, 1.00, -0.12]} castShadow>
+              <sphereGeometry args={[0.2, 14, 12]} />
+            </mesh>
+            <mesh material={toon(PALETTE.gold)} position={[0, 0.87, -0.1]} rotation-x={0.3}>
+              <torusGeometry args={[0.13, 0.04, 6, 14]} />
+            </mesh>
+            {/* Gesicht */}
+            <group ref={eyes} position={[0, 0.35, 0]}>
+              {[-0.17, 0.17].map((x) => (
+                <group key={x} position={[x, 0, 0.455]}>
+                  <mesh material={toon('#3b2a1e')} scale={[1, 1.35, 0.6]}>
+                    <sphereGeometry args={[0.075, 12, 10]} />
+                  </mesh>
+                  <mesh material={toon('#ffffff')} position={[0.022, 0.035, 0.04]}>
+                    <sphereGeometry args={[0.024, 8, 6]} />
+                  </mesh>
+                </group>
+              ))}
+            </group>
+            {[-0.29, 0.29].map((x) => (
+              <mesh key={x} material={toon('#ff9aa8')} position={[x, 0.22, 0.39]} scale={[1, 0.6, 0.4]}>
+                <sphereGeometry args={[0.08, 10, 8]} />
+              </mesh>
+            ))}
+            <mesh material={toon('#c0574a')} position={[0, 0.18, 0.48]} rotation-x={Math.PI / 2} scale={[1, 1, 0.6]}>
+              <torusGeometry args={[0.045, 0.014, 6, 10, Math.PI]} />
+            </mesh>
+</group>
           {/* Arme */}
           <mesh ref={armL} material={toon(TOP)} position={[-0.42, 0.68, 0]} castShadow>
             <capsuleGeometry args={[0.1, 0.22, 4, 8]} />

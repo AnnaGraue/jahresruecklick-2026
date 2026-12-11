@@ -2,18 +2,58 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { PALETTE } from '../config'
-import { isStampable } from '../data/journal'
+import { isStampable, isToday, stationName } from '../data/journal'
 import { flat } from '../materials/toon'
 import { useGame } from '../store/game'
-import { stations, type PlacedStation } from '../world/layout'
+import { landmarkOf, stations, type PlacedStation } from '../world/layout'
+import { Campfire } from './landmarks/Campfire'
+import { DiscoBall } from './landmarks/DiscoBall'
 import { Fernsehturm } from './landmarks/Fernsehturm'
+import { Fireworks } from './landmarks/Fireworks'
 import { HeartLandmark } from './landmarks/HeartLandmark'
-import { LocalMarker } from './landmarks/LocalMarker'
+import { Lantern } from './landmarks/Lantern'
+import { Mountain } from './landmarks/Mountain'
+import { PalmCake } from './landmarks/PalmCake'
+import { PondBoat } from './landmarks/PondBoat'
+import { Sailboat } from './landmarks/Sailboat'
+import { Signpost } from './landmarks/Signpost'
+import { Tent } from './landmarks/Tent'
+import { Windmill } from './landmarks/Windmill'
+import { HomeMarkers } from './landmarks/HomeMarkers'
+import { StaticMerge } from './StaticMerge'
+import { TagBoard } from './TagBoard'
+import { useHorizonCull } from './useHorizonCull'
 
 /** Ort-ID → Wahrzeichen-Komponente (Maße stehen in world/landmarkMeta.ts) */
 const LANDMARKS: Record<string, () => ReactNode> = {
   berlin: () => <Fernsehturm />,
   stuttgart: () => <HeartLandmark />,
+  karlsruhe: () => <PondBoat />,
+  muenchen: () => <DiscoBall />,
+  nl: () => <Windmill />,
+  chemnitz: () => (
+    <group scale={1.35}>
+      <Campfire />
+    </group>
+  ),
+  bcn: () => <PalmCake />,
+  dbv: () => <Sailboat />,
+  gva: () => <Tent />,
+  zrh: () => <Mountain />,
+  fr: () => <Fireworks />,
+}
+
+function stationContent(st: PlacedStation): ReactNode {
+  if (st.type === 'landmark' && st.placeId && LANDMARKS[st.placeId]) return LANDMARKS[st.placeId]()
+  if (st.type === 'revisit') {
+    const target = landmarkOf(st.placeId)
+    const toTarget = target ? Math.atan2(target.x - st.x, target.z - st.z) : 0
+    // Brett zeigt in lokaler +x-Richtung; yaw so drehen, dass es zum Wahrzeichen zeigt
+    const pointYaw = toTarget - st.yaw - Math.PI / 2
+    return <Signpost label={stationName(st)} pointYaw={pointYaw} />
+  }
+  if (st.type === 'marker') return <Lantern />
+  return null // Erlebnisse zuhause werden gesammelt instanziert (HomeMarkers)
 }
 
 function starGeometry() {
@@ -34,6 +74,7 @@ function starGeometry() {
 const SPARKS = 10
 
 function Station({ st, starGeo, sparkGeo }: { st: PlacedStation; starGeo: THREE.BufferGeometry; sparkGeo: THREE.BufferGeometry }) {
+  const root = useRef<THREE.Group>(null)
   const body = useRef<THREE.Group>(null)
   const star = useRef<THREE.Mesh>(null)
   const sparks = useRef<THREE.Group>(null)
@@ -43,7 +84,9 @@ function Station({ st, starGeo, sparkGeo }: { st: PlacedStation; starGeo: THREE.
   const near = useGame((s) => s.nearStationId === st.id)
   const hasNew = st.items.some((it) => isStampable(it) && !stamps.includes(it.id))
 
+  useHorizonCull(root, st.x, st.z, st.radius + 1, st.height + 1.5)
   useFrame(({ clock }, dt) => {
+    if (root.current && !root.current.visible) return
     const t = clock.elapsedTime
     const a = anim.current
     a.near = THREE.MathUtils.damp(a.near, near || open ? 1 : 0, 6, dt)
@@ -75,15 +118,18 @@ function Station({ st, starGeo, sparkGeo }: { st: PlacedStation; starGeo: THREE.
     }
   })
 
-  const content =
-    st.type === 'landmark' && st.placeId && LANDMARKS[st.placeId] ? LANDMARKS[st.placeId]() : <LocalMarker kind={st.items[0].kind} />
+  const content = useMemo(() => stationContent(st), [st])
+  const soon = st.items.every((it) => it.soon)
+  const today = st.items.some((it) => isToday(it))
 
   return (
-    <group position={[st.x, 0, st.z]}>
+    <group ref={root} position={[st.x, 0, st.z]}>
       <group ref={body} rotation-y={st.yaw}>
-        {content}
+        <StaticMerge>{content}</StaticMerge>
       </group>
       <mesh ref={star} geometry={starGeo} material={flat(PALETTE.gold)} />
+      {today && <TagBoard text="Du bist hier" y={st.height + 2.1} color={PALETTE.koralle} bob />}
+      {soon && <TagBoard text="Bald" y={Math.max(st.height * 0.5, 1.6)} x={st.radius + 0.6} color="#9fb0c8" />}
       <group ref={sparks}>
         {Array.from({ length: SPARKS }, (_, i) => (
           <mesh key={i} geometry={sparkGeo} material={flat(i % 3 ? '#fff6c9' : PALETTE.gold)} />
@@ -102,6 +148,7 @@ export function Stations() {
       {stations.map((st) => (
         <Station key={st.id} st={st} starGeo={starGeo} sparkGeo={sparkGeo} />
       ))}
+      <HomeMarkers />
     </group>
   )
 }

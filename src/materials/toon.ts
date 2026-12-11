@@ -24,6 +24,8 @@ interface ToonOpts {
   transparent?: boolean
   opacity?: number
   side?: THREE.Side
+  /** Wind-Stärke (0 = still) */
+  wind?: number
 }
 
 /** Geteiltes, gebogenes Toon-Material pro Farbe (spart Shader und Draw-Call-Wechsel). */
@@ -42,6 +44,7 @@ export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToo
         opacity: opts.opacity ?? 1,
         side: opts.side ?? THREE.FrontSide,
       }),
+      opts.wind ?? 0,
     )
     cache.set(key, m)
   }

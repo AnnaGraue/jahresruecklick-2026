@@ -38,7 +38,7 @@ export function House() {
       {/* Schornstein + Rauch */}
       <group position={[1.35, 4.6, -0.9]}>
         <RoundedBox args={[0.6, 1.3, 0.6]} radius={0.1} smoothness={2} material={toon('#d9c7a5')} castShadow />
-        <group ref={smoke} position-y={0.8}>
+        <group ref={smoke} userData={{ dynamic: true }} position-y={0.8}>
           {[0, 1, 2].map((i) => (
             <mesh key={i} material={toon('#ffffff', { transparent: true, opacity: 0.85 })}>
               <icosahedronGeometry args={[1, 1]} />
