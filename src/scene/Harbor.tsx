@@ -6,7 +6,7 @@ import { ISLAND, PALETTE } from '../config'
 import { toon } from '../materials/toon'
 
 /** Steg im Süden mit Ruderboot (in M5 startet hier die Zeitraffer-Reise) */
-export function Harbor() {
+export function Harbor({ radius = ISLAND.radius }: { radius?: number } = {}) {
   const boat = useRef<THREE.Group>(null)
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
@@ -16,7 +16,7 @@ export function Harbor() {
       boat.current.rotation.x = Math.sin(t * 0.9) * 0.03
     }
   })
-  const z0 = ISLAND.radius - 1
+  const z0 = radius - 1
   const planks = Array.from({ length: 11 }, (_, i) => z0 + i * 0.95)
   return (
     <group>

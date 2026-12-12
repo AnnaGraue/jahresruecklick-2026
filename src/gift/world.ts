@@ -1,0 +1,323 @@
+import { mulberry32 } from '../world/rng'
+import { G, HOME } from './config'
+import { chapters, type Chapter } from './story'
+
+/**
+ * Aufbau der Insel: Steg im Süden, Zuhause in der Mitte, Rundweg,
+ * die Häuschen der Kapitel im Uhrzeigersinn in zeitlicher Reihenfolge.
+ * Alles wird aus den Kapiteln berechnet.
+ */
+export const TAU = Math.PI * 2
+export interface Vec {
+  x: number
+  z: number
+}
+
+/** Winkel 0 = Süden (Steg), im Uhrzeigersinn */
+export const polar = (phi: number, r: number): Vec => ({ x: -Math.sin(phi) * r, z: Math.cos(phi) * r })
+export function bearing(x: number, z: number) {
+  const a = Math.atan2(-x, z)
+  return a < 0 ? a + TAU : a
+}
+const smooth = (v: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z)
+
+/** true, solange die Figur im Haus ist (dort ist der Boden eben) */
+export const worldState = { interior: false }
+
+// ---------------------------------------------------------------- Häuschen
+
+export interface Site {
+  id: string
+  index: number
+  chapter: Chapter
+  phi: number
+  x: number
+  z: number
+  /** Drehung, damit die Tür zur Inselmitte zeigt */
+  rot: number
+  /** hier steht man davor */
+  stand: Vec
+  /** hier wartet Anna */
+  wait: Vec
+  radius: number
+  height: number
+}
+
+const FIRST = (42 * Math.PI) / 180
+const LAST = TAU - FIRST
+
+export const sites: Site[] = chapters.map((chapter, index) => {
+  const n = chapters.length
+  const phi = n === 1 ? Math.PI : FIRST + ((LAST - FIRST) * index) / (n - 1)
+  const p = polar(phi, G.siteR)
+  const side = polar(phi + 0.075, G.siteR - 3.9)
+  return {
+    id: chapter.id,
+    index,
+    chapter,
+    phi,
+    x: p.x,
+    z: p.z,
+    rot: Math.atan2(-p.x, -p.z),
+    stand: polar(phi, G.siteR - 4.6),
+    wait: side,
+    radius: 2.7,
+    height: 4.4,
+  }
+})
+export const siteById = new Map(sites.map((s) => [s.id, s]))
+
+/** Tür des Zuhauses (Südseite) */
+export const DOOR: Vec = { x: 0, z: 2.6 }
+export const DOOR_STAND: Vec = { x: 0, z: 4.2 }
+/** Hier wartet Anna am Anfang */
+export const DOCK_MEET: Vec = { x: 0, z: G.radius - 1.4 }
+export const DOCK_START: Vec = { x: 0, z: G.radius + 5.4 }
+export const PLAZA_SPOT: Vec = { x: 2.2, z: 8.6 }
+
+// ---------------------------------------------------------------- Wege & Höhen
+
+function segDist(x: number, z: number, a: Vec, b: Vec) {
+  const dx = b.x - a.x
+  const dz = b.z - a.z
+  const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)))
+  return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t))
+}
+
+const spurs = sites.map((s) => ({ a: polar(s.phi, G.ring), b: polar(s.phi, G.siteR - 3.2) }))
+
+/** Abstand zum nächsten Weg (negativ = auf dem Weg) */
+export function pathDistance(x: number, z: number) {
+  const r = Math.hypot(x, z)
+  let d = Math.abs(r - G.ring) - G.pathHalf
+  d = Math.min(d, r - G.plaza)
+  if (z > 0) d = Math.min(d, Math.abs(x) - G.pathHalf)
+  for (const s of spurs) d = Math.min(d, segDist(x, z, s.a, s.b) - 1.25)
+  for (const s of sites) d = Math.min(d, Math.hypot(x - s.stand.x, z - s.stand.z) - 2.6)
+  return d
+}
+
+export function heightAt(x: number, z: number) {
+  if (worldState.interior) return 0
+  const r = Math.hypot(x, z)
+  if (r > G.radius - 1.5 || r < 10) return 0
+  let w = smooth(pathDistance(x, z), 0.8, 5.5) * (1 - smooth(r, 33.5, 38.5)) * smooth(r, 10, 14)
+  if (w <= 0) return 0
+  for (const s of sites) {
+    const d = Math.hypot(s.x - x, s.z - z) - 5
+    if (d < 4) w *= smooth(d, 0, 4)
+    if (w <= 0) return 0
+  }
+  const h1 = 0.5 + 0.5 * Math.sin(x * 0.19 + 1.7) * Math.sin(z * 0.17 - 0.4)
+  const h2 = 0.5 + 0.5 * Math.sin((x - z) * 0.11 + 2.1)
+  return (h1 * h1 * 2.3 + h2 * 0.8) * w
+}
+
+// ---------------------------------------------------------------- Natur
+
+export interface Prop {
+  x: number
+  y: number
+  z: number
+  s: number
+  rot: number
+  color: number
+}
+export interface NatureSet {
+  trees: Prop[]
+  pines: Prop[]
+  rocks: Prop[]
+  bushes: Prop[]
+  flowers: Prop[]
+  tufts: Prop[]
+}
+
+export interface Collider extends Vec {
+  r: number
+  /** hohe Hindernisse (Häuser): die Kamera hebt sich darüber */
+  h?: number
+  /** nur aktiv, wenn dieses Kapitel freigeschaltet ist */
+  site?: string
+}
+
+const CROWNS = [0x6fbf5a, 0x7fcf63, 0x5fb06a, 0x8ed46f, 0xf2a9c4, 0xf6c35a]
+const FLOWERS = [0xff4f6d, 0xffd23f, 0xff9fbf, 0xffffff, 0xb79cff, 0xff8a3d]
+const TUFTS = [0x79c257, 0x6dba52, 0x8ad062]
+
+export const nature: NatureSet = { trees: [], pines: [], rocks: [], bushes: [], flowers: [], tufts: [] }
+const natureColliders: Collider[] = []
+/** kleine versteckte Herzen */
+export const heartSpots: { id: string; x: number; z: number }[] = []
+
+;(() => {
+  const rnd = mulberry32(20261102)
+  const occupied: Collider[] = [{ x: 0, z: 0, r: 8.5 }]
+  for (const s of sites) occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
+  const free = (x: number, z: number, r: number, pathGap: number) => {
+    if (pathDistance(x, z) < pathGap) return false
+    return occupied.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r)
+  }
+  const pick = (r0: number, r1: number) => {
+    const p = polar(rnd() * TAU, Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0)))
+    return { x: p.x, z: p.z }
+  }
+  const put = (list: Prop[], p: Vec, s: number, color: number) => list.push({ x: p.x, y: heightAt(p.x, p.z) - 0.04, z: p.z, s, rot: rnd() * TAU, color })
+
+  let n = 0
+  for (let tries = 0; tries < 900 && n < 64; tries++) {
+    const p = pick(9.5, 38)
+    const s = 0.85 + rnd() * 0.5
+    if (!free(p.x, p.z, 1.4 * s, 1.5)) continue
+    occupied.push({ ...p, r: 1.4 * s })
+    natureColliders.push({ ...p, r: 0.5 * s })
+    if (rnd() < 0.22) put(nature.pines, p, s, 0)
+    else put(nature.trees, p, s, CROWNS[Math.floor(rnd() * CROWNS.length)])
+    n++
+  }
+  for (let i = 0; i < 26; i++) {
+    const p = pick(9, 39)
+    const s = 0.5 + rnd() * 0.7
+    if (!free(p.x, p.z, 0.9 * s, 0.9)) continue
+    occupied.push({ ...p, r: 0.9 * s })
+    natureColliders.push({ ...p, r: 0.55 * s })
+    put(nature.rocks, p, s, 0xbcb4a8)
+  }
+  for (let i = 0; i < 46; i++) {
+    const p = pick(8.5, 39)
+    const s = 0.7 + rnd() * 0.6
+    if (!free(p.x, p.z, 0.8 * s, 0.7)) continue
+    occupied.push({ ...p, r: 0.7 * s })
+    put(nature.bushes, p, s, CROWNS[Math.floor(rnd() * 4)])
+  }
+  for (let i = 0; i < 300; i++) {
+    const p = pick(7.6, 39.3)
+    if (!free(p.x, p.z, 0.15, 0.15)) continue
+    put(nature.flowers, p, 0.8 + rnd() * 0.7, FLOWERS[Math.floor(rnd() * FLOWERS.length)])
+  }
+  for (let i = 0; i < 1100; i++) {
+    const p = pick(7.4, 39.5)
+    if (!free(p.x, p.z, 0.05, 0.25)) continue
+    put(nature.tufts, p, 0.7 + rnd() * 0.9, TUFTS[Math.floor(rnd() * TUFTS.length)])
+  }
+  // versteckte Herzen: abseits der Wege, gut verteilt
+  let h = 0
+  for (let tries = 0; tries < 600 && h < 12; tries++) {
+    const p = polar(((h + 0.2 + rnd() * 0.6) / 12) * TAU, 11 + rnd() * 26)
+    if (!free(p.x, p.z, 0.9, 2.2)) continue
+    if (heartSpots.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 9)) continue
+    heartSpots.push({ id: 'h' + h, x: p.x, z: p.z })
+    h++
+  }
+})()
+
+export const islandColliders: Collider[] = [
+  { x: 0, z: 0, r: 3.5, h: 5.8 },
+  ...sites.map((s) => ({ x: s.x, z: s.z, r: s.radius, h: s.height, site: s.id })),
+  ...natureColliders,
+]
+
+/** Möbel im Haus (Koordinaten relativ zur Raum-Mitte) */
+export const homeColliders: Collider[] = [
+  { x: HOME.x - 1.9, z: HOME.z - 2.4, r: 0.95 },
+  { x: HOME.x - 0.7, z: HOME.z - 2.4, r: 0.95 },
+  { x: HOME.x + 2.85, z: HOME.z - 0.6, r: 0.85 },
+  { x: HOME.x - 2.7, z: HOME.z + 1.4, r: 0.6 },
+  { x: HOME.x + 2.85, z: HOME.z - 2.85, r: 0.4 },
+]
+export const HOME_SPAWN: Vec = { x: HOME.x, z: HOME.z + 1.7 }
+export const HOME_EXIT: Vec = { x: HOME.x, z: HOME.z + 2.95 }
+
+/** Schiebt eine Position aus Hindernissen heraus und hält sie auf der Insel bzw. im Raum. */
+export function resolvePosition(p: { x: number; z: number }, radius: number, unlocked: (id: string) => boolean) {
+  if (worldState.interior) {
+    for (const c of homeColliders) push(p, c, radius)
+    p.x = Math.min(HOME.x + HOME.halfW - 0.6, Math.max(HOME.x - HOME.halfW + 0.6, p.x))
+    p.z = Math.min(HOME.z + HOME.halfD - 0.25, Math.max(HOME.z - HOME.halfD + 0.9, p.z))
+    return
+  }
+  for (const c of islandColliders) {
+    if (c.site && !unlocked(c.site)) {
+      push(p, { x: c.x, z: c.z, r: 0.7 }, radius)
+      continue
+    }
+    push(p, c, radius)
+  }
+  const r = Math.hypot(p.x, p.z)
+  if (r > G.walk) {
+    const onDock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
+    if (onDock) p.x = Math.min(1.15, Math.max(-1.15, p.x))
+    else if (p.z > 0 && Math.abs(p.x) < 1.6 && p.z < G.radius + G.dockLen) {
+      // am Stegrand: nicht ins Wasser rutschen
+      p.x = Math.min(1.15, Math.max(-1.15, p.x))
+      p.z = Math.min(G.radius + G.dockLen - 1.2, p.z)
+    } else {
+      p.x *= G.walk / r
+      p.z *= G.walk / r
+    }
+  }
+}
+
+function push(p: { x: number; z: number }, c: Collider, radius: number) {
+  const dx = p.x - c.x
+  const dz = p.z - c.z
+  const min = c.r + radius
+  const d2 = dx * dx + dz * dz
+  if (d2 < min * min && d2 > 1e-6) {
+    const d = Math.sqrt(d2)
+    p.x = c.x + (dx / d) * min
+    p.z = c.z + (dz / d) * min
+  }
+}
+
+// ---------------------------------------------------------------- Wegfindung
+
+/**
+ * Einfache Route über den Rundweg: erst zum Ring, dann den kürzeren Bogen entlang,
+ * dann zum Ziel. Reicht für Herzspur, Karte und Annas Laufwege.
+ */
+export function route(from: Vec, to: Vec): Vec[] {
+  if (dist(from, to) < 9) return [to]
+  const out: Vec[] = []
+  const rf = Math.hypot(from.x, from.z)
+  const rt = Math.hypot(to.x, to.z)
+  let a = bearing(from.x, from.z)
+  let b = bearing(to.x, to.z)
+  // innen (Platz, Haustür) und auf dem Steg führt der Weg über die Südachse
+  const viaSouthFrom = rf > G.radius - 2 || rf < G.plaza + 3
+  const viaSouthTo = rt > G.radius - 2 || rt < G.plaza + 3
+  if (viaSouthFrom && viaSouthTo) return [to]
+  if (viaSouthFrom) a = 0
+  if (viaSouthTo) b = 0
+  if (Math.abs(rf - G.ring) > 1.5 || viaSouthFrom) out.push(polar(a, G.ring))
+  let d = b - a
+  while (d > Math.PI) d -= TAU
+  while (d < -Math.PI) d += TAU
+  const steps = Math.max(1, Math.ceil(Math.abs(d) / 0.14))
+  for (let i = 1; i <= steps; i++) out.push(polar(a + (d * i) / steps, G.ring))
+  out.push(to)
+  return out
+}
+
+/** Punkte im festen Abstand entlang einer Route (für die Herzspur) */
+export function samplePath(from: Vec, pts: Vec[], spacing: number, first: number, max: number): Vec[] {
+  const out: Vec[] = []
+  let prev = from
+  let next = first
+  let walked = 0
+  for (const p of pts) {
+    const seg = dist(prev, p)
+    while (walked + seg >= next && out.length < max) {
+      const t = (next - walked) / seg
+      out.push({ x: prev.x + (p.x - prev.x) * t, z: prev.z + (p.z - prev.z) * t })
+      next += spacing
+    }
+    walked += seg
+    prev = p
+    if (out.length >= max) break
+  }
+  return out
+}

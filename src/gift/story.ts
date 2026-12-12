@@ -1,0 +1,122 @@
+import spielJson from '../../data/unsere-insel/spiel.json'
+
+/**
+ * Inhalte des Geschenk-Spiels. Nichts davon steht im Code:
+ * `spiel.json` = Figuren und feste Texte, `<jahr>.json` = Kapitel eines Jahres.
+ * Ein neues Jahr ist einfach eine weitere Datei im selben Ordner.
+ */
+export type Who = 'anna' | 'clemens' | 'erzaehler'
+export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage'
+export type Frisur = 'dutt' | 'kurz' | 'wuschel' | 'locken' | 'lang' | 'schulterlang'
+
+export interface Look {
+  haut: string
+  haare: string
+  frisur: Frisur
+  oberteil: string
+  schuhe: string
+  groesse: number
+  brille?: boolean
+  bart?: boolean
+  bartFarbe?: string
+  /** Jacke mit Kapuze */
+  kapuze?: boolean
+  /** Schal: Hauptfarbe und Streifen */
+  schal?: string[]
+  ohrringe?: boolean
+  nasenring?: boolean
+}
+
+export interface Line {
+  wer: Who
+  text: string
+  gefuehl?: Emote
+}
+
+export interface Answer {
+  text: string
+  reaktion: string
+  gefuehl?: Emote
+}
+
+export interface Photo {
+  datei: string
+  notiz: string
+}
+
+export interface Chapter {
+  id: string
+  datum: string
+  titel: string
+  ort: string
+  haus: string
+  brief: string
+  geschichte: Line[]
+  frage?: { text: string; antworten: Answer[] }
+  fotos: Photo[]
+}
+
+interface YearFile {
+  jahr: number
+  kapitel: Chapter[]
+}
+
+const years = import.meta.glob<YearFile>('../../data/unsere-insel/2*.json', { eager: true, import: 'default' })
+
+export const chapters: Chapter[] = Object.values(years)
+  .flatMap((y) => y.kapitel)
+  .sort((a, b) => a.datum.localeCompare(b.datum))
+
+export const chapterById = new Map(chapters.map((c) => [c.id, c]))
+
+export const spiel = spielJson as unknown as {
+  titel: string
+  untertitel: string
+  spieler: { name: string; look: Look }
+  anna: { name: string; look: Look }
+  levels: string[]
+  intro: Line[]
+  unterwegs: string[]
+  tagessaetze: string[]
+  ortGesperrt: string
+  zuhause: { tuer: string; foto: string }
+}
+
+export const nameOf = (wer: Who) => (wer === 'anna' ? spiel.anna.name : wer === 'clemens' ? spiel.spieler.name : '')
+
+/** Pfad zu einem Foto (liegt in public/unsere-insel/fotos) */
+export const photoUrl = (datei: string) => `./unsere-insel/fotos/${datei}`
+
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+export function datumText(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${d}. ${MONATE[m - 1]} ${y}`
+}
+
+/** Lange Sätze auf Sprechblasen-Seiten verteilen (max. zwei Zeilen) */
+export function splitText(text: string, max = 74): string[] {
+  if (text.length <= max) return [text]
+  const out: string[] = []
+  let cur = ''
+  for (const part of text.split(/(?<=[.!?…])\s+/)) {
+    if (cur && (cur + ' ' + part).length > max) {
+      out.push(cur)
+      cur = part
+    } else cur = cur ? cur + ' ' + part : part
+  }
+  if (cur) out.push(cur)
+  return out.flatMap((s) => {
+    if (s.length <= max) return [s]
+    const words = s.split(' ')
+    const lines: string[] = []
+    let l = ''
+    for (const w of words) {
+      if (l && (l + ' ' + w).length > max) {
+        lines.push(l)
+        l = w
+      } else l = l ? l + ' ' + w : w
+    }
+    if (l) lines.push(l)
+    return lines
+  })
+}

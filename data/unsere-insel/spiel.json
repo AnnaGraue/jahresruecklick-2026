@@ -1,0 +1,81 @@
+{
+  "hinweis": "Grunddaten für das Geschenk-Spiel. Alle Texte sind Entwürfe, bis Anna sie freigegeben hat.",
+  "titel": "Unsere Insel",
+  "untertitel": "Für dich. Von mir.",
+  "spieler": {
+    "name": "Clemens",
+    "look": {
+      "haut": "#f6cfae",
+      "haare": "#6a4a33",
+      "frisur": "wuschel",
+      "oberteil": "#869a66",
+      "schuhe": "#4f4034",
+      "groesse": 1.07,
+      "bart": true,
+      "bartFarbe": "#b57f55",
+      "kapuze": true
+    }
+  },
+  "anna": {
+    "name": "Anna",
+    "look": {
+      "haut": "#fbd9c0",
+      "haare": "#f1d999",
+      "frisur": "schulterlang",
+      "oberteil": "#7a5a3c",
+      "schuhe": "#5c4636",
+      "groesse": 1,
+      "schal": [
+        "#e2574c",
+        "#f1d6a8",
+        "#5f8f86"
+      ],
+      "ohrringe": true,
+      "nasenring": true
+    }
+  },
+  "levels": [
+    "Neugier",
+    "Kribbeln",
+    "Vertraut",
+    "Zuhause",
+    "Wir"
+  ],
+  "intro": [
+    {
+      "wer": "anna",
+      "text": "Da bist du ja! Willkommen auf unserer Insel.",
+      "gefuehl": "herz"
+    },
+    {
+      "wer": "anna",
+      "text": "Ich hab sie für dich gebaut. Noch ist sie ein bisschen leer."
+    },
+    {
+      "wer": "anna",
+      "text": "Aber jede Erinnerung von uns weckt ein Stück davon auf."
+    },
+    {
+      "wer": "anna",
+      "text": "Unten kannst du die Kamera drehen. Oben rechts ist die Karte."
+    },
+    {
+      "wer": "anna",
+      "text": "Gleich kommt Post von mir. Ich geh schon mal vor!",
+      "gefuehl": "note"
+    }
+  ],
+  "unterwegs": [
+    "Komm mit, ich zeig dir was!",
+    "Hier lang! Folg einfach den Herzen."
+  ],
+  "tagessaetze": [
+    "Platzhalter: Hier steht jeden Tag ein neuer Satz von Anna.",
+    "Platzhalter: Schön, dass du wieder da bist."
+  ],
+  "ortGesperrt": "Hier fehlt noch was. Vielleicht weiß Anna mehr?",
+  "zuhause": {
+    "tuer": "Unser Zuhause",
+    "foto": "Weißt du noch?"
+  }
+}

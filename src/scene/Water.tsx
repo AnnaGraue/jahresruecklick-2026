@@ -5,13 +5,14 @@ import { CURVE_PARS, curveUniforms } from '../materials/curve'
 import { SKY } from './Sky'
 
 /** Toon-Meer: hell am Strand, tiefblau draußen, Glitzerstreifen und Schaumkante. */
-export function Water() {
+export function Water({ shore = 52 }: { shore?: number } = {}) {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
           ...curveUniforms,
           uTime: { value: 0 },
+          uShore: { value: shore },
           uShallow: { value: new THREE.Color('#6fd3f0') },
           uSea: { value: new THREE.Color('#3b8fe3') },
           uDeep: { value: new THREE.Color('#2f73cc') },
@@ -31,21 +32,22 @@ export function Water() {
           }`,
         fragmentShader: /* glsl */ `
           uniform float uTime;
+          uniform float uShore;
           uniform vec3 uShallow; uniform vec3 uSea; uniform vec3 uDeep; uniform vec3 uFog;
           varying vec3 vWorld;
           varying float vDepth;
           void main() {
             float r = length(vWorld.xz);
             float ang = atan(vWorld.x, vWorld.z);
-            vec3 c = mix(uShallow, uSea, smoothstep(57.0, 66.0, r));
-            c = mix(c, uDeep, smoothstep(85.0, 150.0, r));
+            vec3 c = mix(uShallow, uSea, smoothstep(uShore + 5.0, uShore + 14.0, r));
+            c = mix(c, uDeep, smoothstep(uShore + 33.0, uShore + 98.0, r));
             // Glitzerstreifen
             float g = sin(vWorld.x * 0.42 + uTime * 0.7) * sin(vWorld.z * 0.37 - uTime * 0.55)
                     + 0.6 * sin((vWorld.x + vWorld.z) * 0.19 + uTime * 0.4);
             c = mix(c, vec3(1.0), step(1.32, g) * 0.55 * (1.0 - smoothstep(60.0, 120.0, vDepth)));
             // Schaumkante, die sanft atmet
-            float edge = 56.6 + 0.35 * sin(uTime * 1.3 + ang * 7.0) + 0.25 * sin(uTime * 0.8);
-            float foam = step(r, edge + 0.55) * step(56.0, r);
+            float edge = uShore + 4.6 + 0.35 * sin(uTime * 1.3 + ang * 7.0) + 0.25 * sin(uTime * 0.8);
+            float foam = step(r, edge + 0.55) * step(uShore + 4.0, r);
             float foam2 = step(abs(r - (edge + 1.6 + 0.4 * sin(uTime * 1.1 + ang * 5.0))), 0.12);
             c = mix(c, vec3(1.0), max(foam, foam2 * 0.7));
             // Dunst am Horizont
@@ -55,7 +57,7 @@ export function Water() {
             #include <colorspace_fragment>
           }`,
       }),
-    [],
+    [shore],
   )
   useFrame((_, dt) => {
     material.uniforms.uTime.value += dt

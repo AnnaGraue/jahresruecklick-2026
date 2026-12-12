@@ -56,7 +56,8 @@ gl_Position = projectionMatrix * mvPosition;
 const RIM = /* glsl */ `
 {
   float rim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-  outgoingLight += vec3(1.0, 0.96, 0.88) * pow(rim, 3.0) * 0.28;
+  // auf dunklen Farben zurückhaltender, sonst wirken sie milchig
+  outgoingLight += mix(diffuseColor.rgb * 1.6, vec3(1.0, 0.96, 0.88), 0.4) * pow(rim, 3.0) * 0.28;
 }
 #include <opaque_fragment>
 `
@@ -71,7 +72,7 @@ export function applyCurve<T extends THREE.Material>(mat: T, wind = 0): T {
       .replace('#include <project_vertex>', project(wind))
     if (isToon) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM)
   }
-  mat.customProgramCacheKey = () => `curved-v2-${wind}-${isToon ? 'rim' : ''}`
+  mat.customProgramCacheKey = () => `curved-v3-${wind}-${isToon ? 'rim' : ''}`
   return mat
 }
 

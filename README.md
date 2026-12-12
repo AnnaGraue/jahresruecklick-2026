@@ -46,3 +46,15 @@ npm run build              # fertige App in dist/
   und Noten, Discokugel, Windmühle, Lagerfeuer, Palme mit Sonne und Geburtstagskuchen, Segelboot, Zelt, verschneiter Berg,
   Feuerwerk. Spätere Besuche als Wegweiser, Erlebnisse ohne Ort als Laternen, „Du bist hier“ (heute) und „Bald“ (kommt noch).
   Schnee, Kirschblüten und Herbstlaub als Partikel.
+
+## Geschenk-Spiel „Unsere Insel"
+
+Eigene kleine App im selben Repo (Konzept: `docs/GESCHENK_KONZEPT.md`). Sie teilt sich Technik und Look mit Insel 2026, enthält aber nichts aus dem Jahres-Journal.
+
+- Code: `src/gift/`, Startseite: `unsere-insel.html`
+- Inhalte: `data/unsere-insel/spiel.json` (Figuren, feste Texte) und `data/unsere-insel/<jahr>.json` (Kapitel, nach Datum sortiert). Ein neues Jahr ist eine weitere Datei.
+- Fotos: `public/unsere-insel/fotos/`
+- Entwickeln: `npm run dev:geschenk`, dann `/unsere-insel.html` öffnen (`?debug` zeigt Draw Calls)
+- Bauen: `npm run build:geschenk` → `dist-geschenk/`
+
+Stand: Grundgerüst mit Platzhalter-Kapiteln (Ankunft, Anna treffen, Post, Herzspur, Karte, Kamera-Tasten, Gespräch mit Antworten, Häuschen freischalten, Foto, Herzen und Level, begehbares Zuhause). Noch offen: echte Kapitel und Fotos, Musik, Begleitfiguren, Finale.

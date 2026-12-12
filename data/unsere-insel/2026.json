@@ -1,0 +1,56 @@
+{
+  "hinweis": "PLATZHALTER. Die echten Kapitel entstehen aus Annas Geschichten und Fotos. Reihenfolge = Datum.",
+  "jahr": 2026,
+  "kapitel": [
+    {
+      "id": "p1",
+      "datum": "2026-05-01",
+      "titel": "Platzhalter eins",
+      "ort": "Irgendwo",
+      "haus": "cafe",
+      "brief": "Platzhalter-Brief: Komm zum ersten Häuschen. Ich muss dir was zeigen!",
+      "geschichte": [
+        { "wer": "anna", "text": "Platzhalter: Hier erzählt Anna die erste Erinnerung." },
+        { "wer": "anna", "text": "Platzhalter: Und hier geht sie noch ein bisschen weiter.", "gefuehl": "lachen" }
+      ],
+      "frage": {
+        "text": "Platzhalter-Frage: Weißt du noch, was dann passiert ist?",
+        "antworten": [
+          { "text": "Antwort A", "reaktion": "Platzhalter: Genau so war das!", "gefuehl": "herz" },
+          { "text": "Antwort B", "reaktion": "Platzhalter: Fast! Aber süß, dass du das denkst.", "gefuehl": "lachen" }
+        ]
+      },
+      "fotos": [{ "datei": "p1.jpg", "notiz": "Platzhalter: Annas Satz auf der Rückseite." }]
+    },
+    {
+      "id": "p2",
+      "datum": "2026-08-01",
+      "titel": "Platzhalter zwei",
+      "ort": "Woanders",
+      "haus": "kino",
+      "brief": "Platzhalter-Brief: Ich warte am zweiten Häuschen auf dich.",
+      "geschichte": [{ "wer": "anna", "text": "Platzhalter: Die zweite Erinnerung." }],
+      "frage": {
+        "text": "Platzhalter-Frage Nummer zwei?",
+        "antworten": [
+          { "text": "Ja!", "reaktion": "Platzhalter: Wusste ich's doch.", "gefuehl": "herz" },
+          { "text": "Hm, nein?", "reaktion": "Platzhalter: Doch, doch!", "gefuehl": "lachen" }
+        ]
+      },
+      "fotos": [
+        { "datei": "p2a.jpg", "notiz": "Platzhalter: erstes Foto." },
+        { "datei": "p2b.jpg", "notiz": "Platzhalter: zweites Foto." }
+      ]
+    },
+    {
+      "id": "p3",
+      "datum": "2026-11-02",
+      "titel": "Platzhalter drei",
+      "ort": "Hier",
+      "haus": "zelt",
+      "brief": "Platzhalter-Brief: Ein Häuschen fehlt noch. Kommst du?",
+      "geschichte": [{ "wer": "anna", "text": "Platzhalter: Die dritte Erinnerung.", "gefuehl": "rot" }],
+      "fotos": [{ "datei": "p3.jpg", "notiz": "Platzhalter: Notiz zum dritten Foto." }]
+    }
+  ]
+}

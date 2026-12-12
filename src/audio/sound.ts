@@ -1,5 +1,3 @@
-import { useGame } from '../store/game'
-
 /**
  * Alle Klänge werden live mit Web Audio erzeugt – keine fremden Samples.
  */
@@ -7,7 +5,17 @@ let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let noiseBuf: AudioBuffer | null = null
 
-const enabled = () => useGame.getState().settings.sound
+/** Wer den Ton an- oder ausschaltet, entscheidet die jeweilige App (Einstellungen). */
+let enabled: () => boolean = () => true
+export function setSoundGate(fn: () => boolean) {
+  enabled = fn
+}
+
+/** Für weitere Klänge (z. B. Musik): Kontext und Ausgang, sobald der Ton läuft. */
+export function audioOut(): { ctx: AudioContext; out: GainNode } | null {
+  const c = ready()
+  return c && master ? { ctx: c, out: master } : null
+}
 
 /** Muss aus einer Nutzer-Geste heraus aufgerufen werden (iOS). */
 export function unlockAudio() {
@@ -43,14 +51,14 @@ function env(g: GainNode, t: number, peak: number, attack: number, decay: number
 const VOWELS = 'aeiouäöüy'
 
 /** kurze, gepitchte Silbe pro Buchstabe – die „Stimme“ der Sprechblase */
-export function blip(ch: string) {
+export function blip(ch: string, pitch = 1) {
   const c = ready()
   if (!c || !master) return
   const t = c.currentTime
   const lower = ch.toLowerCase()
   const code = lower.charCodeAt(0)
   const vowel = VOWELS.includes(lower)
-  const freq = 430 * (1 + ((code % 9) - 4) * 0.035) * (vowel ? 1.22 : 1)
+  const freq = 430 * pitch * (1 + ((code % 9) - 4) * 0.035) * (vowel ? 1.22 : 1)
   const osc = c.createOscillator()
   osc.type = 'triangle'
   osc.frequency.setValueAtTime(freq * 1.08, t)
@@ -141,4 +149,40 @@ export function step(snow: boolean) {
   n.connect(f).connect(g).connect(master)
   n.start(t, Math.random() * 0.3)
   n.stop(t + 0.12)
+}
+
+/** kurze Tonfolge (Herz, Level, Post) */
+export function chime(notes: number[], gap = 0.09, vol = 0.1, type: OscillatorType = 'sine') {
+  const c = ready()
+  if (!c || !master) return
+  notes.forEach((f, i) => {
+    const t = c.currentTime + i * gap
+    const o = c.createOscillator()
+    o.type = type
+    o.frequency.value = f
+    const g = c.createGain()
+    env(g, t, vol, 0.008, 0.42)
+    o.connect(g).connect(master!)
+    o.start(t)
+    o.stop(t + 0.5)
+  })
+}
+
+/** Kamera-Klick für Fotos */
+export function shutter() {
+  const c = ready()
+  if (!c || !master || !noiseBuf) return
+  ;[0, 0.07].forEach((d, i) => {
+    const t = c.currentTime + d
+    const n = c.createBufferSource()
+    n.buffer = noiseBuf
+    const f = c.createBiquadFilter()
+    f.type = 'bandpass'
+    f.frequency.value = i ? 2600 : 1700
+    const g = c.createGain()
+    env(g, t, 0.16, 0.002, 0.035)
+    n.connect(f).connect(g).connect(master!)
+    n.start(t, Math.random() * 0.2)
+    n.stop(t + 0.06)
+  })
 }

@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "dev:geschenk": "vite --config vite.gift.config.ts",
+    "build:geschenk": "tsc -b && vite build --config vite.gift.config.ts",
+    "preview:geschenk": "vite preview --config vite.gift.config.ts"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.1",

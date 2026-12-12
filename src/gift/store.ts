@@ -1,0 +1,175 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { safeStorage } from '../lib/storage'
+import { chapters, type Chapter, type Emote, type Photo, type Who } from './story'
+import { heartSpots } from './world'
+
+const prefersReducedMotion = (() => {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+})()
+
+/**
+ * Wo die Geschichte steht:
+ * intro = Anna am Steg treffen · brief = Post wartet · weg = zum Häuschen laufen · frei = alles erlebt
+ */
+export type Stage = 'intro' | 'brief' | 'weg' | 'frei'
+
+export interface Choice {
+  text: string
+  reply: Page[]
+}
+export interface Page {
+  wer: Who
+  text: string
+  gefuehl?: Emote
+  choices?: Choice[]
+  /** kleine Zeile über dem Text (Datum, Ort) */
+  tag?: string
+}
+
+export interface Dialog {
+  pages: Page[]
+  index: number
+  onEnd?: () => void
+}
+
+interface Settings {
+  sound: boolean
+  music: boolean
+  autoCam: boolean
+  reducedMotion: boolean
+}
+
+interface GiftState {
+  phase: 'title' | 'play'
+  scene: 'island' | 'home'
+  stage: Stage
+  /** freigeschaltete Kapitel */
+  done: string[]
+  /** gefundene kleine Herzen */
+  hearts: string[]
+  settings: Settings
+  hints: string[]
+  daily: { date: string; idx: number }
+
+  near: string | null
+  dialog: Dialog | null
+  letter: Chapter | null
+  photos: { list: Photo[]; index: number; onEnd?: () => void } | null
+  reward: { levelUp: string | null; text: string } | null
+  /** Häuschen, das gerade aufploppt */
+  unlock: { id: string; at: number } | null
+  mapOpen: boolean
+  settingsOpen: boolean
+  fade: boolean
+  heartBump: number
+
+  set: (p: Partial<GiftState>) => void
+  setNear: (id: string | null) => void
+  advance: () => void
+  choose: (i: number) => void
+  setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
+  markHint: (id: string) => void
+  reset: () => void
+}
+
+export const useGift = create<GiftState>()(
+  persist(
+    (set, get) => ({
+      phase: 'title',
+      scene: 'island',
+      stage: 'intro',
+      done: [],
+      hearts: [],
+      settings: { sound: true, music: true, autoCam: true, reducedMotion: prefersReducedMotion },
+      hints: [],
+      daily: { date: '', idx: -1 },
+
+      near: null,
+      dialog: null,
+      letter: null,
+      photos: null,
+      reward: null,
+      unlock: null,
+      mapOpen: false,
+      settingsOpen: false,
+      fade: false,
+      heartBump: 0,
+
+      set: (p) => set(p),
+      setNear: (id) => {
+        if (get().near !== id) set({ near: id })
+      },
+      advance: () => {
+        const d = get().dialog
+        if (!d) return
+        if (d.pages[d.index].choices) return // erst antworten
+        if (d.index < d.pages.length - 1) set({ dialog: { ...d, index: d.index + 1 } })
+        else {
+          set({ dialog: null })
+          d.onEnd?.()
+        }
+      },
+      choose: (i) => {
+        const d = get().dialog
+        const c = d?.pages[d.index].choices?.[i]
+        if (!d || !c) return
+        const pages = [...d.pages.slice(0, d.index + 1), ...c.reply, ...d.pages.slice(d.index + 1)]
+        set({ dialog: { ...d, pages, index: d.index + 1 } })
+      },
+      setSetting: (k, v) => set({ settings: { ...get().settings, [k]: v } }),
+      markHint: (id) => {
+        if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
+      },
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 } }),
+    }),
+    {
+      name: 'unsere-insel',
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (s) => ({ stage: s.stage, done: s.done, hearts: s.hearts, settings: s.settings, hints: s.hints, daily: s.daily }),
+      // Spielstand aufräumen, falls sich die Kapitel geändert haben
+      merge: (saved, current) => {
+        const s = { ...current, ...(saved as Partial<GiftState>) }
+        s.settings = { ...current.settings, ...((saved as Partial<GiftState>)?.settings ?? {}) }
+        s.done = (s.done ?? []).filter((id) => chapters.some((c) => c.id === id))
+        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id))
+        if (s.stage !== 'intro') s.stage = s.done.length >= chapters.length ? 'frei' : s.stage === 'frei' ? 'brief' : s.stage
+        return s
+      },
+    },
+  ),
+)
+
+// ---------------------------------------------------------------- abgeleitete Werte
+
+/** Kapitel, das als Nächstes dran ist */
+export function currentChapter(s = useGift.getState()): Chapter | null {
+  if (s.stage === 'intro' || s.stage === 'frei') return null
+  return chapters.find((c) => !s.done.includes(c.id)) ?? null
+}
+
+export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
+
+/** Irgendein Fenster offen? Dann ruht die Steuerung. */
+export function busy(s = useGift.getState()) {
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || s.mapOpen || s.settingsOpen || s.fade
+}
+
+const POINTS_PER_CHAPTER = 3
+const LEVEL_AT = [0, 0.14, 0.38, 0.64, 0.9]
+
+export function levelInfo(done: number, hearts: number) {
+  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length
+  const points = done * POINTS_PER_CHAPTER + hearts
+  const steps = LEVEL_AT.map((f) => Math.round(f * max))
+  let level = 0
+  for (let i = 0; i < steps.length; i++) if (points >= steps[i]) level = i
+  const from = steps[level]
+  const to = level < steps.length - 1 ? steps[level + 1] : max
+  return { level, points, max, progress: to > from ? Math.min(1, (points - from) / (to - from)) : 1 }
+}

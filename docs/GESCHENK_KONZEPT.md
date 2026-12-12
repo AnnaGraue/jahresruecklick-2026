@@ -8,8 +8,9 @@ Stil: gemütliches Insel-Spiel mit eigenem Look, eigenen Figuren und eigener
 Musik. Keine Namen, Figuren, Grafiken, Musik oder Sounds aus Animal Crossing
 (siehe `CLAUDE.md`).
 
-Stand: Konzept, noch nicht freigegeben. Gebaut wird erst, wenn Anna das Konzept
-bestätigt und ihre Geschichten und Fotos geschickt hat.
+Stand: Konzept von Anna am 12.12.2026 bestätigt, mit zwei Ergänzungen (Karte,
+begehbares Haus). Termin: vor Weihnachten 2026. Nächster Schritt: Storyboard
+aus Annas Geschichten und Fotos.
 
 ## 1. Die Idee
 
@@ -80,8 +81,11 @@ Timer, kein Game Over, kein Punktabzug.
   - *Glühwürmchen*: zeigt den Weg und erklärt die Steuerung.
   - *Postmöwe*: bringt die Missionsbriefe.
   - *Leuchtturmwärterin*: hütet das Fotoalbum und zeigt den Fortschritt.
-- **Echte Freund:innen** als Bewohner nur, wenn Anna das möchte, und nur mit
-  eigenen, originalen Figuren.
+- **Weitere Personen** (von Anna genannt, alle als eigene, originale Figuren):
+  Fokus zuerst auf Anna und Clemens. Danach als Nebenfiguren an ihren Orten:
+  Annas Mama (Weihnachten), Clemens' Eltern (Silvester in Frankreich), Daniel
+  und Joscha (München), Richard und Lara, Walle und Sascha (Zürich), eventuell
+  Annas Schwester. Sie kommen erst dazu, wenn die Hauptgeschichte steht.
 
 ## 5. Häuschen
 
@@ -94,6 +98,14 @@ Welche das sind, ergibt sich aus Annas Geschichten.
   die Kamera fährt kurz herum.
 - Danach: Man kann davor stehen bleiben und die Erinnerung noch einmal lesen,
   das Foto hängt an der Tür.
+
+### Begehbares Haus
+
+Das gemeinsame Zuhause in der Inselmitte kann man betreten: Tür antippen, kurze
+Blende, Innenraum mit eigener Kamera. Drinnen hängen die freigeschalteten Fotos
+an der Wand, mit jedem Kapitel kommt ein Erinnerungsstück dazu (Regal, Pflanze,
+Lichterkette). Die Themenhäuschen bleiben zunächst von außen; welche zusätzlich
+begehbar werden, entscheidet sich nach dem Storyboard (Zeit bis Weihnachten).
 
 ## 6. Fotos
 
@@ -115,6 +127,9 @@ Kapitel sind ideal.
   Bäume und Dächer zwischen Kamera und Figur werden durchsichtig.
 - **Filmische Momente**: In Gesprächen sind beide Figuren im Bild, beim
   Freischalten gibt es eine kurze Kamerafahrt.
+- **Karte**: kleine runde Karte in der Ecke, antippen öffnet die große
+  Inselkarte. Sie zeigt ihn, Anna, freigeschaltete Häuschen, noch graue Orte
+  und das aktuelle Missionsziel mit dem Weg dorthin.
 - **Geführt**: oben steht immer das aktuelle Ziel („Geh zu Anna am Steg"),
   dazu Herzspur, Pfeil am Bildrand und ein „Wohin?"-Knopf. Die ersten 60
   Sekunden sind eine Mini-Einführung mit dem Glühwürmchen.
@@ -165,6 +180,13 @@ Kapitel sind ideal.
 - Übergabe: privat, nicht öffentlich auffindbar. Weg (geschützte Seite oder
   Datei) wird vor dem Finale entschieden.
 
+- **Erweiterbar**: Die Kapitel liegen pro Jahr in einer eigenen Datei
+  (`data/unsere-insel/2026.json`), sortiert nach Datum. Spätere Jahre kommen als
+  weitere Datei dazu, ohne den Code anzufassen.
+- **Fotos**: Anna lädt die Originale in den Drive-Ordner „Unsere Insel 2026 –
+  Fotos". Das Aufnahmedatum bleibt erhalten und bestimmt die Reihenfolge. Die
+  Geschichten kommen als diktierter Text im Chat.
+
 ## 12. Fahrplan
 
 | Schritt | Inhalt | Ergebnis |
@@ -180,10 +202,10 @@ Umfang hängt vom Termin ab. Faustregel: lieber 5 bis 7 liebevolle Kapitel als
 
 ## 13. Was ich von Anna brauche
 
-1. **Termin**: Bis wann soll es fertig sein?
+1. **Termin**: vor Weihnachten 2026 (beantwortet).
 2. **Erinnerungen**: je Erinnerung wann, wo, was passiert ist, ein Satz in
    ihren Worten, 1 bis 3 Fotos.
-3. **Clemens' Aussehen**: Haare, Bart, Brille, typische Kleidung.
+3. **Clemens' Aussehen**: ergibt sich aus den Fotos.
 4. **Insider**: Sprüche, Spitznamen, Running Gags, Lieblingsessen.
-5. **Andere Personen**: Wer darf vorkommen, wer nicht?
+5. **Andere Personen**: siehe Abschnitt 4 (beantwortet).
 6. **Übergabe**: Spielt er auf seinem Handy (welches?) oder zusammen mit ihr?

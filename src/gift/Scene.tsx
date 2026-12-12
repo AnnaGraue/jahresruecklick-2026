@@ -1,0 +1,82 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect } from 'react'
+import { Harbor } from '../scene/Harbor'
+import { House } from '../scene/landmarks/House'
+import { Sky, SKY } from '../scene/Sky'
+import { StaticMerge } from '../scene/StaticMerge'
+import { Water } from '../scene/Water'
+import { interact, interactables } from './actions'
+import { Anna } from './Anna'
+import { CameraRig } from './CameraRig'
+import { CAM, G } from './config'
+import { Controls } from './Controls'
+import { Ground } from './Ground'
+import { HomeInterior } from './HomeInterior'
+import { Lights } from './Lights'
+import { Nature } from './Nature'
+import { Player } from './Player'
+import { runtime } from './runtime'
+import { Sites } from './Sites'
+import { useGift } from './store'
+import { EdgeArrow, HeartTrail, HiddenHearts } from './Trail'
+import * as world from './world'
+
+const debug = typeof location !== 'undefined' && location.search.includes('debug')
+if (debug) (window as unknown as Record<string, unknown>).__gift = { runtime, useGift, world, interact, interactables }
+
+/** Mit ?debug: fps, Draw Calls, Dreiecke */
+function DebugStats() {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    const d = document.createElement('div')
+    d.id = 'debug-stats'
+    d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:12px/1.3 monospace;background:rgba(0,0,0,.55);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'
+    document.body.appendChild(d)
+    return () => d.remove()
+  }, [])
+  useFrame(() => {
+    const el = document.getElementById('debug-stats')
+    const i = gl.info.render
+    if (el) el.textContent = `${i.calls} calls\n${(i.triangles / 1000).toFixed(1)}k tris`
+  })
+  return null
+}
+
+export function Scene() {
+  const island = useGift((s) => s.scene === 'island')
+  return (
+    <Canvas
+      flat
+      shadows="percentage"
+      dpr={[1, 2]}
+      camera={{ fov: CAM.fov, near: 0.3, far: 900, position: [0, 6, G.radius + 20] }}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      style={{ touchAction: 'none' }}
+    >
+      <fog attach="fog" args={[SKY.fog, 75, 160]} />
+      <Lights />
+      <group visible={island}>
+        <Sky />
+        <Water shore={G.radius} />
+        <Ground />
+        <StaticMerge>
+          <Harbor radius={G.radius} />
+        </StaticMerge>
+        <StaticMerge>
+          <House />
+        </StaticMerge>
+        <Nature />
+        <Sites />
+        <HeartTrail />
+        <HiddenHearts />
+      </group>
+      <Anna />
+      <HomeInterior />
+      <Player />
+      <CameraRig />
+      <Controls />
+      <EdgeArrow />
+      {debug && <DebugStats />}
+    </Canvas>
+  )
+}
