@@ -1,0 +1,189 @@
+# Konzept: „Unsere Insel" (Arbeitstitel)
+
+Ein kleines, gemütliches Insel-Spiel als Geschenk für Clemens. Er spielt sich
+durch unsere gemeinsame Zeit, trifft Anna auf der Insel und schaltet Stück für
+Stück Erinnerungen, Fotos und Häuschen frei.
+
+Stil: gemütliches Insel-Spiel mit eigenem Look, eigenen Figuren und eigener
+Musik. Keine Namen, Figuren, Grafiken, Musik oder Sounds aus Animal Crossing
+(siehe `CLAUDE.md`).
+
+Stand: Konzept, noch nicht freigegeben. Gebaut wird erst, wenn Anna das Konzept
+bestätigt und ihre Geschichten und Fotos geschickt hat.
+
+## 1. Die Idee
+
+Clemens bekommt eine Flaschenpost: „Ich hab dir eine Insel gebaut." Er kommt
+mit dem Boot an, Anna steht am Steg und winkt.
+
+Die Insel ist am Anfang still: blasse Farben, Nebel am Rand, kaum Musik. Jede
+gemeinsame Erinnerung weckt ein Stück davon auf. Ein Häuschen ploppt aus dem
+Boden, Lichter gehen an, Blumen wachsen am Weg, ein neues Instrument steigt in
+die Musik ein. Am Ende ist die Insel bunt, voller Fotos und klingt nach einem
+ganzen Lied.
+
+Die Tageszeit läuft mit der Geschichte: Morgen am Steg, goldener Nachmittag,
+Sternenhimmel im Finale.
+
+## 2. Ein Kapitel (der Spielablauf)
+
+Jedes Kapitel ist eine gemeinsame Erinnerung und dauert 3 bis 5 Minuten.
+
+1. **Post**: Die Möwe bringt einen Brief von Anna mit der nächsten Mission
+   („Komm zum Lagerfeuer, ich muss dir was zeigen").
+2. **Weg**: Das Glühwürmchen fliegt vor, eine Herzspur liegt auf dem Weg.
+3. **Kleine Aufgabe**: etwas, das zur Erinnerung passt (Feuer anzünden, Zutaten
+   einsammeln, ein Foto schießen, etwas suchen). Kurz, ohne Zeitdruck.
+4. **„Weißt du noch?"**: Anna erzählt die Erinnerung in ihren Worten und stellt
+   eine Frage mit Antworten zum Antippen. Falsch gibt es nicht, auf jede
+   Antwort reagiert sie anders (auch mal frech).
+5. **Foto**: Ein Polaroid ploppt auf, entwickelt sich, lässt sich antippen und
+   umdrehen. Auf der Rückseite steht ein Satz von Anna.
+6. **Belohnung**: ein großes Herz, das Häuschen erwacht, das Foto wandert ins
+   Album und hängt ab jetzt an der Erinnerungsleine auf dem Dorfplatz.
+7. **Nächster Bereich** öffnet sich, die Möwe kommt bald wieder.
+
+Zwischen den Kapiteln kann er frei herumlaufen.
+
+## 3. Herzen und Level
+
+- **Große Herzen**: eins pro Erinnerung.
+- **Kleine Herzen**: in der Welt versteckt (hinter Häuschen, am Strand, beim
+  Reden mit Anna und den Bewohnern). Belohnen das freie Erkunden.
+- **Level**: Die Herzleiste füllt sich. Jedes Level schaltet etwas Neues
+  zwischen den beiden Figuren frei, nicht nur Zahlen:
+
+| Level | Arbeitsname | Neu mit Anna | Neu auf der Insel |
+|---|---|---|---|
+| 1 | Neugier | winken, reden | Steg und Dorfplatz |
+| 2 | Kribbeln | sie läuft neben ihm her | zweiter Inselteil, Musik bekommt Bass |
+| 3 | Vertraut | Hand in Hand laufen | dritter Inselteil, neue Outfits |
+| 4 | Zuhause | zusammen auf die Bank setzen | Abendstimmung, Lichterketten |
+| 5 | Wir | tanzen, Umarmung | Finale unter Sternen |
+
+Die Levelnamen sind Vorschläge, Anna entscheidet. Nichts kann scheitern: keine
+Timer, kein Game Over, kein Punktabzug.
+
+## 4. Die Figuren
+
+- **Clemens** (Spielfigur): eigenes Figürchen nach seinem Aussehen (Haare,
+  Bart, Brille, typisches Kleidungsstück).
+- **Anna**: die vorhandene Figur aus Insel 2026, hier als eigene Bewohnerin.
+  Sie läuft selbstständig über die Insel, bleibt stehen, gießt Blumen, schaut
+  aufs Meer. In Missionen geht sie voraus oder wartet am Ziel. Er kann sie
+  jederzeit ansprechen. Sie hat kleine Gefühlszeichen über dem Kopf (Herz,
+  Lachen, rot werden, Musiknote).
+- **Jeden Tag ein neuer Satz**: Anna schreibt 20 bis 30 kurze Sätze. Pro
+  echtem Tag sagt die Figur einen neuen. Ein Grund, nach dem Durchspielen
+  wiederzukommen.
+- **Begleiter** (eigene Erfindungen):
+  - *Glühwürmchen*: zeigt den Weg und erklärt die Steuerung.
+  - *Postmöwe*: bringt die Missionsbriefe.
+  - *Leuchtturmwärterin*: hütet das Fotoalbum und zeigt den Fortschritt.
+- **Echte Freund:innen** als Bewohner nur, wenn Anna das möchte, und nur mit
+  eigenen, originalen Figuren.
+
+## 5. Häuschen
+
+Jede Erinnerung bekommt ein kleines Themenhaus oder einen Themenort, der genau
+zu ihr passt (zum Beispiel Café, Kino, Küche, Zelt, Bahnhof, Aussichtspunkt).
+Welche das sind, ergibt sich aus Annas Geschichten.
+
+- Vor der Mission: blasser Umriss mit Schild „Hier fehlt noch was".
+- Beim Freischalten: Das Haus ploppt hoch, Rauch aus dem Schornstein, Licht an,
+  die Kamera fährt kurz herum.
+- Danach: Man kann davor stehen bleiben und die Erinnerung noch einmal lesen,
+  das Foto hängt an der Tür.
+
+## 6. Fotos
+
+- Aufploppen als Polaroid mit Klick-Geräusch, entwickelt sich von Weiß zu Bild.
+- Antippen dreht es um: handgeschriebener Satz von Anna.
+- Sammeln sich im Album (bei der Leuchtturmwärterin) und an der
+  Erinnerungsleine auf dem Dorfplatz.
+- Im Finale steigen alle Fotos als Laternen in den Nachthimmel.
+
+Fotos werden verkleinert und nur lokal im Spiel gespeichert. 1 bis 3 Fotos pro
+Kapitel sind ideal.
+
+## 7. Steuerung und Kamera
+
+- **Laufen**: auf den Boden tippen oder mit dem Daumen ziehen (Joystick links).
+- **Kamera-Tasten unten**: ◀ ▶ drehen (halten = weich drehen), ＋ － näher und
+  weiter weg, ⌖ zurück hinter die Figur.
+- **Automatik**: Die Kamera folgt weich, dreht sich sanft in Laufrichtung,
+  Bäume und Dächer zwischen Kamera und Figur werden durchsichtig.
+- **Filmische Momente**: In Gesprächen sind beide Figuren im Bild, beim
+  Freischalten gibt es eine kurze Kamerafahrt.
+- **Geführt**: oben steht immer das aktuelle Ziel („Geh zu Anna am Steg"),
+  dazu Herzspur, Pfeil am Bildrand und ein „Wohin?"-Knopf. Die ersten 60
+  Sekunden sind eine Mini-Einführung mit dem Glühwürmchen.
+
+## 8. Dialoge
+
+- Sprechblase mit Namensschild, Text tippt sich Buchstabe für Buchstabe, mit
+  weichen Sprechtönen (für Anna und Clemens unterschiedlich hoch).
+- Antworten zum Antippen, auf die Anna unterschiedlich reagiert.
+- Texte in Annas Ton: Entwurf kommt von mir aus ihrer langen Nachricht, sie
+  liest und ändert alles, bevor es ins Spiel kommt.
+
+## 9. Musik und Sound
+
+- Eigene Melodie („unser Thema"), warm und verspielt: Marimba, E-Piano,
+  gezupfter Bass, leichte Percussion.
+- Die Musik wächst mit: pro Level ein Instrument mehr, je Tageszeit eine
+  Variante, im Finale das ganze Lied.
+- Kleine Erkennungsklänge für Herz, Foto, Level und Post.
+- Schritte je nach Untergrund, Wellen, Vögel, Grillen am Abend.
+- Ton-Knopf zum Stummschalten.
+- Die Musik entsteht im Browser (synthetisiert). Das klingt charmant, aber
+  schlichter als eine Studioaufnahme. Bei Bedarf später durch frei lizenzierte
+  Stücke ersetzbar.
+
+## 10. Wo die Liebe sichtbar wird
+
+- Anna dreht sich zu ihm um und winkt, wenn er in die Nähe kommt.
+- Die Nähe wächst mit den Leveln: nebeneinander laufen, Hand in Hand, Bank,
+  Tanz.
+- Jede Erinnerung ist in ihren Worten erzählt, jedes Foto hat ihre Notiz.
+- Jeden Tag ein neuer Satz von ihr.
+- Im Finale: Bank unter Sternen, Laternen mit allen Fotos, ein Brief von Anna.
+  Optional eine Sprachnachricht von ihr zum Abspielen.
+- Letztes Bild: ein leeres Grundstück mit Schild „Hier ist noch Platz. Für
+  unser nächstes Abenteuer."
+
+## 11. Technik und Privates
+
+- Gleiche Technik wie Insel 2026 (Kamera, Toon-Look, Sprechblase, Sounds), aber
+  als **eigene App** mit eigener Datendatei (`story.json`). Das private
+  Jahres-Journal steckt nicht im Geschenk.
+- Fortschritt wird auf seinem Handy gespeichert. Kein Login, kein Tracking.
+- Als App auf dem Homescreen installierbar, läuft danach auch ohne Netz.
+- Qualität: Für jedes Kapitel ein automatischer Durchlauf im Handyformat
+  (Fehlerkonsole, Bildschirmfotos). Den letzten Test auf einem echten Handy
+  macht Anna, bevor Clemens es bekommt.
+- Übergabe: privat, nicht öffentlich auffindbar. Weg (geschützte Seite oder
+  Datei) wird vor dem Finale entschieden.
+
+## 12. Fahrplan
+
+| Schritt | Inhalt | Ergebnis |
+|---|---|---|
+| G0 | Aus Annas Nachricht: Kapitelliste, Häuschen, Dialogentwürfe | Storyboard zur Freigabe |
+| G1 | Ankunft, Einführung, Kamera-Tasten, Anna treffen, Kapitel 1 mit Foto, Herzen, Musik v1 | spielbare Kostprobe |
+| G2 | Alle Kapitel und Häuschen | Geschichte komplett |
+| G3 | Level, versteckte Herzen, Album, Begleiter, Tagessätze | Spiel rund |
+| G4 | Finale, Feinschliff, Testlauf, Übergabe | Geschenk fertig |
+
+Umfang hängt vom Termin ab. Faustregel: lieber 5 bis 7 liebevolle Kapitel als
+15 dünne.
+
+## 13. Was ich von Anna brauche
+
+1. **Termin**: Bis wann soll es fertig sein?
+2. **Erinnerungen**: je Erinnerung wann, wo, was passiert ist, ein Satz in
+   ihren Worten, 1 bis 3 Fotos.
+3. **Clemens' Aussehen**: Haare, Bart, Brille, typische Kleidung.
+4. **Insider**: Sprüche, Spitznamen, Running Gags, Lieblingsessen.
+5. **Andere Personen**: Wer darf vorkommen, wer nicht?
+6. **Übergabe**: Spielt er auf seinem Handy (welches?) oder zusammen mit ihr?
