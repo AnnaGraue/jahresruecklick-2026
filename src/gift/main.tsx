@@ -9,17 +9,44 @@ import { createRoot } from 'react-dom/client'
 import { keepAudioAwake, setSoundGate } from '../audio/sound'
 import '../index.css'
 import { App } from './App'
+import { daytime } from './atmosphere'
 import './gift.css'
 import { startMusic } from './music'
 import { runtime } from './runtime'
 import { useGift } from './store'
 import { Studio } from './Studio'
+import { sites } from './world'
 
 setSoundGate(() => useGift.getState().settings.sound)
 keepAudioAwake()
+/** das Viertel, in dem er gerade steht (nur freigeschaltete): es färbt die Musik */
+function placeNow(done: string[]) {
+  const p = runtime.player
+  let best: string | null = null
+  let bd = 24
+  for (const site of sites) {
+    if (!done.includes(site.id)) continue
+    const d = Math.hypot(site.x - p.x, site.z - p.z)
+    if (d < bd) {
+      bd = d
+      best = site.id
+    }
+  }
+  return best
+}
+
 startMusic(() => {
   const s = useGift.getState()
-  return { on: s.settings.sound && s.settings.music, indoor: s.scene === 'home', swim: runtime.swimming }
+  const indoor = s.scene === 'home'
+  return {
+    on: s.settings.sound && s.settings.music,
+    indoor,
+    swim: runtime.swimming,
+    time: daytime(),
+    place: indoor ? null : placeNow(s.done),
+    calm: !!s.dialog || s.film,
+    duo: runtime.handInHand,
+  }
 })
 
 createRoot(document.getElementById('root')!).render(

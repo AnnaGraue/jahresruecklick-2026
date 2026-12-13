@@ -86,3 +86,102 @@ export function thud(pitch = 1) {
   tone(150 * pitch, 60 * pitch, 0.12, 0.2)
   hiss(500, 1, 0.08, 0.06, 'lowpass', 0.5)
 }
+
+/** Papier raschelt: ein Brief wird übergeben oder aufgefaltet */
+export function paper() {
+  hiss(2400, 0.9, 0.16, 0.07, 'bandpass', 1.6)
+  hiss(3600, 0.7, 0.12, 0.05, 'highpass', 1, 0.14)
+}
+
+// ---------------------------------------------------------------- Erfolgsklänge
+
+const N = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
+
+/** ein weicher Glockenton mit Obertönen (wie eine Spieluhr) */
+function bell(midi: number, delay: number, vol: number, dur = 0.7, type: OscillatorType = 'sine') {
+  const f = N(midi)
+  tone(f, f, dur, vol, type, delay)
+  tone(f * 2, f * 2, dur * 0.5, vol * 0.3, 'sine', delay)
+  tone(f * 3, f * 3, dur * 0.25, vol * 0.12, 'sine', delay)
+}
+
+/** Erinnerung gefunden: jedes Mal eine andere kleine Tonfolge */
+const FOUND: number[][] = [
+  [72, 76, 79, 84],
+  [67, 72, 76, 79, 76, 84],
+  [76, 79, 84, 88],
+  [72, 74, 76, 79, 84],
+  [69, 72, 77, 81, 84],
+  [79, 76, 79, 84, 88],
+]
+let foundAt = 0
+export function jingleFound() {
+  const m = FOUND[foundAt++ % FOUND.length]
+  m.forEach((n, i) => bell(n, i * 0.1, 0.1, i === m.length - 1 ? 0.9 : 0.4))
+  tone(N(m[0] - 24), N(m[0] - 24), 0.6, 0.09, 'sine')
+}
+
+/** Station geschafft: eine kleine Fanfare mit Bass, Akkord und Glitzern am Ende */
+export function fanfare() {
+  const tune: [number, number, number][] = [
+    [72, 0, 0.22],
+    [72, 0.16, 0.22],
+    [72, 0.32, 0.22],
+    [76, 0.48, 0.3],
+    [74, 0.74, 0.22],
+    [76, 0.9, 0.22],
+    [79, 1.06, 0.3],
+    [84, 1.36, 1.3],
+  ]
+  for (const [n, at, d] of tune) bell(n, at, 0.11, d, 'triangle')
+  // Bass und Akkorde darunter
+  for (const [n, at] of [
+    [48, 0],
+    [53, 0.48],
+    [55, 0.9],
+    [48, 1.36],
+  ] as [number, number][])
+    tone(N(n), N(n), 0.5, 0.13, 'sine', at)
+  for (const n of [60, 64, 67, 72]) tone(N(n), N(n), 1.5, 0.035, 'sine', 1.36)
+  // Glitzern
+  for (let i = 0; i < 7; i++) bell(88 + [0, 3, 7, 12, 7, 15, 19][i], 1.5 + i * 0.07, 0.035, 0.35)
+  hiss(7000, 0.6, 0.5, 0.03, 'highpass', 1, 1.36)
+}
+
+/** neues Level: es geht nach oben, zweistimmig */
+export function levelUp() {
+  const up = [60, 64, 67, 72, 76, 79, 84]
+  up.forEach((n, i) => {
+    bell(n, i * 0.085, 0.09, i === up.length - 1 ? 1.2 : 0.35)
+    if (i > 1) bell(n - 5, i * 0.085, 0.05, 0.3)
+  })
+  for (const n of [48, 55, 60]) tone(N(n), N(n), 1.3, 0.07, 'sine', 0.55)
+  for (let i = 0; i < 5; i++) bell(91 + i * 2, 0.75 + i * 0.06, 0.03, 0.3)
+}
+
+/** ein Ort wacht auf: von unten nach oben, wie ein Vorhang */
+export function awaken() {
+  ;[55, 60, 64, 67, 72, 76].forEach((n, i) => bell(n, i * 0.13, 0.085, 0.8))
+  hiss(900, 0.7, 1.1, 0.05, 'bandpass', 5)
+}
+
+/** Stempel bekommen: zwei helle, kurze Töne über einem dumpfen „Klack“ */
+export function stampJingle() {
+  tone(180, 70, 0.13, 0.2)
+  bell(79, 0.07, 0.07, 0.3)
+  bell(86, 0.17, 0.07, 0.5)
+}
+
+/** kleines Dankeschön (Geschenk, Wunsch erfüllt) */
+export function thanks() {
+  ;[67, 71, 74, 79].forEach((n, i) => bell(n, i * 0.09, 0.08, i === 3 ? 0.8 : 0.3))
+}
+
+/** Münzen klimpern */
+export function coins(n = 3) {
+  for (let i = 0; i < Math.min(6, n); i++) {
+    const f = 2100 + Math.random() * 900
+    tone(f, f * 0.98, 0.09, 0.05, 'triangle', i * 0.06)
+    tone(f * 1.5, f * 1.5, 0.05, 0.02, 'sine', i * 0.06)
+  }
+}

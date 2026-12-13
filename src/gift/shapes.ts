@@ -92,6 +92,27 @@ export function emoteTexture(kind: string) {
       g.lineTo(x - 6, 76)
       g.stroke()
     }
+  } else if (kind === 'ruf') {
+    // Ausrufezeichen: „Ich hab was für dich!“
+    g.fillStyle = '#ff4f6d'
+    g.beginPath()
+    g.moveTo(54, 24)
+    g.lineTo(74, 24)
+    g.lineTo(69, 66)
+    g.lineTo(59, 66)
+    g.closePath()
+    g.fill()
+    g.beginPath()
+    g.arc(64, 82, 8, 0, Math.PI * 2)
+    g.fill()
+  } else if (kind === 'punkte') {
+    // drei Punkte: jemand erzählt gerade etwas
+    g.fillStyle = '#6b5434'
+    for (const x of [40, 64, 88]) {
+      g.beginPath()
+      g.arc(x, 58, 8, 0, Math.PI * 2)
+      g.fill()
+    }
   } else {
     g.fillStyle = '#6b5434'
     g.font = '700 76px Fredoka, Nunito, sans-serif'

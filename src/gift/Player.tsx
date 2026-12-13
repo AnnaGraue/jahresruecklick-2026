@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { step } from '../audio/sound'
+import { soft, step } from '../audio/sound'
 import { toon } from '../materials/toon'
 import { collectHeart, interact, interactables } from './actions'
 import { PLAYER } from './config'
@@ -28,7 +28,7 @@ export function Player() {
   const pose = useMemo(makePose, [])
   const puffs = useRef<THREE.InstancedMesh>(null)
   const joyRef = useRef<{ yaw: number; ang: number } | null>(null)
-  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, hand: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
+  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, hand: 0, lastNear: null as string | null, nearAt: 0, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
   const puffGeo = useMemo(() => new THREE.IcosahedronGeometry(0.18, 0), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
@@ -172,6 +172,11 @@ export function Player() {
           if (!game.hearts.includes(h.id) && Math.hypot(h.x - p.x, h.z - p.z) < 1.25) collectHeart(h.id)
         }
       }
+    }
+    // etwas Neues in Reichweite: ein leiser, dumpfer Ton (nicht bei jedem Flackern)
+    if (nearest && nearest !== s.lastNear && now - s.nearAt > 500) {
+      s.nearAt = now
+      soft()
     }
     s.lastNear = nearest
     game.setNear(nearest)

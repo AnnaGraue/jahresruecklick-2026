@@ -1,6 +1,7 @@
 import { chime, pop, sparkle } from '../audio/sound'
 import type { Act } from './Figure'
 import { runtime } from './runtime'
+import { stampJingle } from './sounds'
 import { spiel } from './story'
 import { busy, duoAt, levelInfo, useGift, type Card } from './store'
 import { FISH, STAMPS, THINGS, TOOLS, TOOL_ORDER, fishById, thingName } from './things'
@@ -80,7 +81,7 @@ export function checkStamps() {
   fresh.forEach((st, i) =>
     window.setTimeout(
       () => {
-        chime([880, 1174.7, 1568], 0.07, 0.1)
+        stampJingle()
         toast(`Stempel: ${st.name}`, 'stempel')
       },
       700 + i * 900,

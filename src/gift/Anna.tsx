@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { chime } from '../audio/sound'
 import { G } from './config'
 import { Figure, makePose } from './Figure'
 import { angleDamp } from './Player'
@@ -58,7 +59,7 @@ const CLOSE: Record<string, number> = { kuss: 0.74, umarmen: 0.66 }
  */
 export function Anna() {
   const pose = useMemo(makePose, [])
-  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false, indoor: null as Vec | null, close: 0 })
+  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false, indoor: null as Vec | null, close: 0, stuck: 0 })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -99,6 +100,8 @@ export function Anna() {
     let goalKey = ''
     let leading = false
     const ch = currentChapter(game)
+    // sie hat etwas Neues und sucht ihn
+    const call = game.stage === 'brief' && island ? game.call : null
     if (game.stage === 'intro') {
       goal = DOCK_MEET
       goalKey = 'steg'
@@ -106,13 +109,15 @@ export function Anna() {
       goal = siteById.get(ch.id)!.wait
       goalKey = 'ort:' + ch.id
       leading = true
-    } else if (game.stage === 'frei' || game.stage === 'suche') {
+    } else if (call) {
+      goalKey = 'ruf'
+    } else if (game.stage === 'frei' || game.stage === 'suche' || game.stage === 'brief') {
       goalKey = s.goalKey.startsWith('bummel') ? s.goalKey : ''
     } else {
       goalKey = 'warten'
     }
     const search = game.stage === 'suche' ? searchChapter(game) : null
-    if ((game.stage === 'frei' || search) && !inDialog && !duo && !hand && island) {
+    if ((game.stage === 'frei' || search || (game.stage === 'brief' && !call)) && !inDialog && !duo && !hand && island) {
       // bummeln: am Ziel eine Weile bleiben, dann weiter
       if (!s.path.length) {
         s.pause -= dt
@@ -133,9 +138,32 @@ export function Anna() {
       s.path = []
     }
 
+    if (call && !inDialog && !duo && !hand) {
+      // sie rennt zu ihm, egal wo er gerade ist, und bleibt kurz vor ihm stehen
+      if (playerDist > 2.9) {
+        const end = s.path[s.path.length - 1]
+        if (!end || dist(end, runtime.player) > 2.5) s.path = route(here, { x: runtime.player.x, z: runtime.player.z })
+        if (call === 'da' && playerDist > 7) useGift.setState({ call: 'kommt' })
+        // kommt sie nicht ganz heran (Baum, Zaun, Wasser dazwischen), winkt sie eben von dort
+        s.stuck = call === 'kommt' && playerDist < 6.5 && s.speed < 0.6 ? s.stuck + dt : 0
+        if (s.stuck > 1.4) {
+          s.stuck = 0
+          useGift.setState({ call: 'da' })
+          chime([659.3, 784, 987.8], 0.1, 0.08)
+        }
+      } else {
+        s.path = []
+        if (call === 'kommt') {
+          useGift.setState({ call: 'da' })
+          chime([659.3, 784, 987.8], 0.1, 0.08)
+        }
+      }
+    }
+
     // ---------------------------------------------------- laufen
     // Kommt er nah, bleibt sie stehen – außer sie geht gerade voraus
-    const stopForHim = playerDist < 3.4 && !leading
+    const top = call ? 6.6 : SPEED
+    const stopForHim = playerDist < (call ? 2.7 : 3.4) && !leading
     let speedTarget = 0
     let desiredYaw = s.yaw
     let free = true
@@ -188,7 +216,7 @@ export function Anna() {
         // beim Vorausgehen nicht davonlaufen: wartet, wenn er weit zurückfällt
         const waitUp = leading && playerDist > 17 && dist(runtime.player, s.path[s.path.length - 1]) > dist(here, s.path[s.path.length - 1])
         if (!waitUp) {
-          speedTarget = Math.min(SPEED, d * 3 + 1)
+          speedTarget = Math.min(top, d * 3 + 1)
           desiredYaw = Math.atan2(dx, dz)
         } else desiredYaw = Math.atan2(runtime.player.x - s.x, runtime.player.z - s.z)
       }
@@ -224,6 +252,9 @@ export function Anna() {
     s.wasNear = near
     // am Missionsziel winkt sie immer wieder, bis er da ist
     if (leading && arrived && playerDist > 3.5 && playerDist < 22 && t > s.waveUntil + 2.2) s.waveUntil = t + 1.4
+
+    // sie ruft ihn: winkt, bis er sie antippt
+    if (call && playerDist < 12 && s.speed < 0.5 && t > s.waveUntil + 0.9) s.waveUntil = t + 1.5
 
     // Titelbild: sie winkt schon mal
     if (game.phase === 'title' && t > s.waveUntil + 1.6) s.waveUntil = t + 1.8
@@ -273,7 +304,7 @@ export function Anna() {
       s.pageAt = now
     }
     const mine = !!page && page.wer === 'anna' && (!!film || (!!runtime.focus && dist(runtime.focus, here) < 1))
-    pose.emote = mine ? (page.gefuehl ?? null) : null
+    pose.emote = mine ? (page.gefuehl ?? null) : call && !inDialog && playerDist < 16 ? 'ruf' : null
     pose.talk = mine && now - s.pageAt < page.text.length * 25 + 200
     pose.lookAt = film && film.view !== null ? null : playerDist < 9 || inRoom ? runtime.player : null
   })

@@ -5,7 +5,7 @@ import { canFish, cast, line, pull } from './fishing'
 import { groveKey } from './Garden'
 import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
-import { pour, rustle, thud } from './sounds'
+import { awaken, fanfare, jingleFound, paper, pour, rustle, thud } from './sounds'
 import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
 import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type DuoId, type Page } from './store'
 import { THINGS } from './things'
@@ -124,6 +124,7 @@ export function interactables(): Interactable[] {
 function annaLabel(s = useGift.getState()) {
   if (runtime.handInHand) return 'Hand loslassen'
   if (s.stage === 'intro') return 'Reden'
+  if (s.stage === 'brief' && s.call === 'da') return `${spiel.anna.name} hat was für dich`
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch && runtime.anna.arrived && dist(runtime.anna, siteById.get(ch.id)!.wait) < 2.5) return 'Zuhören'
   return `${spiel.anna.name} ansprechen`
@@ -335,8 +336,14 @@ function talkToAnna() {
   const s = useGift.getState()
   if (runtime.handInHand) return letGo(true)
   if (s.stage === 'intro') {
-    return film(toPages(spiel.intro), { ...annaFocus(), h: 2 }, { anna: false }, () => useGift.setState({ stage: 'brief' }))
+    // nach der Begrüßung gibt sie ihm gleich den ersten Brief
+    return film(toPages(spiel.intro), { ...annaFocus(), h: 2 }, { anna: false }, () => {
+      useGift.setState({ stage: 'brief' })
+      giveLetter()
+    })
   }
+  // sie ist zu ihm gekommen, weil sie etwas Neues hat
+  if (s.stage === 'brief' && s.call === 'da') return offerMission(true)
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch) {
     const site = siteById.get(ch.id)!
@@ -346,6 +353,42 @@ function talkToAnna() {
   if (offerToolGift()) return
   pop(1.3)
   useGift.setState({ duoOpen: true })
+}
+
+/** Anna gibt ihm den Brief zur nächsten Station */
+function giveLetter() {
+  const s = useGift.getState()
+  const ch = currentChapter(s)
+  if (s.stage !== 'brief' || !ch) return
+  useGift.setState({ call: null })
+  runtime.rest = 0
+  runtime.annaAct = { kind: 'geben', until: performance.now() + 1100 }
+  paper()
+  window.setTimeout(() => useGift.setState({ letter: ch }), 420)
+}
+
+/** Lust auf die nächste Mission? Er entscheidet. `called` = sie ist von selbst gekommen */
+export function offerMission(called = false) {
+  const s = useGift.getState()
+  if (s.stage !== 'brief' || !currentChapter(s)) return
+  useGift.setState({ duoOpen: false })
+  const p = spiel.pause
+  const later = () => {
+    // sie lässt ihn in Ruhe und kommt später noch einmal
+    useGift.setState({ call: null })
+    runtime.rest = 0
+    runtime.callAfter = 360
+  }
+  const ask: Page = {
+    wer: 'anna',
+    text: nextOf(called ? 'ruf' : 'angebot', called ? p.ruf : p.angebot),
+    gefuehl: 'frage',
+    choices: [
+      { text: p.ja, reply: annaSays(p.uebergabe, 'herz'), run: giveLetter },
+      { text: p.spaeter, reply: annaSays(nextOf('spaeter', p.spaeterAntwort), 'lachen'), run: later },
+    ],
+  }
+  film([ask], annaFocus(), { anna: false })
 }
 
 /** „Reden“: je nach Lage ein Hinweis zur Mission oder ein freies Gespräch */
@@ -746,18 +789,21 @@ function foundMemory(m: MemorySpot) {
   const after = levelInfo(s.done.length, hearts.length).level
   const total = memoriesOf(ch).length
   const found = foundIn(ch, hearts)
-  chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
   startAct('freude', 1400)
+  if (found < total) jingleFound()
   if (found >= total) {
     // Abschluss der Station: das Bild des Ortes (falls noch nicht gesehen), ein Satz, dann die Belohnung
     const more = chapters.some((c) => !s.done.includes(c.id))
     const seen = new Set(memoriesOf(ch).flatMap((x) => x.fotos.map((f) => f.datei)))
     useGift.setState({ hearts, heartBump: s.heartBump + 1 })
-    const finish = () =>
+    const finish = () => {
+      fanfare()
       useGift.setState({
         stage: useGift.getState().stage === 'suche' ? (more ? 'brief' : 'frei') : useGift.getState().stage,
         reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort} ist geschafft!`, sub: `Alle ${NUMBERS[total] ?? total} Erinnerungen gefunden.`, neu: after > before ? duoAt(after) : undefined, station: ch.id },
       })
+    }
+    jingleFound()
     showPhotos(
       ch.fotos.filter((f) => !seen.has(f.datei)),
       () => say([{ wer: 'erzaehler', text: spiel.suche.geschafft.replace('{ort}', ch.ort) }], null, finish),
@@ -804,7 +850,7 @@ function unlockChapter(ch: Chapter, site: Site) {
   useGift.setState({ done, stage: search ? 'suche' : more ? 'brief' : 'frei', unlock: { id: ch.id, at: performance.now() } })
   runtime.cine = { x: site.x, z: site.z, h: site.height, until: runtime.time + (quick ? 1.2 : 3.4) }
   sparkle()
-  chime([523.3, 659.3, 784, 1046.5], 0.11, 0.12)
+  awaken()
   window.setTimeout(
     () => {
       useGift.setState({ unlock: null })
@@ -828,16 +874,30 @@ export function showPhotos(all: Photo[], onEnd?: () => void) {
 export function closeReward() {
   pop(1.2)
   const s = useGift.getState()
+  const station = s.reward?.station
   useGift.setState({ reward: null, heartBump: s.heartBump + 1 })
+  const near = dist(runtime.anna, runtime.player) < 9 && s.scene === 'island'
+  // nach einer Station ist Pause: Anna sagt es ihm (oder ein kurzer Hinweis)
+  const rest = () => {
+    if (!station || useGift.getState().stage !== 'brief' || busy()) return
+    runtime.rest = 0
+    runtime.callAfter = 240
+    if (near) say(toPages(spiel.pause.start.map((text, i) => ({ wer: 'anna', text, gefuehl: i === 0 ? 'lachen' : undefined }) as Line)), annaFocus())
+    else toast(`Freie Zeit! Wenn du weitermachen willst, sprich ${spiel.anna.name} an.`, 'herz')
+  }
   // nach einem Kapitel hat Anna manchmal noch etwas dabei
-  if (dist(runtime.anna, runtime.player) < 9) window.setTimeout(() => !busy() && offerToolGift(), 350)
+  window.setTimeout(() => {
+    if (busy()) return
+    if (near && offerToolGift(rest)) return
+    rest()
+  }, 350)
 }
 
 /** Anna schenkt das nächste Werkzeug, wenn eins an der Reihe ist */
-function offerToolGift() {
+function offerToolGift(then?: () => void) {
   const gift = pendingToolGift()
   if (!gift) return false
-  say(toPages([{ wer: 'anna', text: gift.text, gefuehl: 'herz' }]), annaFocus(), () => giveTool(gift.werkzeug))
+  say(toPages([{ wer: 'anna', text: gift.text, gefuehl: 'herz' }]), annaFocus(), () => giveTool(gift.werkzeug, then))
   return true
 }
 
@@ -1046,6 +1106,8 @@ export function missionTarget(): Vec | null {
   const s = useGift.getState()
   if (s.scene !== 'island') return null
   if (s.stage === 'intro') return { x: runtime.anna.x, z: runtime.anna.z }
+  // sie ruft ihn: die Herzen führen zu ihr
+  if (s.stage === 'brief' && s.call) return { x: runtime.anna.x, z: runtime.anna.z }
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch) return siteById.get(ch.id)!.stand
   const search = searchChapter(s)
@@ -1062,12 +1124,12 @@ export function missionText(s = useGift.getState()): string {
   if (s.scene === 'home') {
     if (s.stage === 'suche' && search && leftHere(search, s).length) return leftHere(search, s).length > 1 ? 'Hier drin warten Erinnerungen' : 'Hier drin wartet eine Erinnerung'
     if (s.stage === 'weg') return `Geh hinaus: ${spiel.anna.name} wartet draußen`
-    if (s.stage === 'brief') return 'Gleich kommt Post …'
+    if (s.stage === 'brief' && s.call) return spiel.pause.klopfen
     return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
   }
   if (s.stage === 'suche' && search) return `${search.ort}: ${foundIn(search, s.hearts)} von ${memoriesOf(search).length} Erinnerungen`
   if (s.stage === 'intro') return `${spiel.anna.name} wartet am Steg auf dich`
-  if (s.stage === 'brief') return 'Gleich kommt Post …'
+  if (s.stage === 'brief') return s.call ? `${spiel.anna.name} sucht dich` : 'Freie Zeit'
   if (s.stage === 'weg') return `Folge den Herzen zu ${spiel.anna.name}`
   return 'Lauf herum, wie du magst'
 }
@@ -1089,6 +1151,7 @@ export function missionHint(s = useGift.getState()): string {
     return `Als Nächstes: ${left[0].titel}`
   }
   if (s.stage === 'weg') return s.scene === 'home' ? '' : 'Sie läuft voraus und wartet am Haus'
+  if (s.stage === 'brief') return s.call ? 'Sie winkt dir: tippe sie an' : `Lust auf mehr? Sprich ${spiel.anna.name} an`
   if (s.stage === 'intro') return 'Tippe dorthin, wo du hinlaufen willst'
   return ''
 }
@@ -1115,7 +1178,7 @@ export function missionSteps(s = useGift.getState()): { title: string; steps: Mi
   const mems = memoriesOf(ch)
   const arrived = s.done.includes(ch.id)
   const steps: MissionStep[] = [
-    { text: `Brief von ${spiel.anna.name} lesen`, done: s.stage !== 'brief', now: s.stage === 'brief' },
+    { text: `${spiel.anna.name} ansprechen und ihren Brief lesen`, done: s.stage !== 'brief', now: s.stage === 'brief' },
     { text: `Mit ${spiel.anna.name} ${zuOrt(ch.ort)} laufen und ihr zuhören`, done: arrived, now: s.stage === 'weg' },
   ]
   if (mems.length)
@@ -1125,6 +1188,6 @@ export function missionSteps(s = useGift.getState()): { title: string; steps: Mi
       now: s.stage === 'suche',
       items: mems.map((m) => ({ text: m.titel, done: s.hearts.includes(memKey(m.id)), tag: m.zuhause ? 'zu Hause' : m.innen ? 'im Haus' : undefined })),
     })
-  if (mems.length) steps.push({ text: `${ch.ort} abschließen: dann kommt der nächste Brief`, done: false, now: false })
+  if (mems.length) steps.push({ text: `${ch.ort} abschließen: danach ist freie Zeit`, done: false, now: false })
   return { title: ch.ort, steps, finished }
 }

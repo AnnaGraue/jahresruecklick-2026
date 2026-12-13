@@ -16,14 +16,16 @@ const prefersReducedMotion = (() => {
 
 /**
  * Wo die Geschichte steht:
- * intro = Anna am Steg treffen · brief = Post wartet · weg = ins Viertel laufen ·
- * suche = Erinnerungen im Viertel finden · frei = alles erlebt
+ * intro = Anna am Steg treffen · brief = freie Zeit, die nächste Mission gibt es bei Anna ·
+ * weg = ins Viertel laufen · suche = Erinnerungen im Viertel finden · frei = alles erlebt
  */
 export type Stage = 'intro' | 'brief' | 'weg' | 'suche' | 'frei'
 
 export interface Choice {
   text: string
   reply: Page[]
+  /** passiert, sobald das Gespräch danach zu Ende ist (z. B. Brief übergeben) */
+  run?: () => void
 }
 export interface Page {
   wer: Who
@@ -106,6 +108,8 @@ interface GiftState {
   duo: string | null
   /** Übersicht „Unsere Reise“ (Level, Stationen, Sammlung) */
   journeyOpen: boolean
+  /** Anna hat etwas Neues und sucht ihn: 'kommt' = läuft zu ihm, 'da' = steht winkend bei ihm */
+  call: null | 'kommt' | 'da'
   /** Blitz beim Selfie (Zähler) */
   flash: number
   /** kleines Spiel (Gitarre, Bagel, Kakao …), das gerade läuft */
@@ -166,6 +170,7 @@ export const useGift = create<GiftState>()(
       duoOpen: false,
       duo: null,
       journeyOpen: false,
+      call: null,
       flash: 0,
       game: null,
       unlock: null,
@@ -198,7 +203,18 @@ export const useGift = create<GiftState>()(
         const c = d?.pages[d.index].choices?.[i]
         if (!d || !c) return
         const pages = [...d.pages.slice(0, d.index + 1), ...c.reply, ...d.pages.slice(d.index + 1)]
-        set({ dialog: { ...d, pages, index: d.index + 1 } })
+        const onEnd = c.run
+          ? () => {
+              d.onEnd?.()
+              c.run!()
+            }
+          : d.onEnd
+        // ohne Antwortsatz und ohne weitere Seiten ist das Gespräch gleich vorbei
+        if (d.index + 1 >= pages.length) {
+          set({ dialog: null })
+          return onEnd?.()
+        }
+        set({ dialog: { ...d, pages, index: d.index + 1, onEnd } })
       },
       setSetting: (k, v) => set({ settings: { ...get().settings, [k]: v } }),
       markHint: (id) => {

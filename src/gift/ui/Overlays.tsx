@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { chime, pop, shutter, unlockAudio } from '../../audio/sound'
+import { pop, shutter, unlockAudio } from '../../audio/sound'
+import { levelUp } from '../sounds'
 import { closeLetter, closeReward, missionSteps } from '../actions'
 import { photoUrl, spiel } from '../story'
 import { levelInfo, useGift } from '../store'
@@ -119,7 +120,7 @@ export function Reward() {
   const hearts = useGift((s) => s.hearts.length)
   useEffect(() => {
     if (reward?.levelUp) {
-      const id = window.setTimeout(() => chime([523.3, 659.3, 784, 1046.5, 1318.5], 0.1, 0.12, 'triangle'), 500)
+      const id = window.setTimeout(levelUp, reward.station ? 2300 : 400)
       return () => window.clearTimeout(id)
     }
   }, [reward])

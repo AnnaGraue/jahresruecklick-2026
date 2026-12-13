@@ -3,6 +3,8 @@ import { chime, pop } from '../../audio/sound'
 import { missionHint, missionSteps, missionText } from '../actions'
 import { atmoLabel } from '../atmosphere'
 import { spiel } from '../story'
+import { toast } from '../inventory'
+import { runtime } from '../runtime'
 import { busy, currentChapter, levelInfo, useGift } from '../store'
 import { MiniMap } from './MapView'
 
@@ -20,6 +22,8 @@ export function Hud() {
   const text = useGift((s) => missionText(s))
   const hint = useGift((s) => missionHint(s))
   const step = useGift((s) => {
+    // zwischen zwei Missionen ist Pause: kein Schritt, kein Druck
+    if (s.stage === 'brief' && s.phase === 'play') return s.call ? 'Anna hat was Neues' : 'Pause'
     const m = missionSteps(s)
     const at = m.steps.findIndex((st) => st.now)
     return at >= 0 && m.steps.length > 1 ? `Schritt ${at + 1} von ${m.steps.length}` : ''
@@ -110,20 +114,27 @@ export function Hud() {
   )
 }
 
-/** Sorgt dafür, dass die Geschichte weitergeht: bringt die Post, sobald Ruhe ist. */
+/**
+ * Zwischen den Missionen ist freie Zeit. Nichts startet von selbst: Er holt sich die nächste bei Anna.
+ * Nach einer Weile (nur gespielte Zeit zählt) sucht sie ihn von sich aus, winkt – und wartet, bis er sie antippt.
+ */
 export function Director() {
-  const stage = useGift((s) => s.stage)
-  const idle = useGift((s) => !busy(s))
   useEffect(() => {
-    if (stage !== 'brief' || !idle) return
-    const id = window.setTimeout(() => {
+    const id = window.setInterval(() => {
       const s = useGift.getState()
-      const ch = currentChapter(s)
-      if (s.stage !== 'brief' || busy(s) || !ch) return
-      chime([659.3, 880, 1318.5], 0.12, 0.1, 'triangle')
-      useGift.setState({ letter: ch })
-    }, 1700)
-    return () => window.clearTimeout(id)
-  }, [stage, idle])
+      if (s.phase !== 'play' || s.stage !== 'brief' || !currentChapter(s)) {
+        runtime.rest = 0
+        if (s.call) useGift.setState({ call: null })
+        return
+      }
+      if (document.visibilityState !== 'visible' || busy(s) || s.call) return
+      runtime.rest += 1
+      if (runtime.rest < runtime.callAfter) return
+      useGift.setState({ call: 'kommt' })
+      chime([523.3, 659.3], 0.16, 0.07)
+      toast(s.scene === 'home' ? spiel.pause.klopfen : `${spiel.anna.name} sucht dich`, 'herz')
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
   return null
 }

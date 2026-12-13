@@ -162,6 +162,25 @@ export function pop(pitch = 1) {
   o.stop(t + 0.12)
 }
 
+/** leiser, dumpfer Ton: etwas in der Nähe lässt sich antippen */
+export function soft() {
+  const c = ready()
+  if (!c || !master) return
+  const t = c.currentTime
+  const o = c.createOscillator()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(196, t)
+  o.frequency.exponentialRampToValueAtTime(131, t + 0.11)
+  const lp = c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 420
+  const g = c.createGain()
+  env(g, t, 0.11, 0.012, 0.13)
+  o.connect(lp).connect(g).connect(master)
+  o.start(t)
+  o.stop(t + 0.2)
+}
+
 /** weicher Schritt auf Schnee oder Gras */
 export function step(snow: boolean) {
   const c = ready()

@@ -7,7 +7,7 @@ import spielJson from '../../data/unsere-insel/spiel.json'
  */
 /** 'anna', 'clemens', 'erzaehler' oder die Kennung einer Person aus `spiel.personen` */
 export type Who = string
-export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage'
+export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage' | 'ruf' | 'punkte'
 export type Frisur = 'dutt' | 'kurz' | 'wuschel' | 'locken' | 'lang' | 'schulterlang'
 
 export interface Look {
@@ -157,6 +157,8 @@ export const spiel = spielJson as unknown as {
   levels: string[]
   intro: Line[]
   unterwegs: string[]
+  /** freie Zeit zwischen den Missionen: was Anna sagt, wenn er weitermachen will oder sie ihn ruft */
+  pause: { start: string[]; angebot: string[]; ruf: string[]; ja: string; spaeter: string; spaeterAntwort: string[]; uebergabe: string; klopfen: string; kachel: string }
   tagessaetze: string[]
   ortGesperrt: string
   /** was Anna sagt, solange er im Viertel Erinnerungen sucht */

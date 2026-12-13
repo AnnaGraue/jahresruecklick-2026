@@ -81,7 +81,7 @@
     },
     {
       "wer": "anna",
-      "text": "Gleich kommt Post von mir. Ich geh schon mal vor!",
+      "text": "Hier, mein erster Brief an dich. Lies ihn gleich!",
       "gefuehl": "note",
       "sie": "freude"
     }
@@ -91,6 +91,32 @@
     "Hier lang! Folg einfach den Herzen.",
     "Gleich sind wir da. Ich freu mich schon!"
   ],
+  "pause": {
+    "start": [
+      "Geschafft! Jetzt ist erst mal Pause.",
+      "Lauf herum, wie du magst. Wenn du Lust auf mehr hast, komm einfach zu mir."
+    ],
+    "angebot": [
+      "Ich hab was Neues für dich. Magst du?",
+      "Ich hab mir schon die nächste Erinnerung überlegt. Lust?",
+      "Wollen wir weitermachen? Ich hab Post für dich."
+    ],
+    "ruf": [
+      "Clemens! Da bist du ja. Ich hab dich gesucht.",
+      "Hey! Ich muss dir unbedingt was zeigen.",
+      "Na, genug gebummelt? Ich hab was für dich."
+    ],
+    "ja": "Zeig her!",
+    "spaeter": "Gleich, ich schau mich noch um",
+    "spaeterAntwort": [
+      "Kein Stress. Sag einfach Bescheid, wenn du so weit bist.",
+      "Alles gut. Ich bin ja da.",
+      "Lass dir Zeit. Die Insel läuft nicht weg."
+    ],
+    "uebergabe": "Hier, mein Brief an dich.",
+    "klopfen": "Anna wartet draußen auf dich",
+    "kachel": "Was machen wir als Nächstes?"
+  },
   "tagessaetze": [
     "Schön, dass du wieder da bist. Ich hab schon auf dich gewartet.",
     "Weißt du, was ich an uns mag? Dass wir aus allem ein kleines Abenteuer machen.",

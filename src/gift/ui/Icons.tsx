@@ -347,6 +347,15 @@ const DRAW: Record<string, ReactNode> = {
       <path d="M20 42c0-9 5-15 12-15s12 6 12 15Z" fill="#8fd16a" />
     </>
   ),
+  brief: (
+    <>
+      <rect x="5" y="11" width="38" height="27" rx="4" fill="#fff8e4" stroke="#d9c7a5" strokeWidth="1.5" />
+      <path d="M6 14l18 13 18-13" fill="none" stroke="#d9c7a5" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M6 36l13-11M42 36 29 25" stroke="#e8d9b8" strokeWidth="1.6" />
+      <circle cx="24" cy="27" r="7.5" fill="#ff4f6d" />
+      <path d="M24 31.5c-2.6-2.1-4.2-3.6-4.2-5.4 0-1.2 1-2.1 2.1-2.1.9 0 1.6.5 2.1 1.2.5-.7 1.2-1.2 2.1-1.2 1.1 0 2.1.9 2.1 2.1 0 1.8-1.6 3.3-4.2 5.4Z" fill="#fff" />
+    </>
+  ),
   hand: (
     <>
       <path d="M14 26V13a3 3 0 0 1 6 0v8-13a3 3 0 0 1 6 0v12-10a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-5 14-13 14-7 0-11-4-14-10l-5-9c-1-3 2-5 4-3Z" fill="#f6cfae" stroke="#d9a47c" strokeWidth="1.5" />

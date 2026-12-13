@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { pop } from '../../audio/sound'
-import { together } from '../actions'
+import { offerMission, together } from '../actions'
 import { chapters, datumText, memoriesOf, allMemories, spiel } from '../story'
-import { DUO, foundIn, levelInfo, useGift } from '../store'
+import { DUO, currentChapter, foundIn, levelInfo, useGift } from '../store'
 import { STAMPS } from '../things'
 import { heartSpots } from '../world'
 import { HeartIcon } from './Hud'
@@ -15,6 +15,8 @@ export function TogetherSheet() {
   const open = useGift((s) => s.duoOpen)
   const done = useGift((s) => s.done.length)
   const hearts = useGift((s) => s.hearts.length)
+  // in der freien Zeit: Hier holt er sich die nächste Mission
+  const mission = useGift((s) => s.stage === 'brief' && !!currentChapter(s))
   const fresh = useRef(0)
   useEffect(() => {
     if (open) fresh.current = performance.now()
@@ -29,6 +31,18 @@ export function TogetherSheet() {
     <div className="sheet-layer duo-layer" onPointerUp={(e) => e.target === e.currentTarget && performance.now() - fresh.current > 350 && close()}>
       <div className="sheet duo-sheet">
         <div className="nameplate who-anna">Mit {spiel.anna.name}</div>
+        {mission && (
+          <button className="duo-mission" onClick={() => performance.now() - fresh.current > 250 && (pop(1.3), offerMission())}>
+            <span className="duo-mission-ico">
+              <Icon id="brief" size={40} />
+            </span>
+            <span>
+              <b>{spiel.pause.kachel}</b>
+              <small>Neue Mission von {spiel.anna.name}</small>
+            </span>
+            <i aria-hidden>›</i>
+          </button>
+        )}
         <div className="duo-grid">
           {DUO.map((d, i) => {
             const locked = d.level > lv
