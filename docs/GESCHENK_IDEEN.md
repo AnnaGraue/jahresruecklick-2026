@@ -133,6 +133,14 @@ Idee: Große Pläne sind an echte Gutscheine gekoppelt (Segelboot im Spiel = Gut
 
 **Berlin (Norden):** Dort wohnt Annas Mama. Die beiden sind an Weihnachten zu Besuch. Auch sein Cousin ist dort. Paul und Moritz sollen als Figuren schon herumlaufen (wer die beiden genau sind, noch klären). Ort ist sichtbar, Figuren laufen, aber noch kein Ansprechen („kommt noch“).
 
+Figuren in Berlin (für später, Texte sind dann Entwürfe):
+- **Annas Mama:** blond, schon etwas älter, ganz lieb, sehr aufgeweckt, charismatisch und redegewandt.
+- **Paul:** einer von Annas besten Freunden. Tech-Nerd, studiert KI, liebt Kaffee. Brille, kurze schwarze Haare, sehr sportlich.
+- **Moritz (Mo):** einer von Annas besten Freunden. Ganz hellblond, kleiner Ohrring, sehr lässig, bunte alternative Klamotten, idealistisch.
+- sein Cousin (Name und Aussehen noch offen).
+
+**Handy-Leistung (Idee):** automatische Qualität (bei Ruckeln Auflösung senken, Schatten vereinfachen), Schalter „flüssig / schön“, ferne Bäume einfacher, leichter Dunst in der Ferne.
+
 **Frankreich (Südwesten):** Seine Eltern wohnen in der Nähe von Avignon. Auf ihrem Gelände baut er gerade ein Tiny House. Haus der Eltern, Eltern als Figuren, Tiny House im Bau als Vorfreude.
 
 **Wohnung in Mannheim (echte Zimmer):** wunderschöne Küche · Schlafzimmer · großes Wohnzimmer mit riesiger Couch · Balkon · Badezimmer · Annas Zimmer mit Klamotten.
