@@ -20,6 +20,14 @@ export function audioOut(): { ctx: AudioContext; out: GainNode } | null {
 /** Muss aus einer Nutzer-Geste heraus aufgerufen werden (iOS). */
 export function unlockAudio() {
   try {
+    // iPhone: Ton auch dann abspielen, wenn der Stummschalter an der Seite an ist.
+    // Ob Ton läuft, entscheidet der Schalter in den Einstellungen des Spiels.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+    if (session && session.type !== 'playback') session.type = 'playback'
+  } catch {
+    // ältere Geräte kennen das nicht
+  }
+  try {
     if (!ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
       ctx = new AC()
@@ -29,11 +37,32 @@ export function unlockAudio() {
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate)
       const d = noiseBuf.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+      // ein stummer Ton in der ersten Berührung weckt die Tonausgabe auf älteren iPhones
+      const wake = ctx.createBufferSource()
+      wake.buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
+      wake.connect(ctx.destination)
+      wake.start(0)
     }
-    if (ctx.state === 'suspended') void ctx.resume()
+    // „suspended“ nach dem Start, „interrupted“ nach Anruf, Sperrbildschirm oder App-Wechsel
+    if (ctx.state !== 'running') void ctx.resume().catch(() => undefined)
   } catch {
     ctx = null
   }
+}
+
+let awake = false
+/**
+ * Hält den Ton am Leben: Das iPhone hält ihn an, sobald man die App wechselt, den Bildschirm
+ * sperrt oder ein Anruf kommt. Jede Berührung danach schaltet ihn wieder ein.
+ */
+export function keepAudioAwake() {
+  if (awake || typeof window === 'undefined') return
+  awake = true
+  const wake = () => unlockAudio()
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined)
+  })
 }
 
 function ready(): AudioContext | null {

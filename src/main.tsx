@@ -7,11 +7,12 @@ import '@fontsource/nunito/latin-800.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import { setSoundGate } from './audio/sound'
+import { keepAudioAwake, setSoundGate } from './audio/sound'
 import { useGame } from './store/game'
 import './index.css'
 
 setSoundGate(() => useGame.getState().settings.sound)
+keepAudioAwake()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
