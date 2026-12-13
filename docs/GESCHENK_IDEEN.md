@@ -129,6 +129,20 @@ Idee: Große Pläne sind an echte Gutscheine gekoppelt (Segelboot im Spiel = Gut
 
 **Empfehlung:** Vor Weihnachten Stufe A plus Einführung plus zwei, drei Merkpunkte. Stufe B danach in Ruhe.
 
+## 4d. Vorfreude-Orte, Wohnung, Kosenamen, Übergabe (Anna, 14.12., spät)
+
+**Berlin (Norden):** Dort wohnt Annas Mama. Die beiden sind an Weihnachten zu Besuch. Auch sein Cousin ist dort. Paul und Moritz sollen als Figuren schon herumlaufen (wer die beiden genau sind, noch klären). Ort ist sichtbar, Figuren laufen, aber noch kein Ansprechen („kommt noch“).
+
+**Frankreich (Südwesten):** Seine Eltern wohnen in der Nähe von Avignon. Auf ihrem Gelände baut er gerade ein Tiny House. Haus der Eltern, Eltern als Figuren, Tiny House im Bau als Vorfreude.
+
+**Wohnung in Mannheim (echte Zimmer):** wunderschöne Küche · Schlafzimmer · großes Wohnzimmer mit riesiger Couch · Balkon · Badezimmer · Annas Zimmer mit Klamotten.
+
+**Kosenamen:** meistens „Clemens“ oder „Clemi“. Als witzige, süße Spitzen ab und zu: Clemerello, Clementino, Cleminetto.
+
+**Übergabe:** Anna kann eine Adresse über ihr eigenes Webhosting bereitstellen. Claude bereitet dafür einen fertigen Ordner zum Hochladen vor, mit Passwortschutz (private Fotos, auch von Dritten). Als einzelne Datei verschicken geht nicht gut, weil das Spiel aus vielen Dateien besteht und einen Webserver braucht.
+
+**Entschieden:** Karte so wenig wie möglich umbauen (Stufe A). Einführung von Anna klein halten.
+
 ## 5. Steuerung: Vorschlag (noch nicht gebaut)
 
 Heute: Er tippt auf eine Stelle, die Figur läuft hin. Die Kamera dreht man mit den Pfeilen unten.
