@@ -105,6 +105,17 @@ export function emoteTexture(kind: string) {
     g.beginPath()
     g.arc(64, 82, 8, 0, Math.PI * 2)
     g.fill()
+  } else if (kind === 'hallo') {
+    // kleiner Stern: jemand, den er noch nicht begrüßt hat
+    g.fillStyle = '#f6a23a'
+    g.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 15 : 34
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2
+      g.lineTo(64 + Math.cos(a) * r, 58 + Math.sin(a) * r)
+    }
+    g.closePath()
+    g.fill()
   } else if (kind === 'punkte') {
     // drei Punkte: jemand erzählt gerade etwas
     g.fillStyle = '#6b5434'

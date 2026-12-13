@@ -1,5 +1,6 @@
 import { Scene } from './Scene'
 import { Bag, CardPop, Toasts } from './ui/Bag'
+import { ProfileCard } from './ui/Friends'
 import { DialogBubble } from './ui/Dialog'
 import { Director, Hud } from './ui/Hud'
 import { GamePop } from './ui/Games'
@@ -22,6 +23,7 @@ export function App() {
       <PhotoPop />
       <Reward />
       <CardPop />
+      <ProfileCard />
       <Toasts />
       <Bag />
       <BigMap />

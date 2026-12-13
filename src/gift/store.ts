@@ -110,6 +110,8 @@ interface GiftState {
   journeyOpen: boolean
   /** Anna hat etwas Neues und sucht ihn: 'kommt' = läuft zu ihm, 'da' = steht winkend bei ihm */
   call: null | 'kommt' | 'da'
+  /** Steckbrief eines Freundes ist offen (Kennung) */
+  profile: string | null
   /** Blitz beim Selfie (Zähler) */
   flash: number
   /** kleines Spiel (Gitarre, Bagel, Kakao …), das gerade läuft */
@@ -171,6 +173,7 @@ export const useGift = create<GiftState>()(
       duo: null,
       journeyOpen: false,
       call: null,
+      profile: null,
       flash: 0,
       game: null,
       unlock: null,
@@ -280,7 +283,7 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || s.duoOpen || !!s.duo || s.journeyOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3
@@ -317,14 +320,14 @@ export function levelSteps() {
 /** Was die beiden zusammen tun können, und ab welchem Level */
 export const DUO = [
   { id: 'reden', name: 'Reden', level: 0 },
-  { id: 'kopfstand', name: 'Kopfstand', level: 0 },
+  { id: 'kuss', name: 'Kuss', level: 0 },
+  { id: 'hand', name: 'Hand in Hand', level: 0 },
   { id: 'schenken', name: 'Etwas schenken', level: 0 },
-  { id: 'hand', name: 'Hand in Hand', level: 1 },
-  { id: 'kuss', name: 'Kuss', level: 1 },
-  { id: 'umarmen', name: 'Umarmen', level: 2 },
-  { id: 'sitzen', name: 'Hinsetzen', level: 2 },
-  { id: 'tanzen', name: 'Tanzen', level: 3 },
-  { id: 'selfie', name: 'Selfie', level: 4 },
+  { id: 'kopfstand', name: 'Kopfstand', level: 0 },
+  { id: 'umarmen', name: 'Umarmen', level: 1 },
+  { id: 'sitzen', name: 'Hinsetzen', level: 1 },
+  { id: 'tanzen', name: 'Tanzen', level: 2 },
+  { id: 'selfie', name: 'Selfie', level: 3 },
 ] as const
 export type DuoId = (typeof DUO)[number]['id']
 /** Aktionen, die genau mit diesem Level dazukommen */

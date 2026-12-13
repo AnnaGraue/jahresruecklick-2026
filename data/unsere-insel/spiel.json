@@ -48,16 +48,16 @@
     }
   },
   "levels": [
-    "Neugier",
-    "Kribbeln",
-    "Vertraut",
-    "Zuhause",
-    "Wir"
+    "Gematcht",
+    "Verknallt",
+    "Verliebt",
+    "Angekommen",
+    "Wir zwei"
   ],
   "levelTexte": [
-    "Alles ist neu. Wir schauen uns um.",
-    "Schmetterlinge im Bauch.",
-    "Wir kennen uns immer besser.",
+    "Zum Glück hast du Ja gesagt.",
+    "Schmetterlinge. Überall.",
+    "Ich mag dich. Sehr sogar.",
     "Bei dir bin ich daheim.",
     "Du und ich. Das sind wir."
   ],
@@ -313,7 +313,48 @@
         ]
       ],
       "ort": "fruehstueck",
-      "platz": "anni"
+      "platz": "anni",
+      "rolle": "Besuch aus Leipzig",
+      "steckbrief": {
+        "zuhause": "Leipzig",
+        "erkennst": "Mantel, Brille, rote Tasche",
+        "liebt": "guten Kaffee und lange Frühstücke"
+      },
+      "hallo": [
+        "Hey Clemens!",
+        "Na, Inselmann?",
+        "Clemens! Schön, dich zu sehen."
+      ],
+      "geht": [
+        "Richtig gut. Die Inselluft macht mich ganz ruhig.",
+        "Gut! Ich hab heute schon dreimal aufs Meer geguckt.",
+        "Bestens. Ich überlege, ob ich einfach hierbleibe."
+      ],
+      "tun": [
+        {
+          "akt": "schauen",
+          "text": "Ich suche das beste Café der Insel. Bis jetzt hab ich nur Möwen gefunden."
+        },
+        {
+          "akt": "schnuppern",
+          "text": "Ich rieche an jeder Blume. Die hier duftet nach Sommer."
+        },
+        {
+          "akt": "telefon",
+          "text": "Ich schicke gerade Fotos nach Leipzig. Die werden alle neidisch."
+        }
+      ],
+      "wunsch": {
+        "frage": "Ich nehm so gern was vom Meer mit nach Hause. Findest du zwei Muscheln für mich?",
+        "ding": "muschel",
+        "anzahl": 2,
+        "ja": "Du bist ein Schatz. Am Strand liegen sie einfach so herum.",
+        "danke": [
+          "Oh, sind die schön! Die kommen in Leipzig aufs Fensterbrett.",
+          "Danke, Clemens. Hier, das ist für dich."
+        ],
+        "danach": "Deine Muscheln liegen schon in meiner Tasche. Gut gepolstert."
+      }
     },
     {
       "id": "nick",
@@ -397,7 +438,48 @@
         ]
       ],
       "ort": "fruehstueck",
-      "platz": "nick"
+      "platz": "nick",
+      "rolle": "Besuch aus Leipzig",
+      "steckbrief": {
+        "zuhause": "Leipzig",
+        "erkennst": "Kapuze, Bart, lange Haare",
+        "liebt": "gutes Essen und gute Leute"
+      },
+      "hallo": [
+        "Na, alles entspannt?",
+        "Clemens, mein Lieber!",
+        "Da ist ja der Bagelmeister."
+      ],
+      "geht": [
+        "Gut. Hier hetzt keiner. Das tut mir richtig gut.",
+        "Sehr gut. Ich hab heute noch nicht einmal auf die Uhr geschaut.",
+        "Entspannt. Ich glaub, die Insel färbt ab."
+      ],
+      "tun": [
+        {
+          "akt": "strecken",
+          "text": "Ich strecke mich erst mal. Die Zugfahrt steckt mir noch in den Knochen."
+        },
+        {
+          "akt": "schauen",
+          "text": "Ich schau, wo man hier am besten sitzen und nichts tun kann."
+        },
+        {
+          "akt": "sitzen",
+          "text": "Ich sitze. Das ist gerade mein ganzer Plan."
+        }
+      ],
+      "wunsch": {
+        "frage": "Für die Rückfahrt nach Leipzig bräuchte ich Proviant. Hast du drei Äpfel für mich?",
+        "ding": "apfel",
+        "anzahl": 3,
+        "ja": "Stark. Schüttel einfach einen Apfelbaum, die fallen fast von allein.",
+        "danke": [
+          "Perfekt. Damit komm ich bis Leipzig und zurück.",
+          "Danke dir! Nimm das hier, als Dankeschön."
+        ],
+        "danach": "Ein Apfel ist schon weg. Die anderen halten bis Leipzig. Vielleicht."
+      }
     },
     {
       "id": "daniel",
@@ -481,7 +563,48 @@
             "text": "Anna weiß noch nichts davon. Sag du es ihr schonend."
           }
         ]
-      ]
+      ],
+      "rolle": "Macht mit Anna das Tanz-Event",
+      "steckbrief": {
+        "zuhause": "München",
+        "erkennst": "blonde Locken, buntes Hemd",
+        "liebt": "Tanzen und Kakao"
+      },
+      "hallo": [
+        "Da ist er ja!",
+        "Clemens! Komm, eine Runde tanzen?",
+        "Hey, schön, dass du vorbeischaust."
+      ],
+      "geht": [
+        "Wunderbar. Ich hab heute schon getanzt, also ist alles gut.",
+        "Sehr gut! Der Kakao wirkt noch.",
+        "Bestens. Die Insel hat einen guten Rhythmus."
+      ],
+      "tun": [
+        {
+          "akt": "tanzen",
+          "text": "Ich tanze. Die Musik ist in meinem Kopf, aber sie ist sehr gut."
+        },
+        {
+          "akt": "trinken",
+          "text": "Kakao. Den trinkt man langsam, mit beiden Händen und ganz viel Ruhe."
+        },
+        {
+          "akt": "klatschen",
+          "text": "Ich übe den Rhythmus fürs nächste Event. Klatsch mal mit!"
+        }
+      ],
+      "wunsch": {
+        "frage": "Für die nächste Kakaozeremonie brauche ich etwas Schönes für die Mitte. Bringst du mir zwei Tannenzapfen?",
+        "ding": "zapfen",
+        "anzahl": 2,
+        "ja": "Großartig. Auf der Wiese liegen manchmal welche.",
+        "danke": [
+          "Die sind perfekt. Die kommen genau in die Mitte.",
+          "Danke, Clemens! Das hier ist für dich."
+        ],
+        "danach": "Deine Tannenzapfen liegen schon in der Mitte bereit. Sieht richtig feierlich aus."
+      }
     },
     {
       "id": "richard",
@@ -559,7 +682,48 @@
             "gefuehl": "herz"
           }
         ]
-      ]
+      ],
+      "rolle": "Tanzt mit in München",
+      "steckbrief": {
+        "zuhause": "München",
+        "erkennst": "groß, breite Schultern",
+        "liebt": "Tanzen mit geschlossenen Augen"
+      },
+      "hallo": [
+        "Hey Clemens!",
+        "Na, Großer?",
+        "Clemens. Gut, dich zu sehen."
+      ],
+      "geht": [
+        "Gut. Ich hab heute schon gegessen und getanzt. Mehr brauch ich nicht.",
+        "Sehr gut. Lara sagt, ich soll öfter durchatmen. Ich übe.",
+        "Passt alles. Hier ist es friedlich."
+      ],
+      "tun": [
+        {
+          "akt": "tanzen",
+          "text": "Ich tanze. Augen zu und los. Schau bitte nicht so genau hin."
+        },
+        {
+          "akt": "strecken",
+          "text": "Lara hat mir Dehnen verordnet. Ich tue so, als könnte ich das."
+        },
+        {
+          "akt": "schauen",
+          "text": "Ich schaue, wo Lara steckt. Die ist bestimmt wieder beim Yoga."
+        }
+      ],
+      "wunsch": {
+        "frage": "Ich koche heute für Lara. Mir fehlt nur noch ein Pilz. Findest du einen?",
+        "ding": "pilz",
+        "anzahl": 1,
+        "ja": "Danke dir. Die stehen manchmal einfach so im Gras.",
+        "danke": [
+          "Genau so einen hab ich gesucht. Lara wird Augen machen.",
+          "Hier, nimm das. Du hast mir den Abend gerettet."
+        ],
+        "danach": "Das Essen war ein Erfolg. Lara hat sogar Nachschlag genommen."
+      }
     },
     {
       "id": "lara",
@@ -637,7 +801,48 @@
             "text": "Manchmal reicht es, einfach kurz stehen zu bleiben."
           }
         ]
-      ]
+      ],
+      "rolle": "Tanzt mit in München",
+      "steckbrief": {
+        "zuhause": "München",
+        "erkennst": "lange braune Haare, türkises Oberteil",
+        "liebt": "Yoga und stilles Licht auf dem Wasser"
+      },
+      "hallo": [
+        "Schön, dich zu sehen.",
+        "Hallo Clemens. Einmal tief durchatmen?",
+        "Da bist du ja."
+      ],
+      "geht": [
+        "Ruhig und gut. Ich hab den ganzen Morgen aufs Wasser geschaut.",
+        "Sehr gut. Hier atmet es sich leichter.",
+        "Gut. Ich glaube, die Insel macht alle ein bisschen weicher."
+      ],
+      "tun": [
+        {
+          "akt": "yoga",
+          "text": "Der Baum. Man steht auf einem Bein und denkt an nichts. Probier es mal."
+        },
+        {
+          "akt": "strecken",
+          "text": "Ich strecke mich zur Sonne. Das ist das halbe Geheimnis."
+        },
+        {
+          "akt": "schnuppern",
+          "text": "Ich rieche am Gras. Klingt komisch, tut aber gut."
+        }
+      ],
+      "wunsch": {
+        "frage": "Ich lege mir gern etwas Schönes neben die Yogamatte. Findest du eine Feder für mich?",
+        "ding": "feder",
+        "anzahl": 1,
+        "ja": "Wie lieb. Schau auf der Wiese, da verliert immer jemand eine.",
+        "danke": [
+          "Die ist wunderschön. So leicht.",
+          "Danke, Clemens. Ich hab auch etwas für dich."
+        ],
+        "danach": "Deine Feder liegt jetzt neben meiner Matte. Ich muss jedes Mal lächeln."
+      }
     },
     {
       "id": "joscha",
@@ -723,7 +928,48 @@
             "gefuehl": "lachen"
           }
         ]
-      ]
+      ],
+      "rolle": "Frischer Papa aus München",
+      "steckbrief": {
+        "zuhause": "München",
+        "erkennst": "Brille und Baby im Tragetuch",
+        "liebt": "Spaziergänge und sein kleines Wunder"
+      },
+      "hallo": [
+        "Clemens! Pst, nicht so laut.",
+        "Hey, mein Freund.",
+        "Na? Wir drehen gerade unsere Runde."
+      ],
+      "geht": [
+        "Müde und glücklich. In der Reihenfolge.",
+        "Gut! Wir haben heute Nacht vier Stunden am Stück geschlafen.",
+        "Bestens. Das Kleine hat mich vorhin angelächelt. Oder es war ein Bäuerchen."
+      ],
+      "tun": [
+        {
+          "akt": "wiegen",
+          "text": "Ich schaukle das Kleine in den Schlaf. Stehen bleiben ist verboten."
+        },
+        {
+          "akt": "schauen",
+          "text": "Ich zeige dem Kleinen das Meer. Es schläft, aber ich zeig es trotzdem."
+        },
+        {
+          "akt": "wiegen",
+          "text": "Wir üben Einschlafen. Ich bin fast so weit."
+        }
+      ],
+      "wunsch": {
+        "frage": "Das Kleine greift nach allem, was glatt und rund ist. Findest du ein Stück Treibholz am Strand?",
+        "ding": "treibholz",
+        "anzahl": 1,
+        "ja": "Danke dir! Es liegt manchmal im Sand, vom Meer ganz glatt geschliffen.",
+        "danke": [
+          "Schau, es hält es gleich fest. Volltreffer!",
+          "Danke, Clemens. Das hier ist von uns beiden."
+        ],
+        "danach": "Das Treibholz ist jetzt das Lieblingsspielzeug. Vor allem zum Draufbeißen."
+      }
     },
     {
       "id": "valle",
@@ -733,18 +979,20 @@
       "ab": "zuerich",
       "look": {
         "haut": "#f3c9a5",
-        "haare": "#4a372b",
+        "haare": "#e8cf8a",
         "frisur": "kurz",
         "oberteil": "#5a4a3f",
         "hose": "#3a3f4a",
         "schuhe": "#5a4636",
-        "groesse": 1.05,
+        "groesse": 1.12,
         "jacke": "steppjacke",
         "kapuze": true,
         "schal": [
           "#3f6f8f",
           "#efd9ae"
-        ]
+        ],
+        "brauen": "#b89a5a",
+        "breite": 1.08
       },
       "gespraeche": [
         [
@@ -801,7 +1049,48 @@
             "gefuehl": "herz"
           }
         ]
-      ]
+      ],
+      "rolle": "Unser Freund in Zürich",
+      "steckbrief": {
+        "zuhause": "Zürich",
+        "erkennst": "groß, blond und immer in Bewegung",
+        "liebt": "Weihnachtsmärkte, Segeln und tausend Ideen auf einmal"
+      },
+      "hallo": [
+        "Grüezi Clemens!",
+        "Clemens! Komm, ich muss dir was zeigen!",
+        "Na endlich! Ich hab schon drei Pläne für uns."
+      ],
+      "geht": [
+        "Sehr gut! Ich hab heute schon den ganzen Markt abgelaufen. Zweimal.",
+        "Bestens. Ich hab gerade fünf Ideen gleichzeitig, eine davon ist richtig gut.",
+        "Gut! Stillstehen ist nicht so meins, aber hier geht es fast."
+      ],
+      "tun": [
+        {
+          "akt": "trinken",
+          "text": "Punsch. Rein beruflich, ich teste für euch alle Stände."
+        },
+        {
+          "akt": "schauen",
+          "text": "Ich schau mir die Lichter an. Davon krieg ich nie genug."
+        },
+        {
+          "akt": "klatschen",
+          "text": "Ich klatsche mir die Hände warm. Hilft nur kurz, aber immerhin."
+        }
+      ],
+      "wunsch": {
+        "frage": "Ich will euch einen richtigen Apfelpunsch machen. Bringst du mir zwei Äpfel?",
+        "ding": "apfel",
+        "anzahl": 2,
+        "ja": "Wunderbar. Den Rest hab ich schon beisammen.",
+        "danke": [
+          "Perfekt! Das wird der beste Punsch der Insel.",
+          "Danke, mein Lieber. Hier, für dich."
+        ],
+        "danach": "Der Apfelpunsch ist fertig. Der erste Becher gehört dir und Anna."
+      }
     }
   ],
   "pflanzen": [
@@ -976,6 +1265,37 @@
     "neu": "Neu mit {name}: {aktion}"
   },
   "gespraeche": [
+    {
+      "ab": "kollersee",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Weißt du noch, wie alles angefangen hat? Mit einem Match.",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Und dann saßen wir am Neckar, in Mannheim am Fluss. Unser erstes Date."
+        },
+        {
+          "wer": "anna",
+          "text": "Ich war ganz schön aufgeregt. Du auch?",
+          "gefuehl": "rot",
+          "antworten": [
+            {
+              "text": "Und wie",
+              "reaktion": "Gut. Dann waren wir wenigstens zu zweit aufgeregt.",
+              "gefuehl": "herz"
+            },
+            {
+              "text": "Ich war die Ruhe selbst",
+              "reaktion": "Na klar. Deshalb hast du auch so viel geredet.",
+              "gefuehl": "lachen"
+            }
+          ]
+        }
+      ]
+    },
     {
       "ab": "kollersee",
       "zeilen": [
@@ -1159,5 +1479,45 @@
         }
       ]
     }
-  ]
+  ],
+  "freunde": {
+    "fragen": {
+      "geht": "Wie geht es dir?",
+      "tun": "Was machst du gerade?",
+      "erzaehl": "Erzähl mir was",
+      "wunsch": "Kann ich was für dich tun?",
+      "tschuess": "Bis später!"
+    },
+    "bringen": "Hier, für dich:",
+    "fehlt": "Dein Wunsch:",
+    "nein": "Gerade nicht",
+    "ja": "Mach ich!",
+    "neinAntwort": "Kein Problem. Vielleicht später.",
+    "fehltAntwort": "Lass dir Zeit. Ich freu mich, wenn du daran denkst.",
+    "tschuessAntwort": [
+      "Bis später!",
+      "Mach es gut. Wir sehen uns.",
+      "Bis gleich, Clemens."
+    ],
+    "vorstellen": [
+      "Schau mal, wer da ist!",
+      "Clemens, schau, wer auf der Insel ist!"
+    ],
+    "gestoert": [
+      "Oh, hallo! Wir haben gerade über dich geredet.",
+      "Wir quatschen nur. Aber für dich immer."
+    ],
+    "steckbrief": {
+      "kicker": "Neu auf der Insel",
+      "zuhause": "Zuhause in",
+      "erkennst": "Du erkennst",
+      "liebt": "Liebt",
+      "wunsch": "Wünscht sich",
+      "erfuellt": "Wunsch erfüllt"
+    },
+    "geschenk": {
+      "titel": "Ein Dankeschön",
+      "text": "Ein Herz für eure Freundschaft"
+    }
+  }
 }

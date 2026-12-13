@@ -7,6 +7,7 @@ import { STAMPS } from '../things'
 import { heartSpots } from '../world'
 import { HeartIcon } from './Hud'
 import { Icon } from './Icons'
+import { FriendsList } from './Friends'
 import { DUO_ICON, DuoChips, HeartRow, LevelEmblem } from './Level'
 
 /** Bei Anna: was die beiden zusammen tun. Neues kommt mit jedem Level dazu. */
@@ -179,6 +180,7 @@ export function JourneySheet() {
               </div>
             ))}
           </div>
+          <FriendsList />
           <ol className="journey-line">
             {chapters.map((c, i) => {
               const done = doneIds.includes(c.id)

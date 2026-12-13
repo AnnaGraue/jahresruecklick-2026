@@ -29,7 +29,8 @@ export const runtime = {
   focus: null as { x: number; z: number; h: number } | null,
   anna: { x: 0, z: 0, yaw: 0, moving: false, arrived: false },
   /** die anderen Leute auf der Insel: Kennung → wo sie gerade stehen (nur wer schon da ist) */
-  npcs: {} as Record<string, { x: number; z: number; shown: boolean }>,
+  /** die Freunde: Ort, ob sichtbar, ob sie gerade stehen, was sie tun (Index in `tun`) und mit wem sie reden */
+  npcs: {} as Record<string, { x: number; z: number; shown: boolean; still?: boolean; tun?: number; chat?: string | null }>,
   tapAt: null as Vector3 | null,
   tapTime: 0,
   time: 0,

@@ -405,7 +405,7 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       body.current.position.y = walkBob + hop
       body.current.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
       body.current.rotation.x = lean + rock
-      body.current.rotation.z = Math.sin(s.phase) * 0.04 * speedNorm + (act === 'tanzen' ? Math.sin(at * 6.2) * 0.13 : act === 'gitarre' ? Math.sin(at * 2.4) * 0.05 : 0)
+      body.current.rotation.z = Math.sin(s.phase) * 0.04 * speedNorm + (act === 'tanzen' ? Math.sin(at * 6.2) * 0.13 : act === 'gitarre' ? Math.sin(at * 2.4) * 0.05 : act === 'wiegen' ? Math.sin(at * 2.3) * 0.11 : act === 'yoga' ? Math.sin(at * 1.1) * 0.025 : act === 'strecken' ? Math.sin(at * 1.3) * 0.09 : 0)
     }
 
     // ---------------------------------------------------- Arme
@@ -520,6 +520,25 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       lz = -0.55
       rx = -0.82 + Math.sin(at * 9) * 0.16
       rz = -0.5
+    } else if (act === 'yoga') {
+      // der Baum: Hände über dem Kopf zusammen
+      lx = rx = -Math.PI * 0.95
+      lz = 0.22
+      rz = -0.22
+    } else if (act === 'wiegen') {
+      // etwas Kleines im Arm schaukeln
+      lx = rx = -1.0
+      lz = 0.55
+      rz = -0.55
+    } else if (act === 'strecken') {
+      const up = Math.sin(at * 1.3)
+      lx = rx = -2.75 + up * 0.14
+      lz = -0.42 - up * 0.2
+      rz = 0.42 + up * 0.2
+    } else if (act === 'schauen') {
+      // Hand über die Augen: Ausschau halten
+      rx = -2.3
+      rz = -0.6
     } else if (act === 'schwimmen') {
       // Brustschwimmen: Arme nach vorn strecken, dann zur Seite ziehen
       const ph = t * (2.6 + speedNorm * 2.4)
@@ -572,6 +591,8 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       legR.current.rotation.x = stride
       legR.current.position.y = HIP + Math.max(0, -Math.cos(s.phase)) * 0.05 * speedNorm
       if (s.sit > 0.01) legR.current.rotation.x = sitLeg + 0.06
+      // Baum: ein Bein angehoben
+      if (act === 'yoga') legR.current.rotation.x = -1.05
     }
 
     // ---------------------------------------------------- Kopf: anschauen oder umschauen
@@ -599,6 +620,9 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     if (act === 'schnuppern') headPitch = 0.3
     if (act === 'trinken') headPitch = -0.1 - 0.12 * (0.5 + 0.5 * Math.sin(at * 2.6))
     if (act === 'tanzen') headYaw = Math.sin(at * 3.1) * 0.3
+    if (act === 'schauen') headYaw = Math.sin(at * 0.9) * 0.65
+    if (act === 'wiegen') headPitch = 0.32
+    if (act === 'strecken') headPitch = -0.25
     if (act === 'gitarre') headYaw = Math.sin(at * 1.2) * 0.2
     if (head.current) {
       head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, headYaw, 6, dt)
@@ -659,8 +683,9 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
         emoteMat.needsUpdate = true
       }
       if (emoteMat.map) {
-        e.visible = true
         e.position.set(pose.x, pose.y + 2.72 * look.groesse + Math.sin(t * 3) * 0.06, pose.z)
+        // in Nahaufnahmen wäre nur die Spitze der Blase im Bild: dann lieber gar nicht zeigen
+        e.visible = camera.position.distanceToSquared(e.position) > 13
         e.quaternion.copy(camera.quaternion)
         e.scale.setScalar(Math.max(0.001, s.emoteK * (1 + Math.sin(t * 6) * 0.03)))
       }

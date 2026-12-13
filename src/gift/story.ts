@@ -7,7 +7,7 @@ import spielJson from '../../data/unsere-insel/spiel.json'
  */
 /** 'anna', 'clemens', 'erzaehler' oder die Kennung einer Person aus `spiel.personen` */
 export type Who = string
-export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage' | 'ruf' | 'punkte'
+export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage' | 'ruf' | 'punkte' | 'hallo'
 export type Frisur = 'dutt' | 'kurz' | 'wuschel' | 'locken' | 'lang' | 'schulterlang'
 
 export interface Look {
@@ -55,7 +55,7 @@ export interface Answer {
 /** Kameraeinstellung in einer Szene: nah auf sie, nah auf ihn, beide, der Ort, weit, Blick in die Ferne */
 export type Shot = 'sie' | 'er' | 'beide' | 'ort' | 'weit' | 'aussicht'
 /** kleine Handlung einer Figur in einer Szene (siehe Figure.tsx) */
-export type SceneAct = 'gitarre' | 'tanzen' | 'kuss' | 'umarmen' | 'kopfstand' | 'trinken' | 'telefon' | 'zeigen' | 'sitzen' | 'hand' | 'klatschen' | 'schnuppern' | 'freude'
+export type SceneAct = 'gitarre' | 'tanzen' | 'kuss' | 'umarmen' | 'kopfstand' | 'trinken' | 'telefon' | 'zeigen' | 'sitzen' | 'hand' | 'klatschen' | 'schnuppern' | 'freude' | 'yoga' | 'wiegen' | 'strecken' | 'schauen'
 
 export interface Line {
   wer: Who
@@ -88,8 +88,19 @@ export interface Person {
   /** steht zuerst an diesem Platz im Viertel dieses Kapitels (siehe quarters.ts); läuft frei herum, sobald dort alles gefunden ist */
   ort?: string
   platz?: string
-  /** Gespräche, der Reihe nach: jedes Antippen führt das nächste */
+  /** Gespräche, der Reihe nach: das erste ist die Begrüßung, die anderen erzählt er auf „Erzähl mir was“ */
   gespraeche: Line[][]
+  /** kurze Zeile unter dem Namen */
+  rolle: string
+  steckbrief: { zuhause: string; erkennst: string; liebt: string }
+  /** Begrüßung, wenn er sie anspricht (wechselt) */
+  hallo: string[]
+  /** Antworten auf „Wie geht es dir?“ */
+  geht: string[]
+  /** womit die Person sich beschäftigt, und was sie dazu sagt */
+  tun: { akt: SceneAct; text: string }[]
+  /** kleiner Wunsch: er bringt etwas vorbei */
+  wunsch: { frage: string; ding: string; anzahl: number; ja: string; danke: string[]; danach: string }
 }
 
 /** Eine einzelne Erinnerung, die er im Viertel (oder im Haus) findet */
@@ -173,6 +184,21 @@ export const spiel = spielJson as unknown as {
   /** was Anna zu seinen Bagels sagt */
   bagel: { fertig: string[]; wieDamals: string }
   personen: Person[]
+  /** Gespräche mit den Freunden: Fragen, die er stellen kann, und feste Sätze */
+  freunde: {
+    fragen: { geht: string; tun: string; erzaehl: string; wunsch: string; tschuess: string }
+    bringen: string
+    fehlt: string
+    nein: string
+    ja: string
+    neinAntwort: string
+    fehltAntwort: string
+    tschuessAntwort: string[]
+    vorstellen: string[]
+    gestoert: string[]
+    steckbrief: { kicker: string; zuhause: string; erkennst: string; liebt: string; wunsch: string; erfuellt: string }
+    geschenk: { titel: string; text: string }
+  }
   /** Pflanzen im botanischen Garten: was Anna dazu sagt */
   pflanzen: { id: string; name: string; text: string }[]
   gitarre: { fertig: string[] }

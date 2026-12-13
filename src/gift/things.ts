@@ -119,6 +119,8 @@ export const STAMPS: Stamp[] = [
   { id: 'pflanzen5', name: 'Pflanzenkenner', text: 'Alle Pflanzen im botanischen Garten angeschaut', icon: 'blume', ok: (s) => c(s, 'pflanzenschau') >= 5 },
   { id: 'baumpate', name: 'Baumpate', text: 'Einen Baum im botanischen Garten gepflanzt', icon: 'baum', ok: (s) => c(s, 'baumpflanzen') >= 1 },
   { id: 'leute4', name: 'Gute Gesellschaft', text: 'Mit vier Freunden auf der Insel geredet', icon: 'geschenk', ok: (s) => c(s, 'leute') >= 4 },
+  { id: 'wunsch1', name: 'Gern geschehen', text: 'Einem Freund einen Wunsch erfüllt', icon: 'freunde', ok: (s) => c(s, 'wunsch') >= 1 },
+  { id: 'wunsch4', name: 'Auf dich ist Verlass', text: 'Vier Wünsche von Freunden erfüllt', icon: 'freunde', ok: (s) => c(s, 'wunsch') >= 4 },
   { id: 'schenk5', name: 'Aufmerksam', text: '{anna} fünfmal etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 5 },
   { id: 'kuss1', name: 'Kribbeln im Bauch', text: '{anna} einen Kuss gegeben', icon: 'kuss', ok: (s) => c(s, 'kuss') >= 1 },
   { id: 'hand100', name: 'Hand in Hand', text: '100 Meter Hand in Hand gegangen', icon: 'hand', ok: (s) => c(s, 'handmeter') >= 100 },

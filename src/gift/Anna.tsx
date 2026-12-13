@@ -49,7 +49,8 @@ function quarterSpot(id: string): Vec {
 }
 
 /** Handlungen, bei denen die beiden ganz nah beieinander stehen */
-const CLOSE: Record<string, number> = { kuss: 0.74, umarmen: 0.66 }
+/** Abstand von Mitte zu Mitte: die großen Köpfe sollen sich berühren, aber nicht ineinander stecken */
+export const CLOSE: Record<string, number> = { kuss: 1.4, umarmen: 1.16 }
 
 /**
  * Anna läuft selbstständig über die Insel: wartet am Steg, geht bei einer Mission voraus,
@@ -276,7 +277,8 @@ export function Anna() {
       const dx = px - runtime.player.x
       const dz = pz - runtime.player.z
       const d = Math.hypot(dx, dz) || 1
-      const to = Math.min(d, closeTo ?? 0.7)
+      // genau auf den passenden Abstand: näher heran oder, wenn sie zu dicht steht, einen halben Schritt zurück
+      const to = closeTo ?? Math.min(d, 1.2)
       const k = 1 - ((d - to) / d) * s.close
       px = runtime.player.x + dx * k
       pz = runtime.player.z + dz * k

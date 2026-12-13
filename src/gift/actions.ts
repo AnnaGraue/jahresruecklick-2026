@@ -5,10 +5,10 @@ import { canFish, cast, line, pull } from './fishing'
 import { groveKey } from './Garden'
 import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
-import { awaken, fanfare, jingleFound, paper, pour, rustle, thud } from './sounds'
+import { awaken, fanfare, jingleFound, paper, pour, rustle, thanks, thud } from './sounds'
 import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
-import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type DuoId, type Page } from './store'
-import { THINGS } from './things'
+import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type Choice, type DuoId, type Page } from './store'
+import { THINGS, thingName } from './things'
 import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
 /**
@@ -75,7 +75,7 @@ export function interactables(): Interactable[] {
   }
   // die anderen Leute auf der Insel
   for (const [id, n] of Object.entries(runtime.npcs)) {
-    if (n.shown) list.push({ id: 'npc:' + id, label: 'Reden', x: n.x, z: n.z, h: 2.1, r: 0.55, stand: towards(n, p, 1.55) })
+    if (n.shown) list.push({ id: 'npc:' + id, label: (s.counts['rede:' + id] ?? 0) === 0 ? 'Hallo sagen' : 'Reden', x: n.x, z: n.z, h: 2.1, r: 0.55, stand: towards(n, p, 1.55) })
   }
   // botanischer Garten: Pflanzen anschauen, Bäume pflanzen und gießen
   for (const pl of plantSpots) {
@@ -500,7 +500,7 @@ export function together(id: DuoId) {
     return film(toPages([{ wer: 'anna', text: nextOf('selfie', spiel.zusammen.selfie), gefuehl: 'lachen', er: 'freude' }]), { ...at, h: 1.6 }, { anna: true, view, selfie: true }, () => bump('selfie'))
   }
   if (id === 'kuss')
-    return duoStart(id, 0.74, (done) => {
+    return duoStart(id, 1.4, (done) => {
       both('kuss', 'kuss', 1500)
       const at = between()
       window.setTimeout(() => {
@@ -513,7 +513,7 @@ export function together(id: DuoId) {
       }, 1600)
     })
   if (id === 'umarmen')
-    return duoStart(id, 0.66, (done) => {
+    return duoStart(id, 1.16, (done) => {
       both('umarmen', 'umarmen', 2300)
       chime([523.3, 659.3, 784], 0.14, 0.08)
       window.setTimeout(() => {
@@ -655,10 +655,88 @@ function talkToPerson(id: string) {
   if (!p || !at) return
   const s = useGift.getState()
   const n = s.counts['rede:' + id] ?? 0
-  useGift.setState({ counts: { ...s.counts, ['rede:' + id]: n + 1 } })
-  // jedes Antippen führt das nächste Gespräch: mehrere Sätze, manchmal mit einer Frage an ihn
-  film(toPages(p.gespraeche[n % p.gespraeche.length]), { x: at.x, z: at.z, h: 2 }, { anna: false }, () => {
-    if (n === 0) bump('leute')
+  const spot = { x: at.x, z: at.z, h: 2 }
+  const count = (key: string, v: number) => useGift.setState({ counts: { ...useGift.getState().counts, [key]: v } })
+  const says = (text: string, gefuehl?: Line['gefuehl']) => toPages([{ wer: id, text, gefuehl }])
+  count('rede:' + id, n + 1)
+
+  // erste Begegnung: Begrüßung (ist Anna in der Nähe, stellt sie vor), danach der Steckbrief
+  if (n === 0) {
+    const annaNear = s.scene === 'island' && dist(runtime.anna, runtime.player) < 11
+    const hello = toPages(p.gespraeche[0])
+    if (hello[0]) hello[0].tag = `${p.name} · ${p.rolle}`
+    const pages = [...(annaNear ? annaSays(nextOf('vorstellen', spiel.freunde.vorstellen), 'lachen') : []), ...hello]
+    return film(pages, spot, { anna: annaNear }, () => {
+      useGift.setState({ profile: id })
+      bump('leute')
+    })
+  }
+
+  // danach entscheidet er, worüber sie reden
+  const f = spiel.freunde
+  const w = p.wunsch
+  const wish = s.counts['wunsch:' + id] ?? 0
+  const have = s.bag[w.ding] ?? 0
+  const what = `${w.anzahl} ${thingName(w.ding, w.anzahl)}`
+  const rest = p.gespraeche.slice(1)
+  const told = s.counts['gesch:' + id] ?? 0
+  const mood = wish === 2 ? [w.danach, ...p.geht] : p.geht
+  const asked = s.counts['geht:' + id] ?? 0
+  const choices: Choice[] = [
+    { text: f.fragen.geht, reply: says(mood[asked % mood.length], 'lachen'), run: () => count('geht:' + id, asked + 1) },
+    { text: f.fragen.tun, reply: says(p.tun[(at.tun ?? 0) % p.tun.length].text) },
+  ]
+  if (rest.length) choices.push({ text: f.fragen.erzaehl, reply: toPages(rest[told % rest.length]), run: () => count('gesch:' + id, told + 1) })
+  if (wish === 0) {
+    const ask = says(w.frage, 'frage')
+    ask[ask.length - 1].choices = [
+      {
+        text: f.ja,
+        reply: says(w.ja, 'lachen'),
+        run: () => {
+          count('wunsch:' + id, 1)
+          toast(`Gemerkt: ${what} für ${p.name}`, w.ding)
+        },
+      },
+      { text: f.nein, reply: says(f.neinAntwort) },
+    ]
+    choices.push({ text: f.fragen.wunsch, reply: ask })
+  } else if (wish === 1 && have >= w.anzahl) {
+    choices.push({ text: `${f.bringen} ${what}`, reply: toPages(w.danke.map((text, i) => ({ wer: id, text, gefuehl: i ? 'herz' : 'lachen' }))), run: () => grantWish(id) })
+  } else if (wish === 1) {
+    choices.push({ text: `${f.fehlt} ${what} (${have}/${w.anzahl})`, reply: says(f.fehltAntwort) })
+  } else {
+    choices.push({ text: f.fragen.tschuess, reply: says(nextOf('tschuess', f.tschuessAntwort), 'lachen') })
+  }
+  const hello: Page = { wer: id, text: at.chat ? nextOf('gestoert', f.gestoert) : p.hallo[n % p.hallo.length], gefuehl: 'lachen', tag: `${p.name} · ${p.rolle}`, choices }
+  film([hello], spot, { anna: false })
+}
+
+/** Wunsch erfüllt: die Sachen wechseln die Tasche, dafür gibt es ein Herz für die Freundschaft */
+function grantWish(id: string) {
+  const p = personById.get(id)
+  if (!p) return
+  const s = useGift.getState()
+  const w = p.wunsch
+  if ((s.counts['wunsch:' + id] ?? 0) !== 1 || (s.bag[w.ding] ?? 0) < w.anzahl) return
+  addItem(w.ding, -w.anzahl, true)
+  const before = levelInfo(s.done.length, s.hearts.length).level
+  const hearts = s.hearts.includes('fr:' + id) ? s.hearts : [...s.hearts, 'fr:' + id]
+  const after = levelInfo(s.done.length, hearts.length).level
+  useGift.setState({ hearts, heartBump: s.heartBump + 1, counts: { ...useGift.getState().counts, ['wunsch:' + id]: 2 } })
+  thanks()
+  const at = runtime.npcs[id]
+  if (at) runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.4, z: at.z, n: 12 })
+  const f = spiel.freunde.geschenk
+  showCard({
+    icon: 'freunde',
+    kicker: f.titel,
+    title: `${p.name} sagt Danke`,
+    text: f.text,
+    onEnd: () => {
+      bump('wunsch')
+      if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: `Wunsch von ${p.name}`, neu: duoAt(after) } })
+    },
   })
 }
 

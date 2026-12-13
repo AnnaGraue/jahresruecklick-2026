@@ -2839,3 +2839,179 @@ button.level .emblem {
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------------------ Freunde */
+
+.avatar {
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 2px 0 rgba(107, 84, 52, 0.16));
+}
+
+.profile {
+  position: relative;
+  width: min(326px, calc(100% - 44px));
+  padding: 24px 20px 18px;
+  border-radius: 10px 22px 12px 20px;
+  background: #fffdf5;
+  box-shadow: 0 5px 0 rgba(107, 84, 52, 0.16), 0 24px 50px rgba(40, 70, 110, 0.32);
+  color: var(--text);
+  transform: rotate(-1.4deg);
+  animation: got-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.profile-pin {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8aa0, #e63860 70%);
+  box-shadow: 0 3px 0 rgba(107, 84, 52, 0.25);
+}
+
+.profile-kicker {
+  text-align: center;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 12px;
+}
+
+.profile-head b {
+  display: block;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--koralle);
+}
+
+.profile-head span {
+  display: block;
+  margin-top: 5px;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.profile dl {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 2px dashed rgba(107, 84, 52, 0.18);
+}
+
+.profile dt {
+  margin-top: 9px;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.profile dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Caveat', var(--font-title);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.1;
+}
+
+.profile dd.done {
+  color: #4f9a3d;
+}
+
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.friends small {
+  padding-left: 4px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.friends > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 4px;
+}
+
+.friends button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.friends button:active {
+  transform: scale(0.93);
+}
+
+.friends button b {
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.friends button:disabled b {
+  opacity: 0.5;
+}
+
+.friends i {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(107, 84, 52, 0.16);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--orange);
+}
+
+.friends i.heart {
+  padding: 0;
+}
+
+/* viele Antworten: etwas enger, damit das Gesicht frei bleibt */
+.choices:has(.choice:nth-child(4)) .choice {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 16.5px;
+}
