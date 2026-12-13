@@ -92,7 +92,8 @@
       "Schau dich um! Was golden funkelt, ist eine Erinnerung von uns.",
       "Hier im Viertel ist noch was versteckt. Die Herzen zeigen dir den Weg."
     ],
-    "drinnen": "Eine fehlt noch. Warst du schon im Haus?"
+    "drinnen": "Eine fehlt noch. Warst du schon im Haus?",
+    "geschafft": "Geschafft! {ort} gehört jetzt für immer zu unserer Insel."
   },
   "zuhause": {
     "tuer": "Unser Zuhause",

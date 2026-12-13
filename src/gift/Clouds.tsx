@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { atmo } from './atmosphere'
 import { fuse, place, tint } from './geo'
 
 /** Schönwetterwolken: ein paar weiche Haufen, die langsam um die Insel ziehen */
@@ -35,10 +36,11 @@ export function Clouds() {
   const material = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), [])
   const list = useMemo(
     () =>
-      Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 9) * Math.PI * 2 + (i % 3) * 0.23
+      Array.from({ length: 18 }, (_, i) => {
+        // die ersten neun sind immer da, die übrigen ziehen bei Wolkenwetter auf
+        const a = ((i % 9) / 9) * Math.PI * 2 + (i % 3) * 0.23 + (i >= 9 ? 0.36 : 0)
         const r = 230 + (i % 4) * 30
-        return { x: Math.sin(a) * r, y: -8 + ((i * 37) % 5) * 6, z: Math.cos(a) * r, s: 16 + ((i * 53) % 7) * 2.4, rot: a + Math.PI / 2 }
+        return { x: Math.sin(a) * r, y: -8 + ((i * 37) % 5) * 6 + (i >= 9 ? 26 : 0), z: Math.cos(a) * r, s: 16 + ((i * 53) % 7) * 2.4, rot: a + Math.PI / 2 }
       }),
     [],
   )
@@ -57,6 +59,8 @@ export function Clouds() {
   }, [list])
   useFrame(({ clock }) => {
     if (group.current) group.current.rotation.y = clock.elapsedTime * 0.004
+    material.color.copy(atmo.cloud)
+    if (ref.current) ref.current.count = Math.round(9 + 9 * THREE.MathUtils.clamp((atmo.clouds - 0.5) * 2, 0, 1))
   })
   return (
     <group ref={group}>

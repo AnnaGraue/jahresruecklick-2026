@@ -394,7 +394,7 @@ export function Hut({ kind, wall, roof, accent }: HutProps) {
     emissive: wall,
     emissiveIntensity: 0.16,
   });
-  const roofMat = toon(roof, { map: shingleTex(), side: THREE.DoubleSide });
+  const roofMat = toon(roof, { map: shingleTex(), side: THREE.DoubleSide, season: 'snow' });
   const trim = toon(new THREE.Color(roof).multiplyScalar(0.78).getStyle());
   const hx = shell.len / 2;
   const hz = shell.dep / 2;

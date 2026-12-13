@@ -93,10 +93,12 @@ interface GiftState {
   dialog: Dialog | null
   letter: Chapter | null
   photos: { list: Photo[]; index: number; onEnd?: () => void } | null
-  reward: { levelUp: string | null; text: string } | null
+  reward: { levelUp: string | null; text: string; sub?: string } | null
   /** Häuschen, das gerade aufploppt */
   unlock: { id: string; at: number } | null
   mapOpen: boolean
+  /** Liste der Schritte der laufenden Mission */
+  missionOpen: boolean
   settingsOpen: boolean
   fade: boolean
   heartBump: number
@@ -146,6 +148,7 @@ export const useGift = create<GiftState>()(
       reward: null,
       unlock: null,
       mapOpen: false,
+      missionOpen: false,
       settingsOpen: false,
       fade: false,
       heartBump: 0,
@@ -239,7 +242,7 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || !!s.card || s.mapOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || !!s.card || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3

@@ -94,7 +94,7 @@ export function Instances({
 /** Bäume, Büsche, Steine, Blumen und Gras – alles instanziert. Geschüttelte Bäume wackeln. */
 export function Nature() {
   const geos = useMemo(() => ({ trunk: trunkGeo(1.5), pineTrunk: trunkGeo(0.9), crown: crownGeo(), pine: pineGeo(), rock: rockGeo(), bush: bushGeo(), crownShadow: place(new THREE.IcosahedronGeometry(1.5, 0), { p: [0, 2.12, 0], s: [1, 0.9, 1] }), pineShadow: place(new THREE.ConeGeometry(1.25, 3.3, 7), { p: [0, 2.3, 0] }), bushShadow: place(new THREE.IcosahedronGeometry(0.8, 0), { p: [0.05, 0.3, 0], s: [1.15, 0.7, 0.9] }), petals: petalsGeo('stern'), flowerBase: flowerBaseGeo(), tuft: tuftGeo() }), [])
-  const solid = toon('#ffffff', { vertexColors: true })
+  const solid = toon('#ffffff', { vertexColors: true, season: 'snow' })
   const trunk = useRef<THREE.InstancedMesh>(null)
   const crown = useRef<THREE.InstancedMesh>(null)
   const pineTrunk = useRef<THREE.InstancedMesh>(null)
@@ -178,14 +178,14 @@ export function Nature() {
   return (
     <group>
       <Instances meshRef={trunk} geo={geos.trunk} mat={toon('#ffffff', { vertexColors: true, map: barkTex(), fade: true })} props={nature.trees} shadow />
-      <Instances meshRef={crown} geo={geos.crown} mat={toon('#ffffff', { vertexColors: true, wind: 0.012, map: leafTex(), fade: true })} props={nature.trees} useColor shadow shadowGeo={geos.crownShadow} />
+      <Instances meshRef={crown} geo={geos.crown} mat={toon('#ffffff', { vertexColors: true, wind: 0.012, map: leafTex(), fade: true, season: 'leaf' })} props={nature.trees} useColor shadow shadowGeo={geos.crownShadow} />
       <Instances meshRef={pineTrunk} geo={geos.pineTrunk} mat={toon('#ffffff', { vertexColors: true, map: barkTex(), fade: true })} props={nature.pines} />
-      <Instances meshRef={pine} geo={geos.pine} mat={toon('#ffffff', { vertexColors: true, map: needleTex(), fade: true, side: THREE.DoubleSide })} props={nature.pines} shadow shadowGeo={geos.pineShadow} />
+      <Instances meshRef={pine} geo={geos.pine} mat={toon('#ffffff', { vertexColors: true, map: needleTex(), fade: true, side: THREE.DoubleSide, season: 'snow' })} props={nature.pines} shadow shadowGeo={geos.pineShadow} />
       <Instances geo={geos.rock} mat={solid} props={nature.rocks} useColor shadow />
-      <Instances geo={geos.bush} mat={toon('#ffffff', { vertexColors: true, map: leafTex() })} props={nature.bushes} useColor shadow shadowGeo={geos.bushShadow} />
+      <Instances geo={geos.bush} mat={toon('#ffffff', { vertexColors: true, map: leafTex(), season: 'leaf' })} props={nature.bushes} useColor shadow shadowGeo={geos.bushShadow} />
       <Instances geo={geos.petals} mat={toon('#ffffff', { vertexColors: true, wind: 0.9 })} props={nature.flowers} useColor />
       <Instances geo={geos.flowerBase} mat={toon('#ffffff', { vertexColors: true, wind: 0.9 })} props={nature.flowers} />
-      <Instances geo={geos.tuft} mat={toon('#ffffff', { wind: 0.9, side: THREE.DoubleSide })} props={nature.tufts} useColor />
+      <Instances geo={geos.tuft} mat={toon('#ffffff', { wind: 0.9, side: THREE.DoubleSide, season: 'leaf' })} props={nature.tufts} useColor />
     </group>
   )
 }

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { chime, pop } from '../../audio/sound'
-import { missionText } from '../actions'
+import { missionHint, missionSteps, missionText } from '../actions'
+import { atmoLabel } from '../atmosphere'
 import { spiel } from '../story'
 import { busy, currentChapter, levelInfo, useGift } from '../store'
 import { MiniMap } from './MapView'
@@ -17,6 +18,18 @@ export function HeartIcon({ size = 18, color = '#ff4f6d' }: { size?: number; col
 export function Hud() {
   const phase = useGift((s) => s.phase)
   const text = useGift((s) => missionText(s))
+  const hint = useGift((s) => missionHint(s))
+  const step = useGift((s) => {
+    const m = missionSteps(s)
+    const at = m.steps.findIndex((st) => st.now)
+    return at >= 0 && m.steps.length > 1 ? `Schritt ${at + 1} von ${m.steps.length}` : ''
+  })
+  // Jahreszeit, Wetter und Tageszeit: ab und zu nachsehen
+  const [mood, setMood] = useState(atmoLabel)
+  useEffect(() => {
+    const id = window.setInterval(() => setMood(atmoLabel()), 1500)
+    return () => window.clearInterval(id)
+  }, [])
   const done = useGift((s) => s.done.length)
   const hearts = useGift((s) => s.hearts.length)
   const bump = useGift((s) => s.heartBump)
@@ -30,10 +43,25 @@ export function Hud() {
   return (
     <div className={`hud-top g-hud ${dim ? 'dim' : ''}`}>
       <div className="g-left">
-        <div className="pill mission" key={text}>
+        <button
+          className="pill mission"
+          key={text}
+          aria-label="Mission ansehen"
+          onClick={() => {
+            pop(1.1)
+            useGift.setState({ missionOpen: true })
+          }}
+        >
           <HeartIcon size={17} />
-          <span>{text}</span>
-        </div>
+          <span className="mission-text">
+            {step && <small>{step}</small>}
+            {text}
+            {hint && <em>{hint}</em>}
+          </span>
+          <span className="mission-more" aria-hidden>
+            ›
+          </span>
+        </button>
         <div className="pill level" ref={pill} id="heart-pill">
           <HeartIcon size={16} />
           <b>{done + hearts}</b>
@@ -42,6 +70,7 @@ export function Hud() {
             <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
           </span>
         </div>
+        <div className="pill mood">{mood}</div>
       </div>
       <div className="g-right">
         <MiniMap />

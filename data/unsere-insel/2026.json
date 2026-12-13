@@ -33,7 +33,7 @@
       "fotos": [
         {
           "datei": "zuerich-see-3.jpg",
-          "notiz": "Wir zwei am Zürichsee."
+          "notiz": "Wir zwei am See."
         }
       ],
       "erinnerungen": [
@@ -54,16 +54,12 @@
           ],
           "fotos": [
             {
-              "datei": "zuerich-markt-1.jpg",
-              "notiz": "Lichterbögen, so weit man schauen kann."
+              "datei": "zuerich-markt-3.jpg",
+              "notiz": "Du und dein Abendessen."
             },
             {
               "datei": "zuerich-markt-2.jpg",
               "notiz": "Lichterketten vor dem Opernhaus."
-            },
-            {
-              "datei": "zuerich-markt-3.jpg",
-              "notiz": "Du und dein Abendessen."
             }
           ]
         },
@@ -118,16 +114,12 @@
           ],
           "fotos": [
             {
-              "datei": "zuerich-see-3.jpg",
-              "notiz": "Wir zwei am See."
+              "datei": "zuerich-see-2.jpg",
+              "notiz": "Und noch ein Selfie, weil es so schön war."
             },
             {
               "datei": "zuerich-see-1.jpg",
               "notiz": "Abendlicht überm Wasser."
-            },
-            {
-              "datei": "zuerich-see-2.jpg",
-              "notiz": "Und noch ein Selfie, weil es so schön war."
             }
           ]
         },
@@ -147,10 +139,6 @@
             }
           ],
           "fotos": [
-            {
-              "datei": "zuerich-aussicht-2.jpg",
-              "notiz": "Augen zu und Sonne tanken."
-            },
             {
               "datei": "zuerich-aussicht-3.jpg",
               "notiz": "Wir zwei in der Wintersonne."
@@ -188,6 +176,16 @@
               "notiz": "Dein Gesicht beim goldenen Anruf."
             }
           ]
+        }
+      ],
+      "wand": [
+        {
+          "datei": "zuerich-aussicht-2.jpg",
+          "notiz": "Augen zu und Sonne tanken."
+        },
+        {
+          "datei": "zuerich-markt-1.jpg",
+          "notiz": "Lichterbögen, so weit man schauen kann."
         }
       ]
     },

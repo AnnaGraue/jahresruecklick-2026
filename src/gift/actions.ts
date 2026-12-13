@@ -128,7 +128,8 @@ export function interact(id: string) {
   if (id.startsWith('foto:')) {
     const all = roomFrames(s.room, s.done, s.hearts)
     const at = all.findIndex((f) => f.id === id.slice(5))
-    if (at >= 0) showPhotos([...all.slice(at), ...all.slice(0, at)].flatMap((f) => f.fotos))
+    // nur die Bilder dieses Rahmens und der beiden darunter und darüber (dieselbe Spalte)
+    if (at >= 0) showPhotos(all.filter((_, i) => i % 3 === at % 3).flatMap((f) => f.fotos))
     return
   }
   const spot = spotByKey.get(id)
@@ -239,8 +240,19 @@ function foundMemory(m: MemorySpot) {
   chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
   startAct('freude', 1400)
   if (found >= total) {
+    // Abschluss der Station: das Bild des Ortes (falls noch nicht gesehen), ein Satz, dann die Belohnung
     const more = chapters.some((c) => !s.done.includes(c.id))
-    useGift.setState({ hearts, stage: s.stage === 'suche' ? (more ? 'brief' : 'frei') : s.stage, reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort}: alle Erinnerungen gefunden` } })
+    const seen = new Set(memoriesOf(ch).flatMap((x) => x.fotos.map((f) => f.datei)))
+    useGift.setState({ hearts, heartBump: s.heartBump + 1 })
+    const finish = () =>
+      useGift.setState({
+        stage: useGift.getState().stage === 'suche' ? (more ? 'brief' : 'frei') : useGift.getState().stage,
+        reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort} ist geschafft!`, sub: `Alle ${NUMBERS[total] ?? total} Erinnerungen gefunden.` },
+      })
+    showPhotos(
+      ch.fotos.filter((f) => !seen.has(f.datei)),
+      () => say([{ wer: 'erzaehler', text: spiel.suche.geschafft.replace('{ort}', ch.ort) }], null, finish),
+    )
     return
   }
   useGift.setState({ hearts, heartBump: s.heartBump + 1 })
@@ -258,10 +270,10 @@ export function roomFrames(room: string, done: string[], hearts: string[]): { id
       .map((c) => ({ id: c.id, fotos: c.fotos }))
   const ch = chapterById.get(room)
   if (!ch) return []
-  return memoriesOf(ch)
-    .filter((m) => m.fotos.length && hearts.includes(memKey(m.id)))
-    .slice(0, FRAME_SLOTS)
-    .map((m) => ({ id: m.id, fotos: m.fotos }))
+  const found = memoriesOf(ch).filter((m) => m.fotos.length && hearts.includes(memKey(m.id)))
+  // sind alle gefunden, hängen auch die übrigen Bilder des Ortes an der Wand
+  const extra = found.length && foundIn(ch, hearts) >= memoriesOf(ch).length ? (ch.wand ?? []).map((p, i) => ({ id: 'wand' + i, fotos: [p] })) : []
+  return [...found.map((m) => ({ id: m.id, fotos: m.fotos })), ...extra].slice(0, FRAME_SLOTS)
 }
 
 // ---------------------------------------------------------------- Kapitel freischalten
@@ -292,7 +304,9 @@ function unlockChapter(ch: Chapter, site: Site) {
   )
 }
 
-export function showPhotos(list: Photo[], onEnd?: () => void) {
+export function showPhotos(all: Photo[], onEnd?: () => void) {
+  // jedes Bild nur einmal
+  const list = all.filter((p, i) => all.findIndex((o) => o.datei === p.datei) === i)
   if (!list.length) return onEnd?.()
   useGift.setState({ photos: { list, index: 0, onEnd } })
 }
@@ -539,11 +553,63 @@ export function missionTarget(): Vec | null {
 }
 
 export function missionText(s = useGift.getState()): string {
-  if (s.scene === 'home') return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
   const search = searchChapter(s)
+  if (s.scene === 'home') {
+    if (s.stage === 'suche' && search && search.id === s.room && memoriesOf(search).some((m) => m.innen && !s.hearts.includes(memKey(m.id)))) return 'Hier drin wartet eine Erinnerung'
+    if (s.stage === 'weg') return `Geh hinaus: ${spiel.anna.name} wartet draußen`
+    if (s.stage === 'brief') return 'Gleich kommt Post …'
+    return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
+  }
   if (s.stage === 'suche' && search) return `${search.ort}: ${foundIn(search, s.hearts)} von ${memoriesOf(search).length} Erinnerungen`
   if (s.stage === 'intro') return `${spiel.anna.name} wartet am Steg auf dich`
   if (s.stage === 'brief') return 'Gleich kommt Post …'
   if (s.stage === 'weg') return `Folge den Herzen zu ${spiel.anna.name}`
   return 'Lauf herum, wie du magst'
+}
+
+/** kurzer Hinweis unter dem Ziel: was genau ist als Nächstes zu tun? */
+export function missionHint(s = useGift.getState()): string {
+  const search = searchChapter(s)
+  if (s.stage === 'suche' && search) {
+    const left = memoriesOf(search).filter((m) => !s.hearts.includes(memKey(m.id)))
+    if (s.scene === 'home') return s.room === search.id && left.some((m) => m.innen) ? 'Schau dich um, was funkelt' : 'Draußen geht es weiter'
+    if (left.length && left.every((m) => m.innen)) return left.length === 1 ? 'Die letzte ist im Haus: geh durch die Tür' : 'Im Haus wartet noch etwas: geh durch die Tür'
+    if (left.length === 1) return `Es fehlt noch: ${left[0].titel}`
+    return 'Folge den Herzen zum nächsten Funkeln'
+  }
+  if (s.stage === 'weg') return s.scene === 'home' ? '' : 'Sie läuft voraus und wartet am Haus'
+  if (s.stage === 'intro') return 'Tippe dorthin, wo du hinlaufen willst'
+  return ''
+}
+
+export interface MissionStep {
+  text: string
+  done: boolean
+  /** das ist gerade dran */
+  now: boolean
+  items?: { text: string; done: boolean; tag?: string }[]
+}
+/** Die laufende Mission als klare Abfolge von Schritten */
+export function missionSteps(s = useGift.getState()): { title: string; steps: MissionStep[]; finished: { ort: string; info: string }[] } {
+  const finished = chapters
+    .filter((c) => s.done.includes(c.id) && foundIn(c, s.hearts) >= memoriesOf(c).length)
+    .map((c) => ({ ort: c.ort, info: memoriesOf(c).length ? `${memoriesOf(c).length} von ${memoriesOf(c).length} Erinnerungen` : 'besucht' }))
+  if (s.stage === 'intro') return { title: 'Ankommen', steps: [{ text: `Sprich mit ${spiel.anna.name} am Steg`, done: false, now: true }], finished }
+  const ch = (s.stage === 'suche' ? searchChapter(s) : null) ?? currentChapter(s)
+  if (!ch) return { title: 'Alles geschafft', steps: [{ text: 'Lauf herum, wie du magst: Herzen, Fundstücke und Stempel warten', done: false, now: true }], finished }
+  const mems = memoriesOf(ch)
+  const arrived = s.done.includes(ch.id)
+  const steps: MissionStep[] = [
+    { text: `Brief von ${spiel.anna.name} lesen`, done: s.stage !== 'brief', now: s.stage === 'brief' },
+    { text: `Mit ${spiel.anna.name} nach ${ch.ort} laufen und ihr zuhören`, done: arrived, now: s.stage === 'weg' },
+  ]
+  if (mems.length)
+    steps.push({
+      text: `Erinnerungen finden (${foundIn(ch, s.hearts)} von ${mems.length})`,
+      done: foundIn(ch, s.hearts) >= mems.length,
+      now: s.stage === 'suche',
+      items: mems.map((m) => ({ text: m.titel, done: s.hearts.includes(memKey(m.id)), tag: m.innen ? 'im Haus' : undefined })),
+    })
+  if (mems.length) steps.push({ text: `${ch.ort} abschließen: dann kommt der nächste Brief`, done: false, now: false })
+  return { title: ch.ort, steps, finished }
 }

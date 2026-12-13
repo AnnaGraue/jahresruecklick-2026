@@ -29,7 +29,23 @@ function fineRing(inner: number, outer: number, seg = 128, rings = 46) {
   return g
 }
 
-export function Water({ shore = 52, inner, ripples = false }: { shore?: number; inner?: number; ripples?: boolean } = {}) {
+/** Abstand zur Küste als Bild (für Inseln, die nicht rund sind): Meter, positiv = Wasser */
+export interface ShoreField {
+  tex: THREE.Texture
+  /** halbe Kantenlänge des Bildes in Metern */
+  half: number
+  /** weiter draußen als das Bild zählt der Abstand zu diesem Radius */
+  hull: number
+}
+
+export function Water({
+  shore = 52,
+  inner,
+  ripples = false,
+  field,
+  tint,
+  fog,
+}: { shore?: number; inner?: number; ripples?: boolean; field?: ShoreField; /** färbt das Meer (z. B. nachts dunkler); wird jedes Bild gelesen */ tint?: THREE.Color; /** Farbe des Dunsts am Horizont */ fog?: THREE.Color } = {}) {
   const ring = useMemo(() => (inner ? fineRing(inner, 420) : null), [inner])
   const material = useMemo(
     () =>
@@ -39,10 +55,14 @@ export function Water({ shore = 52, inner, ripples = false }: { shore?: number; 
           uTime: { value: 0 },
           uShore: { value: shore },
           uRipple: { value: ripples ? 1 : 0 },
+          uField: { value: field?.tex ?? null },
+          uFieldHalf: { value: field?.half ?? 0 },
+          uHull: { value: field?.hull ?? 0 },
           uShallow: { value: new THREE.Color('#6fd3f0') },
           uSea: { value: new THREE.Color('#3b8fe3') },
           uDeep: { value: new THREE.Color('#2f73cc') },
-          uFog: { value: new THREE.Color(SKY.fog) },
+          uFog: { value: fog ?? new THREE.Color(SKY.fog) },
+          uTint: { value: tint ?? new THREE.Color('#ffffff') },
         },
         vertexShader: /* glsl */ `
           ${CURVE_PARS}
@@ -60,11 +80,18 @@ export function Water({ shore = 52, inner, ripples = false }: { shore?: number; 
           uniform float uTime;
           uniform float uShore;
           uniform float uRipple;
-          uniform vec3 uShallow; uniform vec3 uSea; uniform vec3 uDeep; uniform vec3 uFog;
+          uniform sampler2D uField;
+          uniform float uFieldHalf;
+          uniform float uHull;
+          uniform vec3 uShallow; uniform vec3 uSea; uniform vec3 uDeep; uniform vec3 uFog; uniform vec3 uTint;
           varying vec3 vWorld;
           varying float vDepth;
           void main() {
             float r = length(vWorld.xz);
+            if (uFieldHalf > 0.0) {
+              float sd = texture2D(uField, vWorld.xz / (2.0 * uFieldHalf) + 0.5).r;
+              r = uShore + max(sd, r - uHull);
+            }
             float ang = atan(vWorld.x, vWorld.z);
             vec3 c = mix(uShallow, uSea, smoothstep(uShore + 5.0, uShore + 14.0, r));
             c = mix(c, uDeep, smoothstep(uShore + 33.0, uShore + 98.0, r));
@@ -87,6 +114,7 @@ export function Water({ shore = 52, inner, ripples = false }: { shore?: number; 
             float foam = step(r, edge + 0.55) * step(uShore + 4.0, r);
             float foam2 = step(abs(r - (edge + 1.6 + 0.4 * sin(uTime * 1.1 + ang * 5.0))), 0.12);
             c = mix(c, vec3(1.0), max(foam, foam2 * 0.7));
+            c *= uTint;
             // Dunst am Horizont
             float fog = smoothstep(70.0, 170.0, vDepth);
             c = mix(c, uFog, fog);
@@ -94,7 +122,7 @@ export function Water({ shore = 52, inner, ripples = false }: { shore?: number; 
             #include <colorspace_fragment>
           }`,
       }),
-    [shore, ripples],
+    [shore, ripples, field, tint, fog],
   )
   useFrame((_, dt) => {
     material.uniforms.uTime.value += dt

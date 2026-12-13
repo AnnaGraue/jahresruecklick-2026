@@ -55,6 +55,7 @@ Eigene kleine App im selben Repo (Konzept: `docs/GESCHENK_KONZEPT.md`). Sie teil
 - Inhalte: `data/unsere-insel/spiel.json` (Figuren, feste Texte) und `data/unsere-insel/<jahr>.json` (Kapitel, nach Datum sortiert). Ein neues Jahr ist eine weitere Datei.
 - Fotos: `public/unsere-insel/fotos/`
 - Orte und ihre Viertel (Haus, Kulissen, Plätze für Erinnerungen, Einrichtung): `src/gift/quarters.ts`
+- Landform (Halbinseln, Fluss, Brücke, kleine Inseln): `src/gift/world.ts`; Musik: `src/gift/music.ts`
 - Vorschaubilder: `vorschau/`
 - Entwickeln: `npm run dev:geschenk`, dann `/unsere-insel.html` öffnen (`?debug` zeigt Draw Calls)
 - Bauen: `npm run build:geschenk` → `dist-geschenk/`

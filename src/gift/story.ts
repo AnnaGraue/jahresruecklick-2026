@@ -79,6 +79,10 @@ export interface Chapter {
   frage?: { text: string; antworten: Answer[] }
   fotos: Photo[]
   erinnerungen?: Memory[]
+  /** weitere Bilder, die nur im Haus an der Wand hängen (nicht Teil der Mission) */
+  wand?: Photo[]
+  /** nur wenn sie nicht zum Datum passen soll: 'winter', 'fruehling', 'sommer' oder 'herbst' */
+  jahreszeit?: 'winter' | 'fruehling' | 'sommer' | 'herbst'
   /** noch ohne echte Inhalte: kommt in der Reihenfolge nach den fertigen Kapiteln */
   entwurf?: boolean
 }
@@ -112,7 +116,7 @@ export const spiel = spielJson as unknown as {
   tagessaetze: string[]
   ortGesperrt: string
   /** was Anna sagt, solange er im Viertel Erinnerungen sucht */
-  suche: { draussen: string[]; drinnen: string }
+  suche: { draussen: string[]; drinnen: string; geschafft: string }
   zuhause: { tuer: string; foto: string }
   /** Werkzeuge, die Anna nach und nach schenkt */
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]

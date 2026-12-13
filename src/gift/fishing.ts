@@ -6,7 +6,7 @@ import { runtime } from './runtime'
 import { spiel } from './story'
 import { useGift } from './store'
 import { FISH } from './things'
-import { TAU, isWater, onDock, polar } from './world'
+import { TAU, fishR, isWater, landSd, onDock, polar } from './world'
 
 /**
  * Angeln: Schatten schwimmen ums Ufer. Auswerfen, warten, bis der Schwimmer untertaucht,
@@ -53,13 +53,13 @@ function spawn(f: Swimmer, now: number, delay = 0) {
   f.scale = k.scale
   // nicht direkt am Steg auftauchen
   f.phi = 0.25 + Math.random() * (TAU - 0.5)
-  f.r = G.water + 1.6 + Math.random() * 3.4
+  f.r = 0.3 + Math.random() * 3.4
   f.dir = Math.random() < 0.5 ? -1 : 1
   f.speed = k.kind === 'flasche' || k.kind === 'stiefel' ? 0.25 : 0.7 + Math.random() * 0.7
   f.state = 'schwimmt'
   f.hidden = now + delay
   f.alpha = 0
-  const p = polar(f.phi, f.r)
+  const p = polar(f.phi, fishR(f.phi) + f.r)
   f.x = p.x
   f.z = p.z
 }
@@ -96,9 +96,8 @@ const setUi = (f: 'aus' | 'warten' | 'biss') => {
 /** Kann er von hier aus angeln? */
 export function canFish() {
   const p = runtime.player
-  const r = Math.hypot(p.x, p.z)
   if (runtime.swimming) return false
-  return r > G.radius + 0.4 || (onDock(p.x, p.z) && p.z > G.radius + 1)
+  return landSd(p.x, p.z) > 0.4 || (onDock(p.x, p.z) && p.z > G.radius + 1)
 }
 
 export function cast() {
@@ -121,6 +120,8 @@ export function cast() {
     aims.push([Math.sin(runtime.playerYaw), Math.cos(runtime.playerYaw), 4.8])
     aims.push([p.x >= 0 ? 1 : -1, 0.2, 4.8])
   } else {
+    // vom Land weg: dorthin, wo das Wasser tiefer wird
+    aims.push([landSd(p.x + 0.6, p.z) - landSd(p.x - 0.6, p.z), landSd(p.x, p.z + 0.6) - landSd(p.x, p.z - 0.6), 4.8])
     aims.push([p.x, p.z, 4.8])
   }
   let dx = 0
@@ -175,9 +176,9 @@ function lure(t: number) {
   const phi = Math.atan2(-line.x, line.z)
   // vom Steg weg auftauchen
   const side = (((phi % TAU) + TAU) % TAU) < Math.PI ? 1 : -1
-  f.r = Math.min(G.water + 5.2, Math.max(G.water + 1.6, r + 1.2))
-  f.phi = phi + (side * (5.5 + Math.random() * 1.5)) / f.r
-  const q = polar(f.phi, f.r)
+  f.r = Math.min(3.9, Math.max(0.3, r + 1.2 - fishR(phi)))
+  f.phi = phi + (side * (5.5 + Math.random() * 1.5)) / (fishR(phi) + f.r)
+  const q = polar(f.phi, fishR(f.phi) + f.r)
   f.x = q.x
   f.z = q.z
   f.alpha = 0
@@ -246,8 +247,8 @@ export function updateFishing(t: number, dt: number) {
         f.phi += f.dir * 0.02
       }
       f.r += Math.sin(t * 0.3 + i * 2.1) * 0.12 * dt
-      f.r = Math.min(G.water + 5.2, Math.max(G.water + 1.3, f.r))
-      const q = polar(f.phi, f.r)
+      f.r = Math.min(3.9, Math.max(0, f.r))
+      const q = polar(f.phi, fishR(f.phi) + f.r)
       const yaw = Math.atan2(q.x - f.x, q.z - f.z)
       if (Math.hypot(q.x - f.x, q.z - f.z) > 1e-4) f.yaw = yaw
       f.x = q.x

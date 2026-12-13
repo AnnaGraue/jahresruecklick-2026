@@ -417,7 +417,7 @@ export function Quarter({ site }: { site: Site }) {
   const geo = useMemo(() => build(site.q.pieces), [site])
   return (
     <>
-      {geo.solid && <mesh geometry={geo.solid} material={toon('#ffffff', { vertexColors: true })} castShadow receiveShadow />}
+      {geo.solid && <mesh geometry={geo.solid} material={toon('#ffffff', { vertexColors: true, season: 'snow' })} castShadow receiveShadow />}
       {geo.glow && <mesh geometry={geo.glow} material={glowMaterial()} />}
     </>
   )

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { chime, pop, shutter, unlockAudio } from '../../audio/sound'
-import { closeLetter, closeReward } from '../actions'
+import { closeLetter, closeReward, missionSteps } from '../actions'
 import { photoUrl, spiel } from '../story'
 import { levelInfo, useGift } from '../store'
 import { HeartIcon } from './Hud'
@@ -62,25 +62,24 @@ export function Letter() {
 
 // ---------------------------------------------------------------- Foto
 
-/** Polaroid: ploppt auf, entwickelt sich, lässt sich antippen und umdrehen */
+/** Polaroid: ploppt auf und entwickelt sich; Annas Satz steht darunter. Ein Tipp zeigt das nächste Bild. */
 export function PhotoPop() {
   const photos = useGift((s) => s.photos)
-  const [flipped, setFlipped] = useState(false)
   const [missing, setMissing] = useState(false)
   const photo = photos?.list[photos.index]
+  // ein Tipp, der noch zum Dialog davor gehörte, soll kein Bild überspringen
+  const shownAt = useRef(0)
   useEffect(() => {
-    setFlipped(false)
     setMissing(false)
+    shownAt.current = performance.now()
     if (photo) shutter()
   }, [photo])
   if (!photos || !photo) return null
+  const last = photos.index >= photos.list.length - 1
   const next = () => {
-    if (!flipped) {
-      pop(1.1)
-      return setFlipped(true)
-    }
+    if (performance.now() - shownAt.current < 420) return
     pop(0.9)
-    if (photos.index < photos.list.length - 1) useGift.setState({ photos: { ...photos, index: photos.index + 1 } })
+    if (!last) useGift.setState({ photos: { ...photos, index: photos.index + 1 } })
     else {
       useGift.setState({ photos: null })
       photos.onEnd?.()
@@ -88,7 +87,7 @@ export function PhotoPop() {
   }
   return (
     <div className="overlay photo-layer" onPointerUp={next}>
-      <div className={`polaroid ${flipped ? 'flipped' : ''}`} key={photo.datei}>
+      <div className="polaroid" key={photo.datei}>
         <div className="polaroid-face polaroid-front">
           <div className="polaroid-img">
             {missing ? (
@@ -101,17 +100,11 @@ export function PhotoPop() {
             )}
             <div className="develop" />
           </div>
-          <div className="polaroid-caption">Weißt du noch?</div>
-        </div>
-        <div className="polaroid-face polaroid-back">
-          <p>{photo.notiz}</p>
-          <div className="polaroid-sign">
-            <HeartIcon size={18} /> {spiel.anna.name}
-          </div>
+          <div className="polaroid-caption">{photo.notiz || 'Weißt du noch?'}</div>
         </div>
       </div>
       <div className="tap-hint">
-        {flipped ? 'Tippen: weiter' : 'Tippen: umdrehen'}
+        {last ? 'Tippen: weiter' : 'Tippen: nächstes Bild'}
         {photos.list.length > 1 && ` · ${photos.index + 1}/${photos.list.length}`}
       </div>
     </div>
@@ -140,6 +133,7 @@ export function Reward() {
           <span>+1</span>
         </div>
         <div className="reward-title">{reward.text}</div>
+        {reward.sub && <div className="reward-sub">{reward.sub}</div>}
         <div className="reward-bar">
           <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
         </div>
@@ -199,6 +193,7 @@ export function Settings() {
       <div className="sheet">
         <div className="nameplate">Einstellungen</div>
         <Toggle label="Ton" value={settings.sound} onChange={(v) => setSetting('sound', v)} />
+        <Toggle label="Musik" value={settings.music} onChange={(v) => setSetting('music', v)} />
         <Toggle label="Kamera dreht von selbst mit" value={settings.autoCam} onChange={(v) => setSetting('autoCam', v)} />
         <Toggle label="Bewegung reduzieren" value={settings.reducedMotion} onChange={(v) => setSetting('reducedMotion', v)} />
         <button
@@ -213,6 +208,61 @@ export function Settings() {
         </button>
         <button className="sheet-close" onClick={close}>
           Fertig
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- Mission
+
+/** Die laufende Mission als Liste: was ist geschafft, was ist dran, was kommt danach */
+export function MissionSheet() {
+  const open = useGift((s) => s.missionOpen)
+  // neu rechnen, sobald sich am Spielstand etwas ändert
+  useGift((s) => s.stage + s.done.length + ':' + s.hearts.length)
+  if (!open) return null
+  const m = missionSteps()
+  const close = () => {
+    pop(0.9)
+    useGift.setState({ missionOpen: false })
+  }
+  return (
+    <div className="sheet-layer" onPointerUp={(e) => e.target === e.currentTarget && close()}>
+      <div className="sheet mission-sheet">
+        <div className="nameplate">Mission: {m.title}</div>
+        <ol className="steps">
+          {m.steps.map((st, i) => (
+            <li key={i} className={st.done ? 'done' : st.now ? 'now' : ''}>
+              <span className="step-mark">{st.done ? '✓' : i + 1}</span>
+              <div>
+                <div className="step-text">{st.text}</div>
+                {st.items && (
+                  <ul className="step-items">
+                    {st.items.map((it, j) => (
+                      <li key={j} className={it.done ? 'done' : ''}>
+                        <i>{it.done ? '✓' : '○'}</i> {it.text}
+                        {it.tag && !it.done && <em>{it.tag}</em>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {m.finished.length > 0 && (
+          <div className="steps-done">
+            <b>Schon geschafft</b>
+            {m.finished.map((f) => (
+              <span key={f.ort}>
+                ✓ {f.ort} · {f.info}
+              </span>
+            ))}
+          </div>
+        )}
+        <button className="sheet-close" onClick={close}>
+          Weiter
         </button>
       </div>
     </div>

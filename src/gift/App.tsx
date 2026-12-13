@@ -3,7 +3,7 @@ import { Bag, CardPop, Toasts } from './ui/Bag'
 import { DialogBubble } from './ui/Dialog'
 import { Director, Hud } from './ui/Hud'
 import { BigMap } from './ui/MapView'
-import { Fade, Letter, PhotoPop, Reward, Settings, StartScreen } from './ui/Overlays'
+import { Fade, Letter, MissionSheet, PhotoPop, Reward, Settings, StartScreen } from './ui/Overlays'
 import { Pad, TouchLayer } from './ui/Pad'
 
 export function App() {
@@ -21,6 +21,7 @@ export function App() {
       <Toasts />
       <Bag />
       <BigMap />
+      <MissionSheet />
       <Settings />
       <StartScreen />
       <Fade />

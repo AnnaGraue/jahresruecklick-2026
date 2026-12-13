@@ -13,7 +13,7 @@ export function heartGeometry() {
     s.bezierCurveTo(0.03, 0.47, 0.12, 0.55, 0.25, 0.55)
     s.bezierCurveTo(0.4, 0.55, 0.55, 0.42, 0.55, 0.22)
     s.bezierCurveTo(0.55, -0.05, 0.15, -0.3, 0, -0.45)
-    heart = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 2, curveSegments: 8 })
+    heart = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 1, curveSegments: 5 })
     heart.translate(0, 0, -0.08)
   }
   return heart

@@ -5,7 +5,7 @@ import { G } from '../config'
 import { runtime } from '../runtime'
 import { allMemories, spiel } from '../story'
 import { currentChapter, useGift } from '../store'
-import { memorySpots, pavings, pieces, route, sites, type Vec } from '../world'
+import { BRIDGE, ISLETS, memorySpots, pavings, pieces, polar, route, sampleField, seaR, sites, worldField, type Vec } from '../world'
 
 const C = { deep: '#4fb0e6', sea: '#69c3ee', sand: '#f5e3b3', grass: '#9bd873', path: '#f6e7bd', wood: '#c98b4a', coral: '#ff4f6d', gold: '#ffd23f', text: '#6b5434', cream: '#fff8e4', blue: '#3b8fe3' }
 
@@ -19,36 +19,77 @@ function heart(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
   g.fill()
 }
 
-/** Zeichnet die Insel von oben (Norden oben). Dieselbe Funktion für kleine und große Karte. */
+/** so viele Meter zeigt die große Karte vom Mittelpunkt bis zum Rand */
+const EXTENT = 92
+let landPic: HTMLCanvasElement | null = null
+/** Land, Strand, Fluss und flaches Wasser als Bild, einmal aus der Landform berechnet */
+function landImage() {
+  if (landPic) return landPic
+  const n = 420
+  const cv = document.createElement('canvas')
+  cv.width = cv.height = n
+  const g = cv.getContext('2d')!
+  const img = g.createImageData(n, n)
+  const f = worldField()
+  const put = (o: number, hex: string, a = 255) => {
+    const v = parseInt(hex.slice(1), 16)
+    img.data[o] = v >> 16
+    img.data[o + 1] = (v >> 8) & 255
+    img.data[o + 2] = v & 255
+    img.data[o + 3] = a
+  }
+  for (let j = 0; j < n; j++) {
+    const z = ((j + 0.5) / n - 0.5) * EXTENT * 2
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n - 0.5) * EXTENT * 2
+      const land = sampleField(f.land, f, x, z)
+      const river = sampleField(f.inland, f, x, z)
+      const o = (j * n + i) * 4
+      if (river < 0.1 && land < 4) put(o, C.sea)
+      else if (land < 0 && river > 1) put(o, C.grass)
+      else if (land < 2.6) put(o, C.sand)
+      else if (land < 10.5) put(o, C.sea)
+    }
+  }
+  g.putImageData(img, 0, 0)
+  landPic = cv
+  return cv
+}
+
+/**
+ * Zeichnet die Insel von oben (Norden oben). Dieselbe Funktion für kleine und große Karte:
+ * die große zeigt alles, die kleine den Ausschnitt um ihn herum.
+ */
 export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean, t: number) {
   const game = useGift.getState()
-  const k = (size / 2 - (big ? 10 : 3)) / (G.radius + (big ? 13 : 9))
-  const cx = size / 2
-  const cy = size / 2 - (big ? 6 : 2) * k
+  const me = game.scene === 'home' ? { x: 0, z: 1.5 } : runtime.player
+  const k = big ? (size / 2 - 4) / EXTENT : size / 2 / 38
+  // die kleine Karte wandert mit
+  const ox = big ? 0 : me.x
+  const oz = big ? 0 : me.z
+  const cx = size / 2 - ox * k
+  const cy = size / 2 - oz * k
   const X = (v: Vec) => cx + v.x * k
   const Y = (v: Vec) => cy + v.z * k
   g.clearRect(0, 0, size, size)
   g.save()
-  if (!big) {
-    g.beginPath()
-    g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
-    g.clip()
-  }
+  g.beginPath()
+  if (big) g.roundRect(0, 0, size, size, 18)
+  else g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+  g.clip()
   g.fillStyle = C.deep
   g.fillRect(0, 0, size, size)
-  // Badebucht rund um die Insel
-  g.fillStyle = C.sea
-  g.beginPath()
-  g.arc(cx, cy, (G.radius + (big ? 10.5 : 7.5)) * k, 0, Math.PI * 2)
-  g.fill()
+  g.imageSmoothingEnabled = true
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(landImage(), cx - EXTENT * k, cy - EXTENT * k, EXTENT * 2 * k, EXTENT * 2 * k)
   if (big) {
     g.strokeStyle = 'rgba(255,255,255,0.55)'
     g.lineWidth = 1.5
-    for (let i = 0; i < 9; i++) {
-      const a = i * 0.74 + 0.4
-      const r = (G.radius + 6.5 + (i % 3) * 1.6) * k
-      const wx = cx + Math.cos(a) * r
-      const wy = cy + Math.sin(a) * r + Math.sin(t * 1.6 + i) * 1.2
+    for (let i = 0; i < 11; i++) {
+      const a = i * 0.6 + 0.35
+      const w = polar(a, seaR(a, 7 + (i % 3) * 1.6))
+      const wx = X(w)
+      const wy = Y(w) + Math.sin(t * 1.6 + i) * 1.2
       g.beginPath()
       g.moveTo(wx - 5, wy)
       g.quadraticCurveTo(wx - 2.5, wy - 3, wx, wy)
@@ -56,14 +97,6 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
       g.stroke()
     }
   }
-  g.fillStyle = C.sand
-  g.beginPath()
-  g.arc(cx, cy, (G.radius + 2.5) * k, 0, Math.PI * 2)
-  g.fill()
-  g.fillStyle = C.grass
-  g.beginPath()
-  g.arc(cx, cy, G.radius * k, 0, Math.PI * 2)
-  g.fill()
 
   // gepflasterte Plätze der Viertel
   g.fillStyle = '#eadfc2'
@@ -74,30 +107,50 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
   }
 
   // Wege
+  const O = { x: 0, z: 0 }
   g.strokeStyle = C.path
   g.lineCap = 'round'
-  g.lineWidth = Math.max(2.5, G.pathHalf * 2 * k)
+  g.lineWidth = Math.max(2.2, G.pathHalf * 2 * k)
   g.beginPath()
-  g.arc(cx, cy, G.ring * k, 0, Math.PI * 2)
-  g.moveTo(cx, cy + G.plaza * k)
-  g.lineTo(cx, cy + G.radius * k)
+  g.arc(X(O), Y(O), G.ring * k, 0, Math.PI * 2)
+  g.moveTo(X(O), Y(O) + G.plaza * k)
+  g.lineTo(X(O), Y(O) + G.radius * k)
   for (const s of sites) {
-    g.moveTo(cx + (s.stand.x * G.ring * k) / (G.siteR - 4.6), cy + (s.stand.z * G.ring * k) / (G.siteR - 4.6))
+    const a = polar(s.phi, G.ring)
+    g.moveTo(X(a), Y(a))
     g.lineTo(X(s.stand), Y(s.stand))
   }
   g.stroke()
   g.fillStyle = C.path
   g.beginPath()
-  g.arc(cx, cy, G.plaza * k, 0, Math.PI * 2)
+  g.arc(X(O), Y(O), G.plaza * k, 0, Math.PI * 2)
   g.fill()
-  // Steg
+  // Steg und Brücke
   g.strokeStyle = C.wood
   g.lineWidth = Math.max(2.5, 2.6 * k)
   g.lineCap = 'butt'
   g.beginPath()
-  g.moveTo(cx, cy + (G.radius - 1) * k)
-  g.lineTo(cx, cy + (G.radius + G.dockLen) * k)
+  g.moveTo(X(O), Y(O) + (G.radius - 1) * k)
+  g.lineTo(X(O), Y(O) + (G.radius + G.dockLen) * k)
+  g.moveTo(X(BRIDGE) - BRIDGE.ux * BRIDGE.half * k, Y(BRIDGE) - BRIDGE.uz * BRIDGE.half * k)
+  g.lineTo(X(BRIDGE) + BRIDGE.ux * BRIDGE.half * k, Y(BRIDGE) + BRIDGE.uz * BRIDGE.half * k)
   g.stroke()
+  // Leuchtturm
+  {
+    const x = X(ISLETS.turm)
+    const y = Y(ISLETS.turm)
+    const s = big ? 1 : 0.7
+    g.fillStyle = '#ffffff'
+    g.fillRect(x - 2.6 * s, y - 6 * s, 5.2 * s, 9 * s)
+    g.fillStyle = '#e8564a'
+    g.fillRect(x - 2.6 * s, y - 3 * s, 5.2 * s, 2.6 * s)
+    g.beginPath()
+    g.moveTo(x - 3.6 * s, y - 6 * s)
+    g.lineTo(x, y - 10 * s)
+    g.lineTo(x + 3.6 * s, y - 6 * s)
+    g.closePath()
+    g.fill()
+  }
 
   // Weg zum Ziel
   const target = missionTarget()
@@ -116,13 +169,15 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
 
   // Zuhause
   const hs = big ? 9 : 5.5
+  const hx = X(O)
+  const hy = Y(O)
   g.fillStyle = '#fbeed3'
-  g.fillRect(cx - hs * 0.8, cy - hs * 0.2, hs * 1.6, hs * 1.1)
+  g.fillRect(hx - hs * 0.8, hy - hs * 0.2, hs * 1.6, hs * 1.1)
   g.fillStyle = '#e8564a'
   g.beginPath()
-  g.moveTo(cx - hs * 1.15, cy - hs * 0.15)
-  g.lineTo(cx, cy - hs * 1.2)
-  g.lineTo(cx + hs * 1.15, cy - hs * 0.15)
+  g.moveTo(hx - hs * 1.15, hy - hs * 0.15)
+  g.lineTo(hx, hy - hs * 1.2)
+  g.lineTo(hx + hs * 1.15, hy - hs * 0.15)
   g.closePath()
   g.fill()
 
@@ -203,7 +258,7 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
     const open = game.done.includes(s.id)
     const x = X(s)
     const y = Y(s)
-    const r = big ? 11 : 6
+    const r = big ? 9.5 : 6
     if (next?.id === s.id && game.stage === 'weg') {
       g.strokeStyle = C.gold
       g.lineWidth = big ? 4 : 3
@@ -254,9 +309,8 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       const w = g.measureText(name).width + 16
-      const d = Math.hypot(s.x, s.z) || 1
-      const lx = Math.min(size - w / 2 - 4, Math.max(w / 2 + 4, X(s) + (s.x / d) * 30))
-      const ly = Math.min(size - 14, Math.max(14, Y(s) + (s.z / d) * 30))
+      const lx = Math.min(size - w / 2 - 4, Math.max(w / 2 + 4, X(s)))
+      const ly = Math.min(size - 14, Math.max(14, Y(s) + (s.z > 0 ? 23 : -23)))
       g.fillStyle = C.cream
       g.strokeStyle = '#ff8a3d'
       g.lineWidth = 1.8
@@ -269,7 +323,7 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
     }
   }
   // er selbst: Pfeil in Blickrichtung
-  const p = game.scene === 'home' ? { x: 0, z: 1.5 } : runtime.player
+  const p = me
   const yaw = game.scene === 'home' ? 0 : runtime.playerYaw
   g.save()
   g.translate(X(p), Y(p))

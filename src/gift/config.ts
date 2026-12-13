@@ -6,16 +6,18 @@ export const G = {
   /** Rundweg */
   ring: 26,
   /** Abstand der Häuschen von der Mitte */
-  siteR: 33.2,
+  siteR: 54,
   pathHalf: 1.5,
   plaza: 7.2,
-  /** begehbar bis ans Wasser */
-  walk: 42.9,
-  /** ab hier ist Wasser (zum Angeln) */
-  water: 44.9,
+  /** begehbar bis ans Wasser (Abstand von der Wiesenkante) */
+  walk: 2.9,
+  /** ab hier ist Wasser zum Angeln (Abstand von der Wiesenkante) */
+  water: 4.9,
   dockLen: 9.5,
   /** so weit kann er hinausschwimmen */
-  swim: 66,
+  swim: 97,
+  /** halbe Kantenlänge der Bodenkarte: Land, Strand und die kleinen Inseln */
+  span: 90,
 } as const
 
 export const CAM = {

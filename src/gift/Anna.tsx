@@ -7,7 +7,7 @@ import { angleDamp } from './Player'
 import { runtime } from './runtime'
 import { spiel } from './story'
 import { currentChapter, isUnlocked, useGift } from './store'
-import { DOCK_MEET, PLAZA_SPOT, dist, heightAt, polar, resolvePosition, route, siteById, sites, TAU, type Vec } from './world'
+import { DOCK_MEET, PLAZA_SPOT, coastR, dist, heightAt, inlandD, landSd, polar, resolvePosition, route, siteById, sites, TAU, type Vec } from './world'
 
 const SPEED = 4.4
 
@@ -28,7 +28,13 @@ function wanderSpot(): Vec {
   if (open.length && r < 0.4) return open[Math.floor(Math.random() * open.length)].wait
   if (r < 0.6) return { x: PLAZA_SPOT.x + (Math.random() - 0.5) * 6, z: PLAZA_SPOT.z + Math.random() * 2 }
   if (r < 0.8) return polar(Math.random() * TAU, G.ring + (Math.random() - 0.5) * 2)
-  return polar(Math.random() * TAU, G.walk - 1.5) // ans Wasser, aufs Meer schauen
+  // ans Wasser, aufs Meer schauen (nicht in die Flussmündung)
+  for (let i = 0; i < 8; i++) {
+    const phi = Math.random() * TAU
+    const p = polar(phi, coastR(phi) + G.walk - 1.5)
+    if (inlandD(p.x, p.z) > 7) return p
+  }
+  return polar(0.6, G.ring)
 }
 
 /**
@@ -115,7 +121,7 @@ export function Anna() {
     const arrived = !s.path.length
     if (speedTarget === 0 && (inDialog || playerDist < 7)) {
       desiredYaw = Math.atan2(runtime.player.x - s.x, runtime.player.z - s.z)
-    } else if (speedTarget === 0 && arrived && Math.hypot(s.x, s.z) > G.walk - 3) {
+    } else if (speedTarget === 0 && arrived && landSd(s.x, s.z) > G.walk - 3) {
       desiredYaw = Math.atan2(s.x, s.z) // aufs Meer schauen
     }
     s.speed = THREE.MathUtils.damp(s.speed, speedTarget, speedTarget > s.speed ? 8 : 14, dt)

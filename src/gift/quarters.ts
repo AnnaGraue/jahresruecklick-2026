@@ -35,12 +35,27 @@ export interface QuarterDef {
   spots: Record<string, [number, number]>
   /** gepflasterte Flächen im Bodenbild */
   paving: { x: number; z: number; rx: number; rz: number }[]
+  /** Himmelsrichtung auf der Insel in Grad: 0 = Süden (Steg), 90 = Westen, 180 = Norden, 270 = Osten */
+  phi?: number
+  /** Form der Halbinsel: Kreise [x, z, Radius] in Viertel-Koordinaten */
+  land?: [number, number, number][]
 }
+
+/** Halbinsel für Orte ohne eigene Form */
+export const DEFAULT_LAND: [number, number, number][] = [[0, 10.2, 17]]
+/** Richtungen für weitere Orte, die noch keinen festen Platz haben */
+export const SPARE_PHI = [156, 232, 292, 74, 20, 340]
 
 const SIGN: PieceDef = { kind: 'schild', x: -2.9, z: 5.1, r: 0.3 }
 
 export const QUARTERS: Record<string, QuarterDef> = {
   zuerich: {
+    phi: 44,
+    land: [
+      [0, 10.2, 17.6],
+      [12.5, 2.5, 9.6],
+      [-9, 5, 10],
+    ],
     hut: 'stadthaus',
     wall: '#f6ecd4',
     roof: '#a4533f',
@@ -83,6 +98,11 @@ export const QUARTERS: Record<string, QuarterDef> = {
     ],
   },
   berlin: {
+    phi: 204,
+    land: [
+      [0, 10.2, 16.5],
+      [9, 3, 9],
+    ],
     hut: 'altbau',
     wall: '#efe3c0',
     roof: '#5b6470',
@@ -94,6 +114,11 @@ export const QUARTERS: Record<string, QuarterDef> = {
     paving: [],
   },
   mannheim: {
+    phi: 104,
+    land: [
+      [0, 10.2, 16],
+      [-8.5, 4, 9.4],
+    ],
     hut: 'ziegelhaus',
     wall: '#d98f6c',
     roof: '#5f4a43',
@@ -105,6 +130,12 @@ export const QUARTERS: Record<string, QuarterDef> = {
     paving: [],
   },
   leipzig: {
+    phi: 264,
+    land: [
+      [0, 10.2, 16.5],
+      [8.5, 5, 9.5],
+      [-7, 2, 8],
+    ],
     hut: 'gruenderzeit',
     wall: '#f2d9a0',
     roof: '#7a4b3a',
@@ -116,6 +147,12 @@ export const QUARTERS: Record<string, QuarterDef> = {
     paving: [],
   },
   muenchen: {
+    phi: 322,
+    land: [
+      [0, 10.2, 17],
+      [-9, 3, 9.5],
+      [7.5, 5, 8.5],
+    ],
     hut: 'chalet',
     wall: '#fffaf0',
     roof: '#8a5a3a',

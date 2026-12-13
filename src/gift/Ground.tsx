@@ -4,11 +4,13 @@ import { PALETTE } from '../config'
 import { toon } from '../materials/toon'
 import { G } from './config'
 import { groundDetailTex } from './textures'
-import { BEACH, GARDEN, beds, heightAt, pathDistance, pavings, polar, sites } from './world'
+import { GARDEN, beds, groundAt, pathDistance, pavings, polar, sampleField, sites, worldField } from './world'
 
-/** Kantenlänge der Bodenkarte in Metern (Wiese + Strand) */
-const SPAN = (G.radius + 9.5) * 2
-const SIZE = 1024
+/** Kantenlänge der Bodenkarte in Metern (Land, Strand und die kleinen Inseln) */
+const SPAN = G.span * 2
+/** gemalt wird ein großes Bild, das in vier Kacheln zu je 1024 px auf den Boden kommt */
+const SIZE = 2048
+const TILE = SIZE / 2
 
 function rng(seed: number) {
   let a = seed
@@ -27,7 +29,7 @@ function rng(seed: number) {
 function paintGround() {
   const c = document.createElement('canvas')
   c.width = c.height = SIZE
-  const g = c.getContext('2d')!
+  let g = c.getContext('2d')!
   const k = SIZE / SPAN // Pixel pro Meter
   const X = (x: number) => (x / SPAN + 0.5) * SIZE
   const Y = (z: number) => (z / SPAN + 0.5) * SIZE
@@ -39,77 +41,105 @@ function paintGround() {
     g.ellipse(X(x), Y(z), r * k, r * k * sy, 0, 0, Math.PI * 2)
     g.fill()
   }
-  const inDisc = (rMax: number) => {
-    const r = Math.sqrt(rnd()) * rMax
-    const a = rnd() * Math.PI * 2
-    return [Math.cos(a) * r, Math.sin(a) * r, r] as const
+  const f = worldField()
+  const sd = (x: number, z: number) => sampleField(f.land, f, x, z)
+  const wet = (x: number, z: number) => sampleField(f.inland, f, x, z)
+  /** zufälliger Punkt im Bild */
+  const anywhere = () => [(rnd() - 0.5) * SPAN, (rnd() - 0.5) * SPAN] as const
+  const step = (v: number, a: number, b: number) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+
+  // ---- Masken aus der Landform: Wiese, heller Saum, nasser Sand
+  const M = 1024
+  const layer = () => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = M
+    const cg = cv.getContext('2d')!
+    return { cv, cg, img: cg.createImageData(M, M) }
+  }
+  const mGrass = layer()
+  const mSeam = layer()
+  const mWet = layer()
+  for (let j = 0; j < M; j++) {
+    const z = ((j + 0.5) / M - 0.5) * SPAN
+    for (let i = 0; i < M; i++) {
+      const x = ((i + 0.5) / M - 0.5) * SPAN
+      const land = sd(x, z)
+      const o = (j * M + i) * 4
+      if (land > 7) continue
+      const river = Math.abs(x) < 56 && Math.abs(z) < 56 ? wet(x, z) : 99
+      // welliger Wiesenrand
+      const edge = Math.max(land - 0.25 - 0.3 * Math.sin(x * 1.3 + z * 0.4) - 0.2 * Math.sin(z * 2.1 - x * 0.7 + 1.3), 0.95 - river + 0.2 * Math.sin((x + z) * 1.7))
+      mGrass.img.data[o + 3] = 255 * (1 - step(edge, -0.1, 0.1))
+      mSeam.img.data[o + 3] = 255 * (1 - step(edge, 0.12, 0.32))
+      mWet.img.data[o + 3] = 255 * Math.max(step(land, 2.6, 5.2) * 0.85, river < 0.9 ? step(0.9 - river, 0, 0.9) * 0.8 : 0)
+    }
+  }
+  const mask = (m: ReturnType<typeof layer>, color: string) => {
+    m.cg.putImageData(m.img, 0, 0)
+    m.cg.globalCompositeOperation = 'source-in'
+    m.cg.fillStyle = color
+    m.cg.fillRect(0, 0, M, M)
+    return m.cv
   }
 
   // ---- Strand
   g.fillStyle = PALETTE.sand
   g.fillRect(0, 0, SIZE, SIZE)
-  const wet = g.createRadialGradient(X(0), Y(0), (G.radius + 2.6) * k, X(0), Y(0), (G.radius + 6) * k)
-  wet.addColorStop(0, 'rgba(226,196,140,0)')
-  wet.addColorStop(0.75, 'rgba(226,196,140,0.75)')
-  wet.addColorStop(1, 'rgba(214,186,134,0.9)')
-  g.fillStyle = wet
-  g.fillRect(0, 0, SIZE, SIZE)
-  for (let i = 0; i < 2600; i++) {
-    const [x, z, r] = inDisc(G.radius + 6)
-    if (r < G.radius - 1) continue
+  g.imageSmoothingEnabled = true
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(mask(mWet, '#dcbf8a'), 0, 0, SIZE, SIZE)
+  for (let i = 0; i < 14000; i++) {
+    const [x, z] = anywhere()
+    const d = sd(x, z)
+    if (d < -1 || d > 6) continue
     dot(x, z, 0.05 + rnd() * 0.09, rnd() < 0.5 ? '#fff4d2' : '#dcc28a', 0.5 + rnd() * 0.4)
   }
-  // angespülte Linien
+  // angespülte Linien, immer entlang der Küste
   g.lineCap = 'round'
-  for (let i = 0; i < 46; i++) {
-    const a0 = rnd() * Math.PI * 2
-    const r = G.radius + 2.2 + rnd() * 1.6
+  for (let i = 0; i < 900; i++) {
+    const [x, z] = anywhere()
+    const d = sd(x, z)
+    if (d < 2.1 || d > 3.9) continue
+    const gx = sd(x + 0.5, z) - sd(x - 0.5, z)
+    const gz = sd(x, z + 0.5) - sd(x, z - 0.5)
+    const gl = Math.hypot(gx, gz) || 1
+    const len = 0.5 + rnd() * 1.4
     g.globalAlpha = 0.35
     g.strokeStyle = '#fff6da'
     g.lineWidth = 0.1 * k
     g.beginPath()
-    g.arc(X(0), Y(0), r * k, a0, a0 + 0.05 + rnd() * 0.12)
+    g.moveTo(X(x + (gz / gl) * len), Y(z - (gx / gl) * len))
+    g.lineTo(X(x - (gz / gl) * len), Y(z + (gx / gl) * len))
     g.stroke()
   }
 
-  // ---- Wiese mit welligem Rand
-  const edge = (a: number) => G.radius + 0.25 + 0.3 * Math.sin(a * 9) + 0.22 * Math.sin(a * 17 + 1.3) + 0.14 * Math.sin(a * 31 + 0.6)
-  const meadow = (grow: number) => {
-    g.beginPath()
-    for (let i = 0; i <= 720; i++) {
-      const a = (i / 720) * Math.PI * 2
-      const r = edge(a) + grow
-      const px = X(Math.cos(a) * r)
-      const py = Y(Math.sin(a) * r)
-      if (i) g.lineTo(px, py)
-      else g.moveTo(px, py)
-    }
-    g.closePath()
-  }
+  // ---- Wiese
   g.globalAlpha = 1
-  meadow(0.22)
-  g.fillStyle = '#d8d596' // heller Saum zwischen Gras und Sand
-  g.fill()
-  meadow(0)
-  const grass = g.createRadialGradient(X(0), Y(0), 6 * k, X(0), Y(0), G.radius * k)
+  g.drawImage(mask(mSeam, '#d8d596'), 0, 0, SIZE, SIZE) // heller Saum zwischen Gras und Sand
+  const meadow = document.createElement('canvas')
+  meadow.width = meadow.height = SIZE
+  const main = g
+  g = meadow.getContext('2d')!
+  const grass = g.createRadialGradient(X(0), Y(0), 6 * k, X(0), Y(0), 70 * k)
   grass.addColorStop(0, PALETTE.wiese)
-  grass.addColorStop(0.3, '#8ed066')
-  grass.addColorStop(0.9, '#8acd62')
+  grass.addColorStop(0.2, '#8ed066')
+  grass.addColorStop(0.6, '#8acd62')
   grass.addColorStop(1, '#93d168')
   g.fillStyle = grass
-  g.fill()
-  g.save()
-  meadow(0)
-  g.clip()
+  g.fillRect(0, 0, SIZE, SIZE)
   // große weiche Flecken
-  for (let i = 0; i < 150; i++) {
-    const [x, z] = inDisc(G.radius)
+  for (let i = 0; i < 520; i++) {
+    const [x, z] = anywhere()
+    if (sd(x, z) > 1) continue
     dot(x, z, 1.4 + rnd() * 3, rnd() < 0.5 ? '#a2dc78' : '#7cc257', 0.1, 0.7 + rnd() * 0.5)
   }
   // Halme und Klee
-  for (let i = 0; i < 5200; i++) {
-    const [x, z] = inDisc(G.radius)
-    if (pathDistance(x, z) < 0.5) continue
+  for (let i = 0; i < 26000; i++) {
+    const [x, z] = anywhere()
+    if (sd(x, z) > 0.3 || pathDistance(x, z) < 0.5) continue
     const v = rnd()
     if (v < 0.62) {
       g.globalAlpha = 0.34
@@ -126,7 +156,14 @@ function paintGround() {
       dot(x, z, 0.075, rnd() < 0.5 ? '#fffbe8' : '#ffe98a', 0.85)
     }
   }
-  g.restore()
+  g.globalAlpha = 1
+  g.globalCompositeOperation = 'destination-in'
+  mGrass.cg.putImageData(mGrass.img, 0, 0)
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(mGrass.cv, 0, 0, SIZE, SIZE)
+  g = main
+  g.globalAlpha = 1
+  g.drawImage(meadow, 0, 0)
 
   // ---- Wege: dunkler Saum, Sand, heller Kern
   const ways = (grow: number) => {
@@ -170,10 +207,11 @@ function paintGround() {
   g.strokeStyle = g.fillStyle = '#f6e8bd'
   ways(-0.55)
   // ausgefranster Rand, Kiesel, Grasbüschel auf dem Weg
-  for (let i = 0; i < 26000; i++) {
-    const [x, z] = inDisc(G.radius - 0.3)
+  for (let i = 0; i < 90000; i++) {
+    const x = (rnd() - 0.5) * 126
+    const z = (rnd() - 0.5) * 126
     const d = pathDistance(x, z)
-    if (d > 0.3) continue
+    if (d > 0.3 || wet(x, z) < 1) continue
     const v = rnd()
     if (d > -0.16) dot(x, z, 0.14 + rnd() * 0.2, v < 0.55 ? '#e9d5a0' : '#86c861', 0.9)
     else if (v < 0.16) dot(x, z, 0.05 + rnd() * 0.07, v < 0.08 ? '#fbf1d0' : '#d3ba82', 0.9, 0.75)
@@ -240,39 +278,56 @@ function paintGround() {
   for (const b of beds) dot(b.x, b.z, 1.7, '#74b951', 0.4)
   g.globalAlpha = 1
 
-  const tex = new THREE.CanvasTexture(c)
-  tex.flipY = false
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
-  return tex
-}
-
-function buildGround() {
-  const radii: number[] = [0, 5, 9.6]
-  for (let r = 10.2; r < G.radius - 0.3; r += 0.85) radii.push(r)
-  for (const [r] of BEACH) radii.push(r)
-  const seg = 200
-  const pos: number[] = []
-  const uv: number[] = []
-  for (const r of radii) {
-    for (let i = 0; i < seg; i++) {
-      const phi = (i / seg) * Math.PI * 2
-      const x = -Math.sin(phi) * r
-      const z = Math.cos(phi) * r
-      // der Steg schwebt über dem Sand – darunter bleibt der Strand
-      const y = r > G.radius - 0.1 ? BEACH[Math.max(0, radii.indexOf(r) - (radii.length - BEACH.length))][1] : heightAt(x, z)
-      pos.push(x, y, z)
-      uv.push(x / SPAN + 0.5, z / SPAN + 0.5)
+  // vier Kacheln zu je 1024 px
+  const tiles: THREE.CanvasTexture[] = []
+  for (let qz = 0; qz < 2; qz++) {
+    for (let qx = 0; qx < 2; qx++) {
+      const t = document.createElement('canvas')
+      t.width = t.height = TILE
+      t.getContext('2d')!.drawImage(c, qx * TILE, qz * TILE, TILE, TILE, 0, 0, TILE, TILE)
+      const tex = new THREE.CanvasTexture(t)
+      tex.flipY = false
+      tex.colorSpace = THREE.SRGBColorSpace
+      tex.anisotropy = 4
+      tiles.push(tex)
     }
   }
+  return tiles
+}
+
+/** Netz für ein Viertel der Karte: überall dort, wo Land oder Strand ist */
+function buildGround(qx: number, qz: number) {
+  const f = worldField()
+  const STEP = 1.25
+  const n = Math.round(G.span / STEP)
+  const x0 = (qx - 1) * G.span
+  const z0 = (qz - 1) * G.span
+  const index = new Int32Array((n + 1) * (n + 1)).fill(-1)
+  const pos: number[] = []
+  const uv: number[] = []
   const idx: number[] = []
-  for (let ri = 0; ri < radii.length - 1; ri++) {
-    for (let i = 0; i < seg; i++) {
-      const a = ri * seg + i
-      const b = ri * seg + ((i + 1) % seg)
-      const c = (ri + 1) * seg + i
-      const d = (ri + 1) * seg + ((i + 1) % seg)
-      idx.push(a, b, c, b, d, c)
+  const vert = (i: number, j: number) => {
+    const key = j * (n + 1) + i
+    if (index[key] < 0) {
+      const x = x0 + i * STEP
+      const z = z0 + j * STEP
+      index[key] = pos.length / 3
+      // Steg und Brücke schweben darüber – darunter bleibt der Boden
+      pos.push(x, groundAt(x, z), z)
+      uv.push(i / n, j / n)
+    }
+    return index[key]
+  }
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (i + 0.5) * STEP
+      const z = z0 + (j + 0.5) * STEP
+      if (sampleField(f.land, f, x, z) > 9.4) continue
+      const a = vert(i, j)
+      const b = vert(i + 1, j)
+      const c = vert(i, j + 1)
+      const d = vert(i + 1, j + 1)
+      idx.push(a, c, b, b, c, d)
     }
   }
   const g = new THREE.BufferGeometry()
@@ -283,9 +338,17 @@ function buildGround() {
   return g
 }
 
-/** Wiese mit Wegen und sanften Hügeln, rundherum Strand – ein Netz, ein gemaltes Bild */
+/** Wiese mit Wegen und sanften Hügeln, Halbinseln, Flussbett und Strand – vier Netze, vier gemalte Kacheln */
 export function Ground() {
-  const ground = useMemo(buildGround, [])
-  const map = useMemo(paintGround, [])
-  return <mesh geometry={ground} material={toon('#ffffff', { map, detail: groundDetailTex(), detailSize: 5 })} receiveShadow />
+  const parts = useMemo(() => {
+    const tiles = paintGround()
+    return tiles.map((map, i) => ({ geo: buildGround(i % 2, Math.floor(i / 2)), mat: toon('#ffffff', { map, detail: groundDetailTex(), detailSize: 5, season: 'ground' }) }))
+  }, [])
+  return (
+    <>
+      {parts.map((p, i) => (
+        <mesh key={i} geometry={p.geo} material={p.mat} receiveShadow />
+      ))}
+    </>
+  )
 }

@@ -2,22 +2,24 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { Harbor } from '../scene/Harbor'
 import { PALETTE } from '../config'
-import { Sky, SKY } from '../scene/Sky'
+import { SKY } from '../scene/Sky'
 import { StaticMerge } from '../scene/StaticMerge'
-import { Water } from '../scene/Water'
 import { interact, interactables } from './actions'
 import { Anna } from './Anna'
+import { AtmosphereDriver, SkyDome, WeatherParticles } from './Atmosphere'
 import { CameraRig } from './CameraRig'
 import { Clouds } from './Clouds'
 import { CAM, G } from './config'
 import { Controls } from './Controls'
 import { Fishing } from './Fishing'
+import { Landmarks, Sea } from './Landmarks'
 import { Life } from './Life'
 import { Ground } from './Ground'
 import { HomeInterior } from './HomeInterior'
 import { Rooms } from './Rooms'
 import { Hut } from './Hut'
 import { Lights } from './Lights'
+import { musicState } from './music'
 import { Nature } from './Nature'
 import { Player } from './Player'
 import { runtime } from './runtime'
@@ -27,7 +29,7 @@ import { EdgeArrow, HeartTrail, HiddenHearts } from './Trail'
 import * as world from './world'
 
 const debug = typeof location !== 'undefined' && location.search.includes('debug')
-if (debug) (window as unknown as Record<string, unknown>).__gift = { runtime, useGift, world, interact, interactables }
+if (debug) (window as unknown as Record<string, unknown>).__gift = { runtime, useGift, world, interact, interactables, musicState }
 
 /** Mit ?debug: fps, Draw Calls, Dreiecke */
 function DebugStats() {
@@ -63,22 +65,25 @@ export function Scene() {
       style={{ touchAction: 'none' }}
     >
       <fog attach="fog" args={[SKY.fog, 75, 160]} />
+      <AtmosphereDriver />
       <Lights />
       <group visible={island}>
-        <Sky />
-        <Water shore={G.radius} inner={G.radius + 1.5} ripples />
+        <SkyDome />
+        <Sea />
         <Clouds />
         <Ground />
         <StaticMerge>
           <Harbor radius={G.radius} />
         </StaticMerge>
         <Hut kind="home" wall="#fbeed3" roof={PALETTE.dach} accent="#6fa8c9" />
+        <Landmarks />
         <Nature />
         <Life />
         <Fishing />
         <Sites />
         <HeartTrail />
         <HiddenHearts />
+        <WeatherParticles />
       </group>
       <Anna />
       <HomeInterior />

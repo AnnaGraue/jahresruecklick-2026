@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { sparkle, step } from '../audio/sound'
 import { toon } from '../materials/toon'
 import { collectHeart, interact, interactables } from './actions'
-import { G, PLAYER } from './config'
+import { PLAYER } from './config'
 import { Figure, makePose } from './Figure'
 import { cancelLine, line } from './fishing'
 import { bump, toast } from './inventory'
@@ -12,7 +12,7 @@ import { plop, splash } from './sounds'
 import { runtime } from './runtime'
 import { spiel } from './story'
 import { busy, isUnlocked, useGift } from './store'
-import { heartSpots, heightAt, onDock, resolvePosition } from './world'
+import { heartSpots, heightAt, isDeep, resolvePosition } from './world'
 
 const PUFFS = 10
 
@@ -43,8 +43,7 @@ export function Player() {
     const acting = !!runtime.act || line.phase === 'wurf' || line.phase === 'zug'
 
     // ---------------------------------------------------- schwimmt er?
-    const rr = Math.hypot(p.x, p.z)
-    const deep = game.scene === 'island' && !onDock(p.x, p.z) && rr > G.radius + (runtime.swimming ? 5.5 : 6.1)
+    const deep = game.scene === 'island' && isDeep(p.x, p.z, runtime.swimming)
     if (deep !== runtime.swimming) {
       runtime.swimming = deep
       runtime.fx.push({ kind: 'spritzer', x: p.x, y: -0.4, z: p.z, n: deep ? 12 : 6 })

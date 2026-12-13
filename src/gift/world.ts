@@ -1,12 +1,13 @@
 import { mulberry32 } from '../world/rng'
 import { G, HOME } from './config'
-import { quarterOf, type QuarterDef } from './quarters'
+import { DEFAULT_LAND, SPARE_PHI, quarterOf, type QuarterDef } from './quarters'
 import { chapters, memKey, memoriesOf, type Chapter, type Memory } from './story'
 
 /**
- * Aufbau der Insel: Steg im Süden, Zuhause in der Mitte, Rundweg,
- * die Häuschen der Kapitel im Uhrzeigersinn in zeitlicher Reihenfolge.
- * Alles wird aus den Kapiteln berechnet.
+ * Aufbau der Insel: Steg im Süden, Zuhause in der Mitte, Rundweg.
+ * Jeder Ort (Kapitel) liegt auf einer eigenen Halbinsel in seiner Himmelsrichtung.
+ * Dazwischen: Buchten, ein Teich mit Fluss und Brücke, draußen zwei kleine Inseln.
+ * Alles wird aus den Kapiteln und `quarters.ts` berechnet.
  */
 export const TAU = Math.PI * 2
 export interface Vec {
@@ -59,15 +60,14 @@ export function fromSite(s: { x: number; z: number; rot: number }, lx: number, l
   return { x: s.x + lx * c + lz * sn, z: s.z - lx * sn + lz * c }
 }
 
-const FIRST = (42 * Math.PI) / 180
-const LAST = TAU - FIRST
+const rad = (deg: number) => (deg * Math.PI) / 180
+let spare = 0
 
 export const sites: Site[] = chapters.map((chapter, index) => {
-  const n = chapters.length
-  const phi = n === 1 ? Math.PI : FIRST + ((LAST - FIRST) * index) / (n - 1)
-  const p = polar(phi, G.siteR)
-  const side = polar(phi + 0.075, G.siteR - 3.9)
   const q = quarterOf(chapter.haus)
+  const phi = rad(q.phi ?? SPARE_PHI[spare++ % SPARE_PHI.length])
+  const p = polar(phi, G.siteR)
+  const side = polar(phi + 0.045, G.siteR - 3.9)
   const rot = Math.atan2(-p.x, -p.z)
   return {
     id: chapter.id,
@@ -142,6 +142,106 @@ function segDist(x: number, z: number, a: Vec, b: Vec) {
   return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t))
 }
 
+// ---------------------------------------------------------------- Land & Wasser
+
+interface Disc extends Vec {
+  r: number
+}
+/** Halbinseln der Viertel */
+const lobes: Disc[] = sites.flatMap((s) => (s.q.land ?? DEFAULT_LAND).map(([lx, lz, r]) => ({ ...fromSite(s, lx, lz), r })))
+/** kleine Inseln zum Hinschwimmen */
+export const ISLETS = {
+  herz: { ...polar(rad(73), 72), r: 7 },
+  turm: { ...polar(rad(292), 68), r: 5.6 },
+}
+const islets: Disc[] = Object.values(ISLETS)
+/** weiche Vereinigung zweier Abstände */
+const smin = (a: number, b: number, k: number) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k
+  return Math.min(a, b) - h * h * k * 0.25
+}
+
+/** Abstand zur Wiesenkante in Metern: negativ = Land, positiv = Strand und Meer */
+export function landSd(x: number, z: number) {
+  let d = Math.hypot(x, z) - G.radius
+  for (const c of lobes) {
+    const e = Math.hypot(x - c.x, z - c.z) - c.r
+    if (e < d + 7) d = smin(d, e, 7)
+  }
+  // unruhige Küste; nur am Steg bleibt sie gerade
+  const calm = smooth(Math.hypot(x, z - G.radius), 5, 13)
+  d += (Math.sin(x * 0.31 + 1.3) * Math.sin(z * 0.27 - 0.6) * 0.9 + Math.sin((x + z) * 0.53 + 2.2) * 0.4) * calm
+  for (const c of islets) {
+    const e = Math.hypot(x - c.x, z - c.z) - c.r
+    if (e < d) d = Math.min(d, e + Math.sin(Math.atan2(z - c.z, x - c.x) * 3 + c.x) * 0.7)
+  }
+  return d
+}
+
+/** Teich und Fluss: vom Teich nach Nordwesten ins Meer */
+const RIVER_PHI = rad(155)
+const riverPt = (r: number, off: number): Vec => {
+  const p = polar(RIVER_PHI, r)
+  return { x: p.x - Math.cos(RIVER_PHI) * off, z: p.z - Math.sin(RIVER_PHI) * off }
+}
+export const POND = { ...riverPt(16.3, 0), r: 4.4 }
+export const river: Vec[] = [riverPt(16.3, 0), riverPt(21, 0), riverPt(31, 0), riverPt(35.5, 2.7), riverPt(40.5, -1.4), riverPt(45, 1.2), riverPt(51, 0)]
+const RIVER_HALF = 2.3
+/** Abstand zum Ufer von Teich und Fluss: negativ = im Wasser */
+export function inlandD(x: number, z: number) {
+  let d = Math.hypot(x - POND.x, z - POND.z) - POND.r
+  for (let i = 1; i < river.length; i++) d = Math.min(d, segDist(x, z, river[i - 1], river[i]) - RIVER_HALF)
+  return d
+}
+
+/** Holzbrücke: dort, wo der Rundweg den Fluss kreuzt */
+export const BRIDGE = (() => {
+  const c = polar(RIVER_PHI, G.ring)
+  const ux = -Math.cos(RIVER_PHI)
+  const uz = -Math.sin(RIVER_PHI)
+  return { x: c.x, z: c.z, ux, uz, half: 4.7, width: 1.55, rot: Math.atan2(-uz, ux) }
+})()
+/** Lage auf der Brücke: [längs, quer] */
+const bridgeLocal = (x: number, z: number): [number, number] => {
+  const dx = x - BRIDGE.x
+  const dz = z - BRIDGE.z
+  return [dx * BRIDGE.ux + dz * BRIDGE.uz, -dx * BRIDGE.uz + dz * BRIDGE.ux]
+}
+export const onBridge = (x: number, z: number) => {
+  const [s, v] = bridgeLocal(x, z)
+  return Math.abs(s) < BRIDGE.half && Math.abs(v) < BRIDGE.width
+}
+/** Höhe der Bohlen (leicht gewölbt) */
+export const bridgeY = (s: number) => 0.1 + 0.42 * Math.cos((Math.min(1, Math.abs(s) / BRIDGE.half) * Math.PI) / 2)
+
+/** Entfernung der Küste von der Inselmitte in einer Richtung (erste Wiesenkante von innen) */
+const COAST_N = 720
+const coastTable = new Float32Array(COAST_N)
+for (let i = 0; i < COAST_N; i++) {
+  const phi = (i / COAST_N) * TAU
+  let r = 30
+  for (; r < 80; r += 0.2) {
+    const p = polar(phi, r)
+    if (landSd(p.x, p.z) > 0) break
+  }
+  coastTable[i] = r
+}
+export const coastR = (phi: number) => coastTable[Math.round(((((phi % TAU) + TAU) % TAU) / TAU) * COAST_N) % COAST_N]
+/** Entfernung von der Mitte, in der das Wasser in dieser Richtung `off` Meter vom Ufer weg ist */
+export function seaR(phi: number, off: number) {
+  let r = coastR(phi)
+  for (let i = 0; i < 60; i++) {
+    const p = polar(phi, r)
+    if (landSd(p.x, p.z) >= off) break
+    r += 0.3
+  }
+  return r
+}
+
+/** hier ziehen die Fische ihre Bahn: ein Stück hinter der Wasserlinie */
+const fishTable = Float32Array.from({ length: COAST_N }, (_, i) => seaR((i / COAST_N) * TAU, G.water + 1.3))
+export const fishR = (phi: number) => fishTable[Math.round(((((phi % TAU) + TAU) % TAU) / TAU) * COAST_N) % COAST_N]
+
 const spurs = sites.map((s) => ({ a: polar(s.phi, G.ring), b: polar(s.phi, G.siteR - 3.2) }))
 
 /** Abstand zum nächsten Weg (negativ = auf dem Weg) */
@@ -157,12 +257,13 @@ export function pathDistance(x: number, z: number) {
 
 /** Strandprofil außerhalb der Wiese (passt zur Form in Ground.tsx) */
 export const BEACH: [number, number][] = [
-  [G.radius - 0.05, 0],
-  [G.radius + 1.2, -0.06],
-  [G.radius + 3.5, -0.28],
-  [G.radius + 5.5, -0.75],
-  [G.radius + 9, -2.4],
+  [-0.05, 0],
+  [1.2, -0.06],
+  [3.5, -0.28],
+  [5.5, -0.75],
+  [9, -2.4],
 ]
+/** Höhe des Strands; r = Abstand von der Wiesenkante */
 function beachY(r: number) {
   for (let i = 1; i < BEACH.length; i++) {
     if (r <= BEACH[i][0]) {
@@ -182,22 +283,41 @@ for (let i = 0; i < 6; i++) plots.push({ id: 'a' + i, x: GARDEN.x + ((i % 2) - 0
 /** Steht man auf dem Steg? */
 export const onDock = (x: number, z: number) => Math.abs(x) < 1.45 && z > G.radius - 1.6 && z < G.radius + G.dockLen + 0.2
 /** Ist dort Wasser (für die Angel)? */
-export const isWater = (x: number, z: number) => Math.hypot(x, z) > G.water && !(Math.abs(x) < 1.7 && z > 0 && z < G.radius + G.dockLen + 0.4)
+export const isWater = (x: number, z: number) => landSd(x, z) > G.water && !(Math.abs(x) < 1.7 && z > 0 && z < G.radius + G.dockLen + 0.4)
 
 /** Hier bleibt der Boden eben (Stände, Terrasse, Wahrzeichen) */
-const flats = pieces.filter((p) => p.clear > 0 && Math.hypot(p.x, p.z) < G.radius).map((p) => ({ x: p.x, z: p.z, r: p.clear }))
+const flats = pieces.filter((p) => p.clear > 0 && landSd(p.x, p.z) < 0).map((p) => ({ x: p.x, z: p.z, r: p.clear }))
 
-/** Ab dieser Wassertiefe schwimmt er */
-export const SWIM_DEPTH = -0.95
-export const isDeep = (x: number, z: number) => !worldState.interior && !onDock(x, z) && Math.hypot(x, z) > G.radius + 6.1
+/** Tief genug zum Schwimmen? (wer schon schwimmt, bleibt etwas länger dabei) */
+export const isDeep = (x: number, z: number, swimming = false) =>
+  !worldState.interior && !onDock(x, z) && !onBridge(x, z) && groundAt(x, z) < (swimming ? -0.72 : -1)
 
+/** Höhe, auf der man steht (mit Steg und Brücke) */
 export function heightAt(x: number, z: number) {
   if (worldState.interior) return 0
+  if (onDock(x, z)) return Math.max(groundAt(x, z), 0.2 * smooth(z, G.radius - 1.6, G.radius - 0.7))
+  if (onBridge(x, z)) return bridgeY(bridgeLocal(x, z)[0])
+  return groundAt(x, z)
+}
+
+/** Höhe des Bodens selbst: Hügel, Strand, Flussbett */
+export function groundAt(x: number, z: number) {
+  const sd = landSd(x, z)
+  let h = sd > -0.05 ? beachY(sd) : hills(x, z, sd)
+  const w = inlandD(x, z)
+  if (w < 0.9) {
+    const t = smooth(0.9 - w, 0, 2.2)
+    h = Math.min(h, h * (1 - t) - 1.35 * t)
+  }
+  return h
+}
+
+function hills(x: number, z: number, sd: number) {
   const r = Math.hypot(x, z)
-  if (onDock(x, z)) return Math.max(r > G.radius ? beachY(r) : 0, 0.2 * smooth(z, G.radius - 1.6, G.radius - 0.7))
-  if (r > G.radius - 0.05) return beachY(r)
-  if (r > G.radius - 1.5 || r < 10) return 0
-  let w = smooth(pathDistance(x, z), 0.8, 5.5) * (1 - smooth(r, 33.5, 38.5)) * smooth(r, 10, 14)
+  // die kleinen Inseln sind flache Kuppen
+  if (r > 62 && islets.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 1)) return 0.9 * smooth(-sd, 0.4, 5)
+  if (sd > -1.5 || r < 10) return 0
+  let w = smooth(pathDistance(x, z), 0.8, 5.5) * smooth(-sd, 1.5, 6.5) * smooth(r, 10, 14) * smooth(inlandD(x, z), 0.9, 5)
   if (w <= 0) return 0
   w *= smooth(Math.hypot(GARDEN.x - x, GARDEN.z - z), 3.4, 6.5)
   for (const s of sites) {
@@ -291,26 +411,35 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
   for (const s of sites) {
     occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
     // freie Sicht vom Rundweg auf den Eingang des Viertels
-    for (const lz of [8.4, 11.2, 13.6]) occupied.push({ ...fromSite(s, 0, lz), r: 2.6 })
+    for (const lz of [8.4, 11.2, 13.6, 16.4, 19.2, 22]) occupied.push({ ...fromSite(s, 0, lz), r: 2.6 })
   }
+  // Brücke, Leuchtturm und das Herz auf der kleinen Insel bleiben frei
+  occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 })
   for (const pc of pieces) if (pc.clear > 0) occupied.push({ x: pc.x, z: pc.z, r: pc.clear })
   for (const m of memorySpots) if (!m.inside) occupied.push({ x: m.x, z: m.z, r: 1.6 })
   const free = (x: number, z: number, r: number, pathGap: number) => {
     if (pathDistance(x, z) < pathGap) return false
     return occupied.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r)
   }
-  const pick = (r0: number, r1: number) => {
-    const p = polar(rnd() * TAU, Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0)))
-    return { x: p.x, z: p.z }
+  /** fester Boden: mindestens `inset` Meter von der Küste und vom Flussufer weg */
+  const dry = (x: number, z: number, inset: number) => landSd(x, z) < -inset && inlandD(x, z) > 1.2 + inset * 0.4
+  /** zufälliger Punkt irgendwo auf dem Land (auch Halbinseln und kleine Inseln) */
+  const pick = (r0: number, inset: number) => {
+    for (let i = 0; i < 30; i++) {
+      const x = (rnd() * 2 - 1) * 80
+      const z = (rnd() * 2 - 1) * 80
+      if (Math.hypot(x, z) > r0 && dry(x, z, inset)) return { x, z }
+    }
+    return { x: 0, z: 0 }
   }
   const put = (list: Prop[], p: Vec, s: number, color: number) => list.push({ x: p.x, y: heightAt(p.x, p.z) - 0.04, z: p.z, s, rot: rnd() * TAU, color })
 
   // Blumenbeete: nah am Weg, gut verteilt
   for (let tries = 0; tries < 900 && beds.length < 12; tries++) {
-    const p = polar(((beds.length + 0.15 + rnd() * 0.7) / 12) * TAU, 9.5 + rnd() * 27)
+    const p = polar(((beds.length + 0.15 + rnd() * 0.7) / 12) * TAU, 9.5 + rnd() * 40)
     const pd = pathDistance(p.x, p.z)
-    if (pd < 1.3 || pd > 4.2 || !free(p.x, p.z, 1.5, 1.3)) continue
-    if (beds.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 8)) continue
+    if (pd < 1.3 || pd > 4.2 || !dry(p.x, p.z, 2) || !free(p.x, p.z, 1.5, 1.3)) continue
+    if (beds.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 10)) continue
     const col = FLOWERS[beds.length % FLOWERS.length]
     const flowers: Prop[] = []
     for (let i = 0; i < 6; i++) {
@@ -325,8 +454,8 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
   }
 
   let n = 0
-  for (let tries = 0; tries < 900 && n < 60; tries++) {
-    const p = pick(9.5, 38)
+  for (let tries = 0; tries < 1400 && n < 56; tries++) {
+    const p = pick(9.5, 2)
     const s = 0.85 + rnd() * 0.5
     if (!free(p.x, p.z, 1.4 * s, 1.5)) continue
     occupied.push({ ...p, r: 1.4 * s })
@@ -339,40 +468,42 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     trees.push({ ...list[list.length - 1], id: (pine ? 'p' : 't') + (list.length - 1), fruit, pine, note: -1 })
     n++
   }
-  for (let i = 0; i < 26; i++) {
-    const p = pick(9, 39)
+  for (let i = 0; i < 40; i++) {
+    const p = pick(9, 1)
     const s = 0.5 + rnd() * 0.7
     if (!free(p.x, p.z, 0.9 * s, 0.9)) continue
     occupied.push({ ...p, r: 0.9 * s })
     natureColliders.push({ ...p, r: 0.55 * s })
     put(nature.rocks, p, s, 0xbcb4a8)
   }
-  for (let i = 0; i < 46; i++) {
-    const p = pick(8.5, 39)
+  for (let i = 0; i < 74; i++) {
+    const p = pick(8.5, 1)
     const s = 0.7 + rnd() * 0.6
     if (!free(p.x, p.z, 0.8 * s, 0.7)) continue
     occupied.push({ ...p, r: 0.7 * s })
     put(nature.bushes, p, s, CROWNS[Math.floor(rnd() * 4)])
   }
-  for (let i = 0; i < 230; i++) {
-    const p = pick(7.6, 39.3)
+  for (let i = 0; i < 270; i++) {
+    const p = pick(7.6, 0.7)
     if (!free(p.x, p.z, 0.15, 0.15)) continue
     put(nature.flowers, p, 0.8 + rnd() * 0.7, FLOWERS[Math.floor(rnd() * FLOWERS.length)])
   }
-  for (let i = 0; i < 950; i++) {
-    const p = pick(7.4, 39.5)
+  for (let i = 0; i < 1500; i++) {
+    const p = pick(7.4, 0.5)
     if (!free(p.x, p.z, 0.05, 0.25)) continue
     put(nature.tufts, p, 0.7 + rnd() * 0.9, TUFTS[Math.floor(rnd() * TUFTS.length)])
   }
   // versteckte Herzen: abseits der Wege, gut verteilt
   let h = 0
   for (let tries = 0; tries < 600 && h < 12; tries++) {
-    const p = polar(((h + 0.2 + rnd() * 0.6) / 12) * TAU, 11 + rnd() * 26)
-    if (!free(p.x, p.z, 0.9, 2.2)) continue
+    const p = polar(((h + 0.2 + rnd() * 0.6) / 12) * TAU, 11 + rnd() * 44)
+    if (!dry(p.x, p.z, 1.5) || !free(p.x, p.z, 0.9, 2.2)) continue
     if (heartSpots.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 9)) continue
     heartSpots.push({ id: 'h' + h, x: p.x, z: p.z })
     h++
   }
+  // eines wartet auf der kleinen Insel im Westen: dafür muss er schwimmen
+  heartSpots.push({ id: 'h' + h, x: ISLETS.herz.x, z: ISLETS.herz.z })
   // Zettel in Bäumen: weit auseinander, nicht in Apfelbäumen
   let notes = 0
   for (let tries = 0; tries < 400 && notes < TREE_NOTES; tries++) {
@@ -382,15 +513,26 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     t.note = notes++
   }
   // Fundstellen am Strand …
-  for (let i = 0; i < 30; i++) {
-    const p = polar(0.3 + ((i + rnd() * 0.7) / 30) * (TAU - 0.6), G.radius + 0.9 + rnd() * 2)
-    findSpots.push({ id: 's' + i, x: p.x, z: p.z, rot: rnd() * TAU, beach: true, buried: i % 4 === 3 })
+  for (let i = 0; i < 40; i++) {
+    const phi = 0.3 + ((i + rnd() * 0.7) / 40) * (TAU - 0.6)
+    const p = polar(phi, seaR(phi, 0.9 + rnd() * 2))
+    const rot = rnd() * TAU
+    // nicht in der Flussmündung
+    if (inlandD(p.x, p.z) < 3 || landSd(p.x, p.z) > 3.2) continue
+    findSpots.push({ id: 's' + i, x: p.x, z: p.z, rot, beach: true, buried: i % 4 === 3 })
   }
+  // je zwei an den Stränden der kleinen Inseln
+  islets.forEach((c, i) => {
+    for (let j = 0; j < 2; j++) {
+      const a = rnd() * TAU
+      findSpots.push({ id: 'i' + i + j, x: c.x + Math.cos(a) * (c.r + 1.6), z: c.z + Math.sin(a) * (c.r + 1.6), rot: a, beach: true, buried: j === 1 })
+    }
+  })
   // … und auf der Wiese
   let f = 0
-  for (let tries = 0; tries < 500 && f < 16; tries++) {
-    const p = polar(((f + rnd()) / 16) * TAU, 10 + rnd() * 28)
-    if (!free(p.x, p.z, 0.7, 0.6)) continue
+  for (let tries = 0; tries < 700 && f < 20; tries++) {
+    const p = polar(((f + rnd()) / 20) * TAU, 10 + rnd() * 46)
+    if (!dry(p.x, p.z, 1) || !free(p.x, p.z, 0.7, 0.6)) continue
     findSpots.push({ id: 'w' + f, x: p.x, z: p.z, rot: rnd() * TAU, beach: false, buried: false })
     f++
   }
@@ -426,6 +568,16 @@ export const islandColliders: Collider[] = [
   { x: 3.3, z: 6.4, r: 0.35 },
   // Bank
   { x: -3.6, z: 6.6, r: 0.8 },
+  // Brückengeländer: auf die Brücke kommt man nur von den Enden
+  ...[-1, 1].flatMap((side) =>
+    [-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6].map((along) => ({
+      x: BRIDGE.x + BRIDGE.ux * along - BRIDGE.uz * side * 1.8,
+      z: BRIDGE.z + BRIDGE.uz * along + BRIDGE.ux * side * 1.8,
+      r: 0.42,
+    })),
+  ),
+  // Leuchtturm
+  { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 1.5, h: 8 },
 ]
 
 /** Möbel im Haus (Koordinaten relativ zur Raum-Mitte) */
@@ -508,17 +660,23 @@ export function resolvePosition(p: { x: number; z: number }, radius: number, unl
     }
     return
   }
-  if (r > G.walk) {
-    const dock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
-    if (dock) p.x = Math.min(1.15, Math.max(-1.15, p.x))
-    else if (p.z > 0 && Math.abs(p.x) < 1.6 && p.z < G.radius + G.dockLen) {
-      // am Stegrand: nicht ins Wasser rutschen
-      p.x = Math.min(1.15, Math.max(-1.15, p.x))
-      p.z = Math.min(G.radius + G.dockLen - 1.2, p.z)
-    } else {
-      p.x *= G.walk / r
-      p.z *= G.walk / r
-    }
+  // wer nicht schwimmt, bleibt an Land: weg vom Meer, vom Teich und vom Fluss
+  if (onBridge(p.x, p.z)) return
+  const out = (x: number, z: number) => Math.max(landSd(x, z) - G.walk, 0.5 - inlandD(x, z))
+  const d = out(p.x, p.z)
+  if (d <= 0) return
+  const dock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
+  if (dock) p.x = Math.min(1.15, Math.max(-1.15, p.x))
+  else if (p.z > 0 && Math.abs(p.x) < 1.6 && p.z < G.radius + G.dockLen) {
+    // am Stegrand: nicht ins Wasser rutschen
+    p.x = Math.min(1.15, Math.max(-1.15, p.x))
+    p.z = Math.min(G.radius + G.dockLen - 1.2, p.z)
+  } else {
+    const gx = out(p.x + 0.4, p.z) - out(p.x - 0.4, p.z)
+    const gz = out(p.x, p.z + 0.4) - out(p.x, p.z - 0.4)
+    const gl = Math.hypot(gx, gz) || 1
+    p.x -= (gx / gl) * d
+    p.z -= (gz / gl) * d
   }
 }
 
@@ -548,7 +706,7 @@ export function route(from: Vec, to: Vec): Vec[] {
   let a = bearing(from.x, from.z)
   let b = bearing(to.x, to.z)
   // innen (Platz, Haustür) und auf dem Steg führt der Weg über die Südachse
-  const southAxis = (p: Vec, r: number) => r < G.plaza + 3 || (p.z > G.radius - 2 && Math.abs(p.x) < 3)
+  const southAxis = (p: Vec, r: number) => r < G.plaza + 3 || (p.z > G.radius - 2 && Math.abs(p.x) < 3 && r < G.radius + G.dockLen + 2)
   const viaSouthFrom = southAxis(from, rf)
   const viaSouthTo = southAxis(to, rt)
   if (viaSouthFrom && viaSouthTo) return [to]
@@ -582,4 +740,43 @@ export function samplePath(from: Vec, pts: Vec[], spacing: number, first: number
     if (out.length >= max) break
   }
   return out
+}
+
+// ---------------------------------------------------------------- Raster für Bodenbild, Wasser und Karte
+
+/** Land- und Flussabstand als Raster (einmal berechnet) */
+export interface Field {
+  n: number
+  half: number
+  land: Float32Array
+  inland: Float32Array
+}
+let field: Field | null = null
+export function worldField(): Field {
+  if (field) return field
+  const n = 512
+  const half = 108
+  const land = new Float32Array(n * n)
+  const inland = new Float32Array(n * n)
+  for (let iz = 0; iz < n; iz++) {
+    const z = -half + ((iz + 0.5) / n) * half * 2
+    for (let ix = 0; ix < n; ix++) {
+      const x = -half + ((ix + 0.5) / n) * half * 2
+      land[iz * n + ix] = landSd(x, z)
+      inland[iz * n + ix] = Math.hypot(x, z) < 56 ? inlandD(x, z) : 99
+    }
+  }
+  field = { n, half, land, inland }
+  return field
+}
+/** Wert aus dem Raster, weich zwischen den Punkten */
+export function sampleField(a: Float32Array, f: Field, x: number, z: number) {
+  const u = Math.min(f.n - 1.001, Math.max(0, ((x + f.half) / (f.half * 2)) * f.n - 0.5))
+  const v = Math.min(f.n - 1.001, Math.max(0, ((z + f.half) / (f.half * 2)) * f.n - 0.5))
+  const i = Math.floor(u)
+  const j = Math.floor(v)
+  const fu = u - i
+  const fv = v - j
+  const k = j * f.n + i
+  return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + f.n] * (1 - fu) + a[k + f.n + 1] * fu) * fv
 }

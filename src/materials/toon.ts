@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { applyCurve } from './curve'
+import { applyCurve , type SeasonKind } from './curve'
 
 let gradient: THREE.DataTexture | null = null
 
@@ -51,6 +51,8 @@ interface ToonOpts {
   /** kachelnde Feinstruktur über die Welt */
   detail?: THREE.Texture
   detailSize?: number
+  /** zeigt die Jahreszeit: Schnee, Herbstlaub, Frühlingsgrün (siehe curve.ts) */
+  season?: SeasonKind
 }
 
 /** Geteiltes, gebogenes Toon-Material pro Farbe (spart Shader und Draw-Call-Wechsel). */
@@ -77,7 +79,7 @@ export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToo
         side: opts.side ?? THREE.FrontSide,
       }),
       opts.wind ?? 0,
-      { fade: opts.fade, detail, detailSize: opts.detailSize },
+      { fade: opts.fade, detail, detailSize: opts.detailSize, season: opts.season },
     )
     cache.set(key, m)
   }

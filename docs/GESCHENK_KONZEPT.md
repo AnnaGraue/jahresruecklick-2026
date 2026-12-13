@@ -287,3 +287,65 @@ Grenze draußen im Meer. Stempel: „Seepferdchen" und „Freischwimmer".
 **Finden.** Am Strand und auf der Wiese liegen jeden Tag andere Fundstücke (Muschel, Schneckenhaus,
 Seestern, Seeglas, Treibholz, Feder, Pilz, Kleeblatt, Zapfen). Manche stecken im Sand („Im Sand graben"),
 selten ist eine Perle dabei. Alles landet in Tasche und Sammlung.
+
+## 16. Landform und Musik (Stand 13.12.2026)
+
+**Die Insel ist keine Scheibe mehr.** Die Form entsteht in `src/gift/world.ts` aus Kreisen, die weich
+verschmelzen (`landSd`: Abstand zur Wiesenkante, negativ = Land):
+
+- Mitte: Zuhause, Platz, Rundweg, Steg im Süden (wie bisher).
+- **Halbinseln der Orte**, grob nach Himmelsrichtung: Zürich Südwest, Mannheim West, Berlin Nordost,
+  Leipzig Ost, München Südost. Richtung (`phi`) und Form (`land`) stehen je Ort in `quarters.ts`.
+  Neue Orte ohne Angabe bekommen eine freie Richtung (`SPARE_PHI`) und eine Standard-Halbinsel.
+- **Teich und Fluss** im Nordwesten (`POND`, `river`), mit **Holzbrücke** dort, wo der Rundweg kreuzt.
+  Im Fluss kann man schwimmen; Anna bleibt an Land und nimmt die Brücke.
+- **Zwei kleine Inseln** zum Hinschwimmen (`ISLETS`): im Westen eine mit Bank, Wimpel und einem
+  versteckten Herz, im Osten eine mit Leuchtturm.
+- Buchten zwischen den Halbinseln, leicht unruhige Küste; am Steg bleibt sie gerade.
+
+Alles andere fragt die Landform ab, nicht mehr den Radius: Höhe (`groundAt`, `heightAt`), Schwimmen
+(`isDeep`), Angeln (`isWater`, `fishR`), Fundstellen, Bäume, Annas Laufziele. Boden, Meer und Karte
+teilen sich ein Raster (`worldField`): das Bodenbild wird als 2048er-Bild gemalt und in vier
+1024er-Kacheln aufgelegt, das Meer bekommt die Küstenlinie als Bild (Schaum folgt den Buchten),
+die große Karte zeigt die echte Form; die kleine Karte wandert mit ihm mit.
+
+**Musik.** `src/gift/music.ts`: eine eigene Melodie in C-Dur (16 Takte, 84 Schläge pro Minute),
+vollständig im Gerät erzeugt: weiche Fläche, gezupfte Begleitung, Bass, Spieluhr-Melodie, leiser Shaker.
+Jede dritte Runde ruht die Melodie. Im Haus klingt sie ruhiger, beim Schwimmen gedämpft.
+Schalter „Musik" in den Einstellungen (zusätzlich zu „Ton").
+
+## 17. Tageszeit, Jahreszeiten, Wetter und klare Missionen (Stand 13.12.2026)
+
+**Tageszeit** (`src/gift/atmosphere.ts`): folgt der Uhr des Handys, das das Spiel öffnet.
+Morgenrot ab etwa 5 Uhr, Tag von 8 bis 17 Uhr, goldener Abend, Dämmerung, Nacht ab etwa 21:30 Uhr
+mit Sternen, Mond, Glühwürmchen und leuchtenden Fenstern. Himmel, Licht, Nebel, Wolken und Meer
+gehen fließend ineinander über.
+
+**Jahreszeit** richtet sich nach der Station, die gerade dran ist: aus dem `datum` des Kapitels
+(Dez–Feb Winter, Mär–Apr Frühling, Mai–Aug Sommer, Sep–Nov Herbst) oder fest über das Feld
+`jahreszeit` im Kapitel (`winter`, `fruehling`, `sommer`, `herbst`). Auf dem Weg zu einer Station
+und während der Suche dort gilt ihre Jahreszeit; frei unterwegs hat jedes Viertel seine eigene,
+dazwischen gilt das heutige Datum. Winter: Schnee auf Wiese, Bäumen und Dächern. Frühling:
+Blütenblätter. Herbst: buntes Laub. Die Farben wechseln im Material selbst (`seasonUniform`
+in `src/materials/curve.ts`), es wird nichts doppelt gezeichnet.
+
+**Wetter** wechselt alle drei Stunden und ist jeden Tag anders: klar, wolkig, Regen, im Winter
+meist Schnee. Unter den Herzen steht klein, was gerade gilt („Winter · Schnee · Abend").
+
+Zum Ausprobieren an die Adresse hängen: `?zeit=morgen|tag|abend|daemmerung|nacht` (oder eine Stunde
+wie `zeit=7.5`), `&saison=winter|fruehling|sommer|herbst`, `&wetter=klar|wolkig|regen|schnee`.
+
+**Missionen mit klarer Abfolge.** Jede Station hat feste Schritte:
+1. Brief von Anna lesen
+2. Mit Anna hinlaufen und ihr zuhören
+3. Erinnerungen finden (mit Liste, „im Haus" ist markiert)
+4. Abschluss: Bild des Ortes, ein Satz, Karte „… ist geschafft!", dann kommt der nächste Brief
+
+Oben steht immer „Schritt x von y", das Ziel und ein Hinweis, was genau zu tun ist (z. B.
+„Die letzte ist im Haus: geh durch die Tür", „Es fehlt noch: Am See"). Ein Tipp auf das Ziel
+öffnet die Schrittliste (`missionSteps` in `actions.ts`, `MissionSheet` in `ui/Overlays.tsx`).
+
+**Fotos.** Jedes Foto erscheint genau einmal, ohne Umdrehen; ein Tipp zeigt das nächste, der Satz
+steht direkt darunter (`notiz`). Reihenfolge und Auswahl: zuerst Bilder mit Menschen, höchstens
+zwei pro Erinnerung. Das Kapitelbild (`fotos` im Kapitel) kommt als Abschluss der Station und hängt
+zuhause an der Wand. Bilder unter `wand` hängen nur im Haus des Ortes, sobald alles gefunden ist.
