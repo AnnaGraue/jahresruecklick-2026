@@ -247,6 +247,106 @@ const DRAW: Record<string, ReactNode> = {
       <rect x="8" y="42" width="32" height="3.5" rx="1.5" fill="#a8713f" />
     </>
   ),
+  sprechen: (
+    <>
+      <path d="M8 13a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H24l-9 8v-8h-1a6 6 0 0 1-6-6Z" fill="#fff" stroke="#e3c98f" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="17" cy="19.5" r="2.7" fill="#ff8a3d" />
+      <circle cx="24" cy="19.5" r="2.7" fill="#ff8a3d" />
+      <circle cx="31" cy="19.5" r="2.7" fill="#ff8a3d" />
+    </>
+  ),
+  kopfstand: (
+    <>
+      <path d="M6 44h36" stroke="#8fd16a" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M24 30 13 40M24 30l11 10" stroke="#f6cfae" strokeWidth="4.2" strokeLinecap="round" />
+      <path d="M24 17 17 5M24 17l7-12" stroke="#6b5434" strokeWidth="4.8" strokeLinecap="round" />
+      <path d="M24 31V18" stroke="#3b8fe3" strokeWidth="8" strokeLinecap="round" />
+      <circle cx="24" cy="37" r="6" fill="#f6cfae" />
+    </>
+  ),
+  kuss: (
+    <>
+      <path d="M5 24c5-7 10-10 14-7 2 1.4 3.5 1.8 5 1.8s3-.4 5-1.8c4-3 9 0 14 7-5 8-11 12-19 12S10 32 5 24Z" fill="#ff4f6d" />
+      <path d="M8 24c6 2 10 2.6 16 2.6s10-.6 16-2.6" fill="none" stroke="#c9304d" strokeWidth="2" strokeLinecap="round" />
+      <path d="M13 21c2-2 4-2.6 5.5-2" stroke="#fff" opacity=".65" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  umarmen: (
+    <>
+      <path d="M5 43c0-10 5-17 12-17h14c7 0 12 7 12 17Z" fill="#ff8a3d" />
+      <path d="M24 26v17" stroke="#e06f2a" strokeWidth="2" />
+      <circle cx="16.5" cy="17" r="7.4" fill="#f6cfae" />
+      <circle cx="31.5" cy="17" r="7.4" fill="#f6cfae" />
+      <path d="M10 35c7 3.5 20 3.5 28 0" stroke="#fff8e4" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+      <path d="M24 10.5c-2.4-2-4-3.4-4-5.1 0-1.2.9-2 2-2 .8 0 1.5.4 2 1.2.5-.8 1.2-1.2 2-1.2 1.1 0 2 .8 2 2 0 1.7-1.6 3.1-4 5.1Z" fill="#ff4f6d" />
+    </>
+  ),
+  bank: (
+    <>
+      <circle cx="38" cy="9" r="5.5" fill="#ffd23f" />
+      <path d="M11 30v11M37 30v11M11 18v-4M37 18v-4" stroke="#a8713f" strokeWidth="4.2" strokeLinecap="round" />
+      <rect x="6" y="17" width="36" height="5.5" rx="2.7" fill="#c98b4a" />
+      <rect x="6" y="26" width="36" height="5.5" rx="2.7" fill="#e0a85e" />
+    </>
+  ),
+  note: (
+    <>
+      <path d="M19 34V11l19-4v23" fill="none" stroke="#6b5434" strokeWidth="3.8" strokeLinejoin="round" strokeLinecap="round" />
+      <ellipse cx="13.5" cy="35" rx="6.2" ry="4.8" fill="#ff4f6d" />
+      <ellipse cx="32.5" cy="31" rx="6.2" ry="4.8" fill="#ff4f6d" />
+    </>
+  ),
+  kamera: (
+    <>
+      <path d="M16 14l3-6h10l3 6Z" fill="#6b5434" />
+      <rect x="5" y="13" width="38" height="27" rx="7" fill="#6b5434" />
+      <circle cx="24" cy="26.5" r="9.5" fill="#fff8e4" />
+      <circle cx="24" cy="26.5" r="6" fill="#3b8fe3" />
+      <circle cx="22" cy="24.5" r="1.9" fill="#fff" />
+      <circle cx="37" cy="19" r="2" fill="#ffd23f" />
+    </>
+  ),
+  schatz: (
+    <>
+      <path d="M6 22c0-8 5-12 18-12s18 4 18 12Z" fill="#c98b4a" />
+      <rect x="6" y="22" width="36" height="19" rx="3.5" fill="#a8713f" />
+      <path d="M14 10.8V41M34 10.8V41" stroke="#ffd23f" strokeWidth="3.6" />
+      <rect x="6" y="20.5" width="36" height="3.6" fill="#ffd23f" />
+      <rect x="19.5" y="18.5" width="9" height="11" rx="2.8" fill="#ffd23f" stroke="#c99a1e" strokeWidth="1.2" />
+      <circle cx="24" cy="23.5" r="1.7" fill="#6b5434" />
+    </>
+  ),
+  schluessel: (
+    <>
+      <path d="M21.5 23.5 40 42M33.5 35.5l5-5M28.5 30.5l4-4" stroke="#f2b51c" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="15" cy="17" r="9" fill="none" stroke="#ffc93a" strokeWidth="5.6" />
+      <path d="M9.5 13c1.5-2.6 4-4 6.5-3.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity=".8" />
+    </>
+  ),
+  berg: (
+    <>
+      <circle cx="38" cy="10" r="5.5" fill="#ffd23f" />
+      <path d="M2 41 18 11l8.5 14 5-7L46 41Z" fill="#8fb39a" />
+      <path d="M18 11l-5.2 9.8 5.2-2.6 4 3 3.2-1.4Z" fill="#fff" />
+      <path d="M2 41h44" stroke="#6f9a7e" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  schloss: (
+    <>
+      <path d="M16 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#b3a682" strokeWidth="4.6" />
+      <rect x="10" y="21" width="28" height="21" rx="6" fill="#cbbf9f" />
+      <circle cx="24" cy="30" r="3.2" fill="#8a7d5c" />
+      <path d="M24 31v5" stroke="#8a7d5c" strokeWidth="2.8" strokeLinecap="round" />
+    </>
+  ),
+  freunde: (
+    <>
+      <circle cx="16" cy="16" r="7" fill="#f6cfae" />
+      <circle cx="32" cy="16" r="7" fill="#e9b98f" />
+      <path d="M4 42c0-9 5-15 12-15s12 6 12 15Z" fill="#3b8fe3" />
+      <path d="M20 42c0-9 5-15 12-15s12 6 12 15Z" fill="#8fd16a" />
+    </>
+  ),
   hand: (
     <>
       <path d="M14 26V13a3 3 0 0 1 6 0v8-13a3 3 0 0 1 6 0v12-10a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-5 14-13 14-7 0-11-4-14-10l-5-9c-1-3 2-5 4-3Z" fill="#f6cfae" stroke="#d9a47c" strokeWidth="1.5" />

@@ -356,7 +356,7 @@ function Particles() {
           m.setColorAt(idx, col.setHex(0x8fd6f7))
         } else if (f.kind === 'funkeln') {
           Object.assign(b, { x: f.x + Math.cos(a) * r * 0.9, y: f.y + r * 0.4, z: f.z + Math.sin(a) * r * 0.9, vx: 0, vy: 1.1 + r, vz: 0, life: 0.9, size: 0.7, g: 0 })
-          m.setColorAt(idx, col.setHex(0xffe27a))
+          m.setColorAt(idx, col.setHex(f.color ?? 0xffe27a))
         } else if (f.kind === 'erde') {
           Object.assign(b, { x: f.x, y: f.y, z: f.z, vx: Math.cos(a) * 1.3, vy: 2.2 + r, vz: Math.sin(a) * 1.3, life: 0.7, size: 0.8, g: 9 })
           m.setColorAt(idx, col.setHex(f.color ?? 0x8a5f3c))

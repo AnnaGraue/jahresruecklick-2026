@@ -4,7 +4,7 @@ import { applyCurve } from '../materials/curve'
 import { toon } from '../materials/toon'
 import { fuse, place, tint, type Geo } from './geo'
 import type { PieceDef } from './quarters'
-import type { Site } from './world'
+import { bergAt, fromSite, type Site } from './world'
 
 /**
  * Kulissen der Stadtviertel: Marktstände, Lichterbögen, Altstadthäuser, Boote, Wahrzeichen.
@@ -112,6 +112,74 @@ const BUILD: Record<string, (k: Kit) => void> = {
   },
 
   marktstand: (k) => stall(k, '#d9534a', ['#c98b4a', '#ffd23f', '#e8564a']),
+  /** Wochenmarkt: Obst und Gemüse in Kisten vor dem Stand */
+  obststand: (k) => {
+    stall(k, '#f6a23a', ['#e8564a', '#ffd23f', '#7fbf5a'])
+    const crates: [number, string][] = [
+      [-1.1, '#e8564a'],
+      [0, '#ff8a3d'],
+      [1.1, '#8fd16a'],
+    ]
+    for (const [x, col] of crates) {
+      k.solid.push(B(0.8, 0.34, 0.6, DARKWOOD, [x, 0.17, 1.55], [0.12, 0, 0]))
+      for (let i = 0; i < 5; i++) k.solid.push(S(0.13, col, [x - 0.26 + (i % 3) * 0.26, 0.42, 1.45 + Math.floor(i / 3) * 0.24], 1, 0))
+    }
+  },
+  /** Blumenstand: Eimer voller Sträuße */
+  blumenstand: (k) => {
+    stall(k, '#ff9fbf', ['#ff4f6d', '#fff8e4', '#b79cff'])
+    const cols = ['#ff4f6d', '#ffd23f', '#b79cff', '#ffffff', '#ff8a3d']
+    for (let i = 0; i < 5; i++) {
+      const x = -1.3 + i * 0.65
+      k.solid.push(C(0.2, 0.15, 0.4, '#7f9aa8', [x, 0.2, 1.5], 8))
+      for (let j = 0; j < 4; j++) k.solid.push(S(0.12, cols[(i + j) % cols.length], [x - 0.1 + (j % 2) * 0.2, 0.62 + (j > 1 ? 0.12 : 0), 1.42 + (j % 3) * 0.08], 1, 0))
+      k.solid.push(C(0.14, 0.1, 0.22, '#5fa860', [x, 0.48, 1.5], 6))
+    }
+  },
+  /** Bäckerwagen mit Bagels und Brezeln */
+  brotwagen: (k) => {
+    k.solid.push(B(2.2, 0.12, 1.2, WOOD, [0, 0.9, 0]), B(2.2, 0.7, 0.08, '#d9a96b', [0, 1.3, -0.56]))
+    for (const sx of [-1, 1]) {
+      k.solid.push(C(0.42, 0.42, 0.08, DARKWOOD, [sx * 0.85, 0.42, 0.62], 12, [Math.PI / 2, 0, 0]), B(0.08, 1.9, 0.08, DARKWOOD, [sx * 1.06, 1.85, -0.56]))
+      k.solid.push(B(0.08, 0.9, 0.08, DARKWOOD, [sx * 1.0, 0.45, -0.5]))
+    }
+    // gestreiftes Dach
+    for (let i = 0; i < 6; i++) k.solid.push(B(2.5 / 6, 0.06, 1.5, i % 2 ? '#fffaf0' : '#c9824a', [-1.25 + (i + 0.5) * (2.5 / 6), 2.78, 0], [0.16, 0, 0]))
+    // Bagels (kleine Ringe) und Brote
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.TorusGeometry(0.11, 0.055, 6, 10)
+      k.solid.push(tint(place(g, { p: [-0.8 + i * 0.4, 1.02, 0.2], r: [Math.PI / 2, 0, 0] }), i % 2 ? '#d9a05a' : '#c98b4a'))
+    }
+    k.solid.push(S(0.2, '#c98b4a', [-0.5, 1.06, -0.25], [1.5, 0.7, 0.9], 1), S(0.2, '#b9783f', [0.45, 1.06, -0.25], [1.5, 0.7, 0.9], 1))
+    k.glow.push(B(0.18, 0.24, 0.18, WARM, [0.95, 1.15, 0.35]))
+  },
+  /** kleiner Marktbrunnen */
+  brunnen: (k) => {
+    k.solid.push(C(1.2, 1.3, 0.5, '#cfc6b4', [0, 0.25, 0], 14), C(1.0, 1.0, 0.06, '#69c3ee', [0, 0.5, 0], 14), C(0.16, 0.2, 1.5, '#bcb4a8', [0, 0.95, 0], 8), C(0.5, 0.2, 0.14, '#cfc6b4', [0, 1.72, 0], 10))
+    k.solid.push(S(0.14, '#ffd23f', [0, 1.92, 0], 1, 1))
+  },
+  /** bunte Wimpel über dem Weg */
+  wimpelkette: (k) => {
+    for (const sx of [-1, 1]) k.solid.push(C(0.07, 0.09, 3.4, DARKWOOD, [sx * 2.05, 1.7, 0], 7))
+    const cols = ['#ff4f6d', '#ffd23f', '#59b7ee', '#8fd16a', '#ff9fbf', '#f6a23a']
+    for (let i = 0; i < 9; i++) {
+      const t = (i + 0.5) / 9
+      const x = -2.05 + 4.1 * t
+      const y = 3.3 - Math.sin(t * Math.PI) * 0.35
+      k.solid.push(K(0.17, 0.34, cols[i % cols.length], [x, y - 0.17, 0], 3, [Math.PI, 0, 0]))
+    }
+    k.solid.push(B(4.1, 0.03, 0.03, '#5a4636', [0, 3.2, 0]))
+  },
+  /** Münzfernrohr auf dem Berg */
+  fernrohr: (k) => {
+    k.solid.push(C(0.2, 0.26, 0.12, IRON, [0, 0.06, 0], 10), C(0.06, 0.07, 1.25, IRON, [0, 0.7, 0], 8))
+    k.solid.push(C(0.13, 0.16, 0.6, '#59b7ee', [0, 1.42, -0.05], 10, [Math.PI / 2 - 0.2, 0, 0]), C(0.17, 0.17, 0.08, '#ffd23f', [0, 1.36, -0.36], 10, [Math.PI / 2 - 0.2, 0, 0]))
+  },
+  /** Wegweiser am Fuß des Berges */
+  wegweiser: (k) => {
+    k.solid.push(C(0.07, 0.09, 2.1, DARKWOOD, [0, 1.05, 0], 7), B(1.1, 0.3, 0.06, '#fff8e4', [0.5, 1.8, 0]), K(0.22, 0.3, '#fff8e4', [1.16, 1.8, 0], 3, [0, 0, -Math.PI / 2]))
+    k.solid.push(B(0.5, 0.1, 0.07, '#ff4f6d', [0.45, 1.8, 0.03]))
+  },
   marktstand2: (k) => stall(k, '#3f8f6d', ['#fff8e4', '#ff9fbf', '#c98b4a']),
 
   /** Stehtisch mit zwei Tassen und einem Windlicht */
@@ -680,15 +748,18 @@ function boat(k: Kit, hull: string, stripe: string) {
   k.solid.push(S(0.22, '#ff8a3d', [3.1, y + 0.06, 0.4], 1, 1))
 }
 
-function build(defs: PieceDef[]) {
+function build(defs: PieceDef[], site: Site) {
   const kit: Kit = { solid: [], glow: [] }
   for (const d of defs) {
     const fn = BUILD[d.kind]
     if (!fn) continue
     const part: Kit = { solid: [], glow: [] }
     fn(part)
-    for (const g of part.solid) kit.solid.push(place(g, { p: [d.x, 0, d.z], r: [0, d.rot ?? 0, 0] }))
-    for (const g of part.glow) kit.glow.push(place(g, { p: [d.x, 0, d.z], r: [0, d.rot ?? 0, 0] }))
+    // was auf einem Hügel steht, steht auf dessen Höhe
+    const at = fromSite(site, d.x, d.z)
+    const y = site.q.berg ? bergAt(at.x, at.z) : 0
+    for (const g of part.solid) kit.solid.push(place(g, { p: [d.x, y, d.z], r: [0, d.rot ?? 0, 0] }))
+    for (const g of part.glow) kit.glow.push(place(g, { p: [d.x, y, d.z], r: [0, d.rot ?? 0, 0] }))
   }
   return { solid: kit.solid.length ? fuse(kit.solid) : null, glow: kit.glow.length ? fuse(kit.glow) : null }
 }
@@ -698,7 +769,7 @@ export const glowMaterial = () => (glowMat ??= applyCurve(new THREE.MeshBasicMat
 
 /** Alle Kulissen eines Viertels (im Koordinatensystem des Hauses) */
 export function Quarter({ site }: { site: Site }) {
-  const geo = useMemo(() => build(site.q.pieces), [site])
+  const geo = useMemo(() => build(site.q.pieces, site), [site])
   return (
     <>
       {geo.solid && <mesh geometry={geo.solid} material={toon('#ffffff', { vertexColors: true, season: 'snow' })} castShadow receiveShadow />}

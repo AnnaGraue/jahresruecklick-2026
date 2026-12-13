@@ -6,12 +6,14 @@ import { GamePop } from './ui/Games'
 import { BigMap } from './ui/MapView'
 import { Fade, Letter, MissionSheet, PhotoPop, Reward, Settings, StartScreen } from './ui/Overlays'
 import { Pad, TouchLayer } from './ui/Pad'
+import { FilmBars, JourneySheet, TogetherSheet } from './ui/Together'
 
 export function App() {
   return (
     <div className="app">
       <Scene />
       <TouchLayer />
+      <FilmBars />
       <Hud />
       <Pad />
       <DialogBubble />
@@ -24,6 +26,8 @@ export function App() {
       <Bag />
       <BigMap />
       <MissionSheet />
+      <JourneySheet />
+      <TogetherSheet />
       <Settings />
       <StartScreen />
       <Fade />

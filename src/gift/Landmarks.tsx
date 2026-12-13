@@ -6,11 +6,13 @@ import { atmo } from './atmosphere'
 import { G } from './config'
 import { fuse, type Geo } from './geo'
 import { B, C, DARKWOOD, K, S, WARM, WOOD, glowMaterial } from './Quarters'
-import { BRIDGE, ISLETS, bridgeY, heightAt, worldField } from './world'
+import { useGift } from './store'
+import { BRIDGE, ISLETS, TREASURE, bridgeY, heightAt, worldField } from './world'
 
 /**
  * Was zur Landschaft gehört und kein Viertel ist: die Holzbrücke über den Fluss,
- * der Leuchtturm auf der kleinen Insel im Osten, die Bank auf der Herzinsel.
+ * der Leuchtturm auf der kleinen Insel im Osten, die Bank auf der Herzinsel,
+ * die Schatztruhe neben dem Leuchtturm und das X am Strand, unter dem ihr Schlüssel liegt.
  */
 function buildBridge() {
   const parts: Geo[] = []
@@ -71,8 +73,32 @@ function buildBench() {
   ])
 }
 
+const GOLD = '#ffd23f'
+
+function buildChest() {
+  const body: Geo[] = [B(1.0, 0.5, 0.66, '#a8713f', [0, 0.25, 0]), B(1.04, 0.09, 0.7, GOLD, [0, 0.47, 0])]
+  for (const x of [-0.32, 0.32]) body.push(B(0.1, 0.52, 0.7, GOLD, [x, 0.25, 0]))
+  // der Schatz: Münzen und ein Herz, zu sehen, sobald der Deckel offen ist
+  for (let i = 0; i < 7; i++) body.push(C(0.09, 0.09, 0.03, GOLD, [-0.3 + (i % 4) * 0.2, 0.53 + (i % 3) * 0.02, -0.12 + Math.floor(i / 4) * 0.2], 8))
+  body.push(S(0.13, '#ff4f6d', [0.08, 0.6, 0.02], 1, 0))
+  // Deckel: Drehpunkt hinten oben
+  const lid: Geo[] = [B(1.0, 0.16, 0.66, '#c98b4a', [0, 0.08, 0.33]), B(0.9, 0.1, 0.5, '#c98b4a', [0, 0.2, 0.33]), B(1.04, 0.07, 0.7, GOLD, [0, 0.03, 0.33])]
+  for (const x of [-0.32, 0.32]) lid.push(B(0.1, 0.27, 0.7, GOLD, [x, 0.125, 0.33]))
+  lid.push(B(0.2, 0.22, 0.06, GOLD, [0, 0.02, 0.68]))
+  return { body: fuse(body), lid: fuse(lid) }
+}
+
+/** das X im Sand */
+function buildMark() {
+  return fuse([B(1.15, 0.05, 0.2, '#e8564a', [0, 0, 0], [0, Math.PI / 4, 0]), B(1.15, 0.05, 0.2, '#e8564a', [0, 0.01, 0], [0, -Math.PI / 4, 0])])
+}
+
 export function Landmarks() {
-  const geo = useMemo(() => ({ bridge: buildBridge(), tower: buildLighthouse(), bench: buildBench() }), [])
+  const geo = useMemo(() => ({ bridge: buildBridge(), tower: buildLighthouse(), bench: buildBench(), chest: buildChest(), mark: buildMark() }), [])
+  const open = useGift((s) => s.notes.includes('schatz'))
+  const dug = useGift((s) => s.notes.includes('schluessel'))
+  const ch = TREASURE.chest
+  const mk = TREASURE.mark
   const solid = toon('#ffffff', { vertexColors: true, season: 'snow' })
   const t = ISLETS.turm
   const h = ISLETS.herz
@@ -83,6 +109,11 @@ export function Landmarks() {
         <mesh geometry={geo.tower.solid} material={solid} castShadow />
         <mesh geometry={geo.tower.glow} material={glowMaterial()} />
       </group>
+      <group position={[ch.x, heightAt(ch.x, ch.z) - 0.02, ch.z]} rotation-y={Math.atan2(-ch.x, -ch.z)}>
+        <mesh geometry={geo.chest.body} material={solid} castShadow />
+        <mesh geometry={geo.chest.lid} material={solid} position={[0, 0.5, -0.33]} rotation-x={open ? -1.25 : 0} castShadow />
+      </group>
+      {!dug && <mesh geometry={geo.mark} material={solid} position={[mk.x, heightAt(mk.x, mk.z) + 0.04, mk.z]} rotation-y={0.3} />}
       <mesh geometry={geo.bench} material={solid} position={[h.x + 1.4, heightAt(h.x + 1.4, h.z + 1.6) - 0.03, h.z + 1.6]} rotation-y={Math.atan2(-h.x, -h.z)} castShadow />
     </>
   )

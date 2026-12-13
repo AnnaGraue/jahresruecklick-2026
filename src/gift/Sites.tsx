@@ -27,10 +27,12 @@ function Sleeping({ target }: { target: boolean }) {
       marker.current.rotation.y = t * 1.6
     }
   })
+  // in Filmszenen stünde das Nebelhaus nur im Bild
+  const film = useGift((s) => s.film)
   const mist = toon('#ffffff', { transparent: true, opacity: 0.38 })
   return (
     <group>
-      <group ref={ghost}>
+      <group ref={ghost} visible={!film}>
         <RoundedBox args={[4, 2.4, 3.4]} radius={0.3} smoothness={2} position-y={1.3} material={mist} />
         <mesh material={mist} position-y={3.35} rotation-y={Math.PI / 4}>
           <coneGeometry args={[3.35, 1.9, 4]} />
@@ -114,9 +116,11 @@ function Memories() {
     const sparkle = t > st.current.next
     if (sparkle) st.current.next = t + 0.7
     spots.forEach((sp, i) => {
-      const awake = game.done.includes(sp.site.id) && game.unlock?.id !== sp.site.id
+      // in der Filmszene steht das Foto den Gesichtern nicht im Weg
+      const inShot = !!runtime.film && Math.hypot(sp.x - runtime.player.x, sp.z - runtime.player.z) < 3
+      const awake = game.done.includes(sp.site.id) && game.unlock?.id !== sp.site.id && !inShot
       const found = game.hearts.includes(sp.key)
-      const k = (st.current.k[i] = THREE.MathUtils.damp(st.current.k[i], awake ? 1 : 0, 6, dt))
+      const k = (st.current.k[i] = THREE.MathUtils.damp(st.current.k[i], awake ? 1 : 0, inShot ? 14 : 6, dt))
       const y = heightAt(sp.x, sp.z)
       if (found) {
         dummy.position.set(sp.x, y + 1.05, sp.z)

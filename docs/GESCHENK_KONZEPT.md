@@ -423,3 +423,62 @@ Personen, Pflanzen, Bäume, Wohnung; Konsole leer; höchstens 116 Zeichenaufrufe
 - Valle: Haare, Bart, Brille, Kleidung?
 - Kommen Berlin und Leipzig noch dazu?
 
+
+## 20. Chronologie, Filmszenen, „Zusammen“ und Zürichberg (Stand 13.12.2026)
+
+**Reihenfolge wie im echten Jahr** (`data/unsere-insel/2026.json`, sechs Stationen):
+1. Juni – **Am Kollersee** (erster Fahrradtag, zweites Date, Gitarre am See)
+2. Juli – **Sommer in Mannheim** (peruanisch essen, sein Balkon mit Gitarre)
+3. September – **Botanischer Garten** (rote Blüte, Kois, Tropenhaus)
+4. Oktober – **Bagelfrühstück** am Marktplatz (Besuch von Nick und Anni, Bagels, Pfeffermühle)
+5. November – **München** (Zug, Kakao, Tanzen, Joscha, Hotel, Pasta zu Hause)
+6. Dezember – **Zürich** (Markt, Freunde, Gasse, drei Erinnerungen am See, Zürichberg, goldener Anruf, Advent)
+
+Die Erinnerungen einer Station werden **der Reihe nach** abgegangen (Reihenfolge der Liste in der Datei).
+Der Weg von Station 1 zu Station 2 führt über die Holzbrücke am Fluss. Der Marktplatz ist ein Spielort,
+kein behaupteter echter Ort. **Offen:** Eine Station „Kennenlernen / erstes Date“ fehlt, weil ich dazu nichts weiß.
+
+**Dialoge**: deutlich länger und nah an Annas Wortlaut. Jede Zeile kann zusätzlich tragen:
+`"bild"` (Kamera: `sie`, `er`, `beide`, `ort`, `weit`, `aussicht`), `"sie"` / `"er"` (was die Figuren dabei tun:
+`gitarre`, `tanzen`, `kuss`, `umarmen`, `trinken`, `telefon`, `zeigen`, `sitzen`, `hand`, `klatschen`, `schnuppern`, `freude`),
+`"antworten"` (Clemens wählt, Anna reagiert). Leute haben je drei Gespräche (`personen[].gespraeche`), Anna sieben
+freie (`spiel.gespraeche`, erst nach der passenden Station).
+
+**Filmszenen** (`film()` in `actions.ts`, Kamera in `CameraRig.tsx`): kurze Blende, schmale Kinobalken, das HUD
+verschwindet. Die Kamera schneidet je Satz: nah auf sie (über seine Schulter), auf ihn (aus ihrer Sicht), beide,
+die Sache selbst, weit von oben, oder hinter beiden in die Ferne. In Zimmern fährt die Puppenhaus-Kamera nah heran,
+Anna steht für die Szene mit im Raum. Mit „Bewegung reduzieren“ bleiben es normale Sprechblasen.
+
+**Zusammen** (Anna ansprechen → Auswahl, `ui/Together.tsx`, `together()`): Reden, Kopfstand, Etwas schenken (Level 1) ·
+Hand in Hand, Kuss (Level 2) · Umarmen, Hinsetzen (Level 3) · Tanzen (Level 4) · Selfie (Level 5).
+Hand in Hand läuft sie neben ihm her, bis er sie wieder anspricht, schwimmt oder ein Haus betritt.
+Anna bummelt jetzt auch während der Suche durchs Viertel.
+
+**Level und „Unsere Reise“**: Level-Knopf oben (Herz mit Zahl, Name, Balken) öffnet die Übersicht: Level-Leiter,
+was mit dem nächsten Level dazukommt, Zähler (Erinnerungen, versteckte Herzen, Stempel, Freunde, Schatz) und die
+Stationen als Zeitstrahl; kommende Stationen bleiben ein Geheimnis. Beim Levelaufstieg zeigt die Belohnung, was neu ist.
+
+**Kleine Dinge**: Schatztruhe neben dem Leuchtturm (hinschwimmen) – der Schlüssel liegt unter einem roten X am
+Strand, die Karte zeigt es, sobald er die Truhe entdeckt hat; drin liegt ein Gutschein (Text in `spiel.schatz`).
+Kois füttern (nachdem Anna die Seerose erklärt hat), Fahrradklingel am See, Münzfernrohr und Wegweiser in Zürich.
+Acht neue Stempel (Kuss, Hand in Hand 100 m, Kopfstand, Tanzpaar, Selfie, Gipfelglück, Koi-Freund, Schatzfinder).
+
+**Zürich**: Uferweg mit drei Erinnerungen am See, dahinter der **Zürichberg** (`berg` in `quarters.ts`, begehbar,
+oben Terrasse und Fernrohr): „Aussicht genießen“ setzt beide nebeneinander, die Kamera schaut über sie hinweg.
+
+**Knöpfe**: einheitlicher Lack-Look (Verlauf, Glanzkante, weicher Schatten); der Aktionsknopf erscheint ohne Ton.
+
+**Karte**: Wiese mit Licht und Schatten, flaches Wasser, Bäume, Berg mit Schneekuppe, Herzinsel, Häuschen in den
+Farben des Viertels, Freunde als Punkte, Truhe und X der Schatzsuche.
+
+**Offen**
+- Wie habt ihr euch kennengelernt, was war das erste Date? (für eine Station ganz am Anfang)
+- Reihenfolge und Monate bestätigen (Balkon/Peruaner im Juli, Bagelfrühstück im Oktober).
+- Alle Texte sind Entwürfe, auch die Sätze der Freunde, Zettel, Tagessätze und der Gutschein in der Truhe.
+- Ab welchem Level Kuss, Umarmen usw. freigeschaltet werden.
+
+### Nachtrag: Kamera und Leistung (13.12.2026, abends)
+- Die Filmkamera sucht sich bei gemeinsamen Aktionen, Selfie und „Hinsetzen“ selbst eine freie Blickrichtung (`blocked()` in `world.ts`, Nebenfiguren über `crowd()` in `CameraRig.tsx`); Fotos von Erinnerungen blenden sich in der Szene aus.
+- Auf der Terrasse am Zürichberg sitzen die beiden vor der Bank mit Blick über die Stadt (`onTerrace`).
+- Die Fahrradklingel am Kollersee ist die Aktion der gefundenen Fahrrad-Erinnerung („Klingeln“).
+- Gemessen (Playwright, 390×844): höchstens 145 Zeichenaufrufe und 298k Dreiecke (München, Herbst, Suche).

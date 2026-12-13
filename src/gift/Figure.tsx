@@ -7,10 +7,10 @@ import { facePatch, faceSet, type EyeState, type MouthState } from './face'
 import { ball, box, fuse, lathe, place, ring, tint, tube, withDetail, type Geo } from './geo'
 import { hairGeometry } from './hair'
 import { emoteTexture } from './shapes'
-import type { Emote, Look } from './story'
-import { toolGeometry, type ToolId } from './tools3d'
+import type { Emote, Look, SceneAct } from './story'
+import { guitarGeometry, toolGeometry, type ToolId } from './tools3d'
 
-export type Act = 'giessen' | 'schuetteln' | 'graben' | 'werfen' | 'halten' | 'ziehen' | 'freude' | 'geben' | 'pfluecken' | 'schwimmen'
+export type Act = 'giessen' | 'schuetteln' | 'graben' | 'werfen' | 'halten' | 'ziehen' | 'freude' | 'geben' | 'pfluecken' | 'schwimmen' | SceneAct
 
 /** Was eine Figur gerade tut. Wird von außen jedes Bild gesetzt (Spieler oder Bewohnerin). */
 export interface Pose {
@@ -31,11 +31,13 @@ export interface Pose {
   /** Werkzeug in der Hand */
   tool: ToolId | null
   act: Act | null
+  /** auf welcher Seite die andere Figur geht (Hand halten): -1 links, 1 rechts */
+  side: number
   /** Spitze des Werkzeugs in Weltkoordinaten (für die Angelschnur, Wassertropfen) */
   tip: THREE.Vector3
 }
 
-export const makePose = (): Pose => ({ x: 0, y: 0, z: 0, yaw: 0, speed: 0, wave: false, emote: null, visible: true, talk: false, lookAt: null, tool: null, act: null, tip: new THREE.Vector3() })
+export const makePose = (): Pose => ({ x: 0, y: 0, z: 0, yaw: 0, speed: 0, wave: false, emote: null, visible: true, talk: false, lookAt: null, tool: null, act: null, side: 1, tip: new THREE.Vector3() })
 
 const REF_SPEED = 5.6
 /** Kopfradius */
@@ -277,6 +279,7 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
   const toolMesh = useRef<THREE.Mesh>(null)
   const tipRef = useRef<THREE.Object3D>(null)
   const emote = useRef<THREE.Mesh>(null)
+  const guitar = useRef<THREE.Mesh>(null)
   const st = useRef({
     phase: 0,
     squash: 0,
@@ -298,6 +301,8 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     mouth: '' as string,
     ax: [0, 0, 0, 0] as number[],
     swim: 0,
+    flip: 0,
+    sit: 0,
   })
   const emoteMat = useMemo(() => applyCurve(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })), [])
 
@@ -307,9 +312,9 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       withDetail(lite ? 0.5 : 1, () => ({
         head: buildHead(look),
         hair: hairGeometry(look.frisur, R, look.haare, lite),
-        face: facePatch(R * 1.004, lite ? 22 : 40, lite ? 16 : 28),
-        face2: facePatch(R * 1.008, lite ? 22 : 40, lite ? 16 : 28),
-        face3: facePatch(R * 1.012, lite ? 22 : 40, lite ? 16 : 28),
+        face: facePatch(R * 1.004, lite ? 18 : 32, lite ? 12 : 22),
+        face2: facePatch(R * 1.008, lite ? 18 : 32, lite ? 12 : 22),
+        face3: facePatch(R * 1.012, lite ? 18 : 32, lite ? 12 : 22),
         torso: buildTorso(look),
         armL: buildArm(look, -1),
         armR: buildArm(look, 1),
@@ -349,10 +354,14 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     r.visible = pose.visible
     if (emote.current) emote.current.visible = false
     if (!pose.visible) return
-    r.position.set(pose.x, pose.y, pose.z)
-    // beim Schwimmen liegt die ganze Figur nach vorn im Wasser
+    // beim Schwimmen liegt die ganze Figur nach vorn im Wasser; beim Kopfstand steht sie kopf, beim Sitzen sinkt sie auf den Boden
     s.swim = THREE.MathUtils.damp(s.swim, pose.act === 'schwimmen' ? 1 : 0, 7, dt)
-    r.rotation.set(s.swim * 1.18, pose.yaw, 0, 'YXZ')
+    s.flip = THREE.MathUtils.damp(s.flip, pose.act === 'kopfstand' ? 1 : 0, 6, dt)
+    s.sit = THREE.MathUtils.damp(s.sit, pose.act === 'sitzen' ? 1 : 0, 7, dt)
+    const dance = pose.act === 'tanzen' ? Math.sin((t - s.actAt) * 3.1) * 0.55 : 0
+    r.position.set(pose.x, pose.y + (s.flip * 2.08 - s.sit * (HIP - 0.14)) * look.groesse, pose.z)
+    r.rotation.set(s.swim * 1.18 + s.flip * Math.PI, pose.yaw + dance, 0, 'YXZ')
+    if (guitar.current) guitar.current.visible = pose.act === 'gitarre'
 
     const speedNorm = Math.min(pose.speed / REF_SPEED, 1)
     const moving = pose.speed > 0.3
@@ -383,11 +392,20 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     if (act === 'giessen' || act === 'pfluecken') lean += 0.16
     if (act === 'ziehen') lean -= 0.22
     if (act === 'freude') hop = Math.abs(Math.sin(at * 7)) * 0.16 * Math.max(0, 1 - at / 1.4)
+    if (act === 'tanzen') {
+      hop = Math.abs(Math.sin(at * 6.2)) * 0.13
+      rock = 0
+    }
+    if (act === 'kuss') lean += 0.2
+    if (act === 'umarmen') lean += 0.13
+    if (act === 'schnuppern') lean += 0.4
+    if (act === 'gitarre') lean += 0.05
+    if (act === 'klatschen') hop = Math.abs(Math.sin(at * 8)) * 0.05
     if (body.current) {
       body.current.position.y = walkBob + hop
       body.current.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5)
       body.current.rotation.x = lean + rock
-      body.current.rotation.z = Math.sin(s.phase) * 0.04 * speedNorm
+      body.current.rotation.z = Math.sin(s.phase) * 0.04 * speedNorm + (act === 'tanzen' ? Math.sin(at * 6.2) * 0.13 : act === 'gitarre' ? Math.sin(at * 2.4) * 0.05 : 0)
     }
 
     // ---------------------------------------------------- Arme
@@ -447,6 +465,61 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       rz = -0.3
     } else if (act === 'pfluecken') {
       rx = -0.9
+    } else if (act === 'tanzen') {
+      lx = -2.5 + Math.sin(at * 6.2) * 0.55
+      rx = -2.5 - Math.sin(at * 6.2) * 0.55
+      lz = -0.45
+      rz = 0.45
+    } else if (act === 'kuss') {
+      lx = rx = -0.55
+      lz = 0.25
+      rz = -0.25
+    } else if (act === 'umarmen') {
+      lx = rx = -1.3 + Math.sin(at * 2.2) * 0.04
+      lz = 0.62
+      rz = -0.62
+    } else if (act === 'kopfstand') {
+      // Arme gestreckt über den Kopf: darauf steht er
+      lx = rx = -Math.PI + Math.sin(at * 5) * 0.04
+      lz = -0.2
+      rz = 0.2
+    } else if (act === 'trinken') {
+      const sip = 0.5 + 0.5 * Math.sin(at * 2.6)
+      rx = -1.5 - sip * 0.75
+      rz = -0.42
+      tilt = 0.4
+    } else if (act === 'telefon') {
+      rx = -2.55
+      rz = -0.42
+    } else if (act === 'zeigen') {
+      rx = -1.5 + Math.sin(at * 3) * 0.05
+      rz = 0.12
+    } else if (act === 'sitzen') {
+      lx = rx = -0.45
+      lz = -0.12
+      rz = 0.12
+    } else if (act === 'hand') {
+      // den Arm zur anderen Figur strecken, der andere schwingt weiter
+      if (pose.side > 0) {
+        rx = -0.12
+        rz = 0.62
+      } else {
+        lx = -0.12
+        lz = -0.62
+      }
+    } else if (act === 'klatschen') {
+      const c = Math.sin(at * 17) * 0.22
+      lx = rx = -1.25
+      lz = 0.48 + c
+      rz = -0.48 - c
+    } else if (act === 'schnuppern') {
+      lx = rx = 0.35
+    } else if (act === 'gitarre') {
+      // linke Hand am Hals der Gitarre, rechte schlägt die Saiten
+      lx = -1.05
+      lz = -0.55
+      rx = -0.82 + Math.sin(at * 9) * 0.16
+      rz = -0.5
     } else if (act === 'schwimmen') {
       // Brustschwimmen: Arme nach vorn strecken, dann zur Seite ziehen
       const ph = t * (2.6 + speedNorm * 2.4)
@@ -485,14 +558,20 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     }
 
     // ---------------------------------------------------- Beine
-    const stride = act === 'schwimmen' ? Math.sin(t * 6) * 0.3 : Math.sin(s.phase) * 0.62 * speedNorm
+    let stride = act === 'schwimmen' ? Math.sin(t * 6) * 0.3 : Math.sin(s.phase) * 0.62 * speedNorm
+    if (act === 'tanzen') stride = Math.sin(at * 6.2) * 0.32
+    if (act === 'kopfstand') stride = Math.sin(at * 4.4) * 0.42 * s.flip
+    // im Sitzen zeigen beide Beine nach vorn
+    const sitLeg = -1.42 * s.sit
     if (legL.current) {
       legL.current.rotation.x = -stride
       legL.current.position.y = HIP + Math.max(0, Math.cos(s.phase)) * 0.05 * speedNorm
+      if (s.sit > 0.01) legL.current.rotation.x = sitLeg - 0.06
     }
     if (legR.current) {
       legR.current.rotation.x = stride
       legR.current.position.y = HIP + Math.max(0, -Math.cos(s.phase)) * 0.05 * speedNorm
+      if (s.sit > 0.01) legR.current.rotation.x = sitLeg + 0.06
     }
 
     // ---------------------------------------------------- Kopf: anschauen oder umschauen
@@ -516,6 +595,11 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     if (act === 'giessen' || act === 'graben' || act === 'pfluecken') headPitch = 0.3
     if (act === 'freude' || act === 'ziehen') headPitch = -0.18
     if (act === 'schwimmen') headPitch = -0.95
+    if (act === 'kuss') headPitch = 0.12
+    if (act === 'schnuppern') headPitch = 0.3
+    if (act === 'trinken') headPitch = -0.1 - 0.12 * (0.5 + 0.5 * Math.sin(at * 2.6))
+    if (act === 'tanzen') headYaw = Math.sin(at * 3.1) * 0.3
+    if (act === 'gitarre') headYaw = Math.sin(at * 1.2) * 0.2
     if (head.current) {
       head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, headYaw, 6, dt)
       head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, headPitch - lean * 0.6, 8, dt)
@@ -536,6 +620,18 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     } else if (act === 'ziehen' || act === 'werfen') {
       eyes = eyes === 'zu' ? 'zu' : 'gross'
       mouth = 'oh'
+    } else if (act === 'kuss' || act === 'schnuppern') {
+      eyes = 'zu'
+      mouth = 'laecheln'
+    } else if (act === 'umarmen') {
+      eyes = 'froh'
+    } else if (act === 'tanzen' || act === 'kopfstand' || act === 'klatschen') {
+      eyes = 'froh'
+      mouth = 'grinsen'
+    } else if (act === 'gitarre' && !pose.emote) {
+      mouth = Math.sin(t * 7) > 0 ? 'offen' : 'laecheln'
+    } else if (act === 'telefon') {
+      eyes = eyes === 'zu' ? 'zu' : 'gross'
     }
     if (pose.wave && !pose.emote) mouth = 'offen'
     if (pose.talk) mouth = Math.sin(t * 19) > -0.1 ? 'offen' : mouth === 'grinsen' ? 'grinsen' : 'laecheln'
@@ -578,6 +674,7 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
          <group position-y={LEG}>
           <mesh geometry={geo.torso} material={mats.solid} castShadow={shadow} />
           {geo.scarf && mats.scarf && <mesh geometry={geo.scarf} material={mats.scarf} castShadow={shadow} />}
+          {!lite && <mesh ref={guitar} geometry={guitarGeometry()} material={mats.solid} position={[0.04, 0.8, 0.3]} rotation={[0.12, 0, 0.95]} visible={false} castShadow />}
           <group ref={head} position-y={NECK}>
             <group position-y={HEAD_Y - 0.02} scale={[0.95, 0.98, 0.93]}>
               <mesh geometry={geo.head} material={mats.solid} castShadow={shadow} />
@@ -588,10 +685,10 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
             </group>
           </group>
           <group ref={armL} position={[-0.3 * wide, SHOULDER, 0]}>
-            <mesh geometry={geo.armL} material={mats.solid} castShadow={shadow} />
+            <mesh geometry={geo.armL} material={mats.solid} />
           </group>
           <group ref={armR} position={[0.3 * wide, SHOULDER, 0]}>
-            <mesh geometry={geo.armR} material={mats.solid} castShadow={shadow} />
+            <mesh geometry={geo.armR} material={mats.solid} />
             <group ref={toolRef} position={[0, -0.47, 0.02]} visible={false}>
               <mesh ref={toolMesh} material={mats.solid} castShadow />
               <object3D ref={tipRef} />

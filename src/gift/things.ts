@@ -120,4 +120,12 @@ export const STAMPS: Stamp[] = [
   { id: 'baumpate', name: 'Baumpate', text: 'Einen Baum im botanischen Garten gepflanzt', icon: 'baum', ok: (s) => c(s, 'baumpflanzen') >= 1 },
   { id: 'leute4', name: 'Gute Gesellschaft', text: 'Mit vier Freunden auf der Insel geredet', icon: 'geschenk', ok: (s) => c(s, 'leute') >= 4 },
   { id: 'schenk5', name: 'Aufmerksam', text: '{anna} fünfmal etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 5 },
+  { id: 'kuss1', name: 'Kribbeln im Bauch', text: '{anna} einen Kuss gegeben', icon: 'kuss', ok: (s) => c(s, 'kuss') >= 1 },
+  { id: 'hand100', name: 'Hand in Hand', text: '100 Meter Hand in Hand gegangen', icon: 'hand', ok: (s) => c(s, 'handmeter') >= 100 },
+  { id: 'kopfstand', name: 'Kopfüber', text: 'Einen Kopfstand für {anna} gemacht', icon: 'kopfstand', ok: (s) => c(s, 'kopfstand') >= 1 },
+  { id: 'duotanz', name: 'Tanzpaar', text: 'Mit {anna} getanzt, einfach so', icon: 'note', ok: (s) => c(s, 'duotanz') >= 1 },
+  { id: 'selfie', name: 'Bitte lächeln', text: 'Ein Selfie zu zweit gemacht', icon: 'kamera', ok: (s) => c(s, 'selfie') >= 1 },
+  { id: 'aussicht', name: 'Gipfelglück', text: 'Oben auf dem Zürichberg die Aussicht genossen', icon: 'berg', ok: (s) => c(s, 'aussicht') >= 1 },
+  { id: 'koi', name: 'Koi-Freund', text: 'Die Kois im botanischen Garten gefüttert', icon: 'fisch:goldfisch', ok: (s) => c(s, 'koi') >= 1 },
+  { id: 'schatz', name: 'Schatzfinder', text: 'Die Truhe am Leuchtturm geöffnet', icon: 'schatz', ok: (s) => c(s, 'schatz') >= 1 },
 ]

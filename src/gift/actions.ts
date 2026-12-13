@@ -1,14 +1,15 @@
-import { chime, pop, sparkle } from '../audio/sound'
+import { chime, pop, shutter, sparkle } from '../audio/sound'
 import { HOME } from './config'
+import type { Act } from './Figure'
 import { canFish, cast, line, pull } from './fishing'
 import { groveKey } from './Garden'
-import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, startAct, toast, today } from './inventory'
+import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
 import { pour, rustle, thud } from './sounds'
 import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
-import { busy, currentChapter, foundIn, levelInfo, searchChapter, useGift, type Page } from './store'
+import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type DuoId, type Page } from './store'
 import { THINGS } from './things'
-import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, holeSpots, memorySpots, plantSpots, plots, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
+import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -61,7 +62,7 @@ export function interactables(): Interactable[] {
   // im Wasser gibt es nichts zu tun außer schwimmen
   if (runtime.swimming) return []
   const list: Interactable[] = [
-    { id: 'anna', label: 'Reden', x: a.x, z: a.z, h: 2.1, r: 0.55, stand: towards(a, p, 1.55) },
+    { id: 'anna', label: annaLabel(s), x: a.x, z: a.z, h: 2.1, r: 0.55, stand: towards(a, p, 1.55) },
     { id: 'door', label: 'Reingehen', x: DOOR.x, z: DOOR.z, h: 2.4, r: 0.7, stand: DOOR_STAND },
   ]
   for (const site of sites) {
@@ -78,8 +79,14 @@ export function interactables(): Interactable[] {
   }
   // botanischer Garten: Pflanzen anschauen, Bäume pflanzen und gießen
   for (const pl of plantSpots) {
-    if (s.done.includes(pl.site.id) && Math.abs(pl.x - p.x) < 9 && Math.abs(pl.z - p.z) < 9) list.push({ id: 'pflanze:' + pl.id, label: 'Was wächst hier?', x: pl.x, z: pl.z, h: 1.4, r: 0.8, stand: towards(pl, p, pl.id === 'seerose' ? 3.3 : 1.7) })
+    if (!s.done.includes(pl.site.id) || Math.abs(pl.x - p.x) > 9 || Math.abs(pl.z - p.z) > 9) continue
+    // am Teich: erst die Seerosen anschauen, danach kann er die Kois füttern
+    const feed = pl.id === 'seerose' && s.notes.includes('p:seerose')
+    list.push({ id: (feed ? 'koi:' : 'pflanze:') + pl.id, label: feed ? 'Kois füttern' : 'Was wächst hier?', x: pl.x, z: pl.z, h: 1.4, r: 0.8, stand: towards(pl, p, pl.id === 'seerose' ? 3.3 : 1.7) })
   }
+  // kleine Extras: Schatztruhe am Leuchtturm, das X im Sand
+  if (Math.abs(TREASURE.chest.x - p.x) < 9 && Math.abs(TREASURE.chest.z - p.z) < 9) list.push({ id: 'truhe', label: s.notes.includes('schatz') ? 'Truhe ansehen' : 'Truhe öffnen', x: TREASURE.chest.x, z: TREASURE.chest.z, h: 0.9, r: 0.6, stand: towards(TREASURE.chest, p, 1.35) })
+  if (!s.notes.includes('schluessel') && Math.abs(TREASURE.mark.x - p.x) < 7 && Math.abs(TREASURE.mark.z - p.z) < 7) list.push({ id: 'kreuz', label: 'Beim X graben', x: TREASURE.mark.x, z: TREASURE.mark.z, h: 0.4, r: 0.6, stand: towards(TREASURE.mark, p, 0.95) })
   for (const h of holeSpots) {
     if (!s.done.includes(h.site.id)) continue
     const stage = plotStage(s.plots[groveKey(h.id)])
@@ -111,6 +118,17 @@ export function interactables(): Interactable[] {
   return list
 }
 
+/** die Fahrräder am See */
+
+/** Was auf dem Knopf steht, wenn er bei Anna steht */
+function annaLabel(s = useGift.getState()) {
+  if (runtime.handInHand) return 'Hand loslassen'
+  if (s.stage === 'intro') return 'Reden'
+  const ch = currentChapter(s)
+  if (s.stage === 'weg' && ch && runtime.anna.arrived && dist(runtime.anna, siteById.get(ch.id)!.wait) < 2.5) return 'Zuhören'
+  return `${spiel.anna.name} ansprechen`
+}
+
 function towards(from: Vec, to: Vec, d: number): Vec {
   const dx = to.x - from.x
   const dz = to.z - from.z
@@ -127,6 +145,9 @@ export function interact(id: string) {
   if (runtime.act) return
   if (id === 'anna') return talkToAnna()
   if (id.startsWith('npc:')) return talkToPerson(id.slice(4))
+  if (id.startsWith('koi:')) return feedKois(id.slice(4))
+  if (id === 'truhe') return openChest()
+  if (id === 'kreuz') return digKey()
   if (id.startsWith('pflanze:')) {
     const pl = plantSpots.find((x) => x.id === id.slice(8))
     return pl && lookAtPlant(pl)
@@ -164,8 +185,18 @@ export function interact(id: string) {
 // ---------------------------------------------------------------- Sprechen
 
 function toPages(lines: Line[]): Page[] {
-  return lines.flatMap((l) => splitText(l.text).map((text, i, all) => ({ wer: l.wer, text, gefuehl: i === all.length - 1 ? l.gefuehl : undefined })))
+  return lines.flatMap((l) => {
+    const parts = splitText(l.text)
+    return parts.map((text, i): Page => {
+      const last = i === parts.length - 1
+      const page: Page = { wer: l.wer, text, gefuehl: last ? l.gefuehl : undefined, bild: l.bild, sie: l.sie, er: l.er }
+      // Clemens darf antworten: die Reaktion kommt von derselben Person
+      if (last && l.antworten) page.choices = l.antworten.map((a) => ({ text: a.text, reply: toPages([{ wer: l.wer, text: a.reaktion, gefuehl: a.gefuehl }]) }))
+      return page
+    })
+  })
 }
+const annaSays = (text: string, gefuehl?: Line['gefuehl']) => toPages([{ wer: 'anna', text, gefuehl }])
 
 export function say(pages: Page[], focus: { x: number; z: number; h: number } | null, onEnd?: () => void) {
   if (!pages.length) return onEnd?.()
@@ -176,37 +207,304 @@ export function say(pages: Page[], focus: { x: number; z: number; h: number } | 
 
 const annaFocus = () => ({ x: runtime.anna.x, z: runtime.anna.z, h: 2 })
 
+/** der Reihe nach durch eine Liste von Sätzen: jedes Mal der nächste */
+function nextOf(key: string, list: string[]) {
+  const s = useGift.getState()
+  const n = s.counts['z:' + key] ?? 0
+  useGift.setState({ counts: { ...s.counts, ['z:' + key]: n + 1 } })
+  return list[n % list.length]
+}
+
+// ---------------------------------------------------------------- Filmszenen
+
+interface FilmOpts {
+  /** Anna stellt sich dazu (Standard: ja) */
+  anna?: boolean
+  /** beide schauen in diese Richtung in die Ferne */
+  view?: number | null
+  selfie?: boolean
+}
+
+/** Wo sich Anna für eine Szene hinstellt: neben die Sache, ihm zugewandt */
+function annaMark(spot: Vec, view: number | null, gap = 0.84): Vec {
+  const p = runtime.player
+  if (view !== null) return { x: p.x + Math.cos(view) * gap, z: p.z - Math.sin(view) * gap }
+  const dx = p.x - spot.x
+  const dz = p.z - spot.z
+  const l = Math.hypot(dx, dz) || 1
+  let best: Vec = { x: spot.x, z: spot.z }
+  let bestScore = -Infinity
+  for (const sg of [1, -1]) {
+    const c = Math.cos(1.25 * sg)
+    const sn = Math.sin(1.25 * sg)
+    const want = { x: spot.x + ((dx * c - dz * sn) / l) * 1.4, z: spot.z + ((dx * sn + dz * c) / l) * 1.4 }
+    const at = { ...want }
+    resolvePosition(at, 0.4, (id) => useGift.getState().done.includes(id))
+    // lieber dort, wo nichts im Weg steht und niemand anderes steht
+    let score = -dist(at, want) * 3
+    for (const n of Object.values(runtime.npcs)) if (n.shown) score -= Math.max(0, 1.3 - dist(n, at)) * 4
+    score -= Math.max(0, 1.1 - dist(at, p)) * 6
+    if (score > bestScore) {
+      bestScore = score
+      best = at
+    }
+  }
+  return best
+}
+
+/**
+ * Eine Szene wie ein kleiner Film: kurze Blende, dann rückt die Kamera nah heran und wechselt je Satz
+ * die Einstellung (auf sie, auf ihn, auf beide, auf den Ort). Anna stellt sich dazu.
+ */
+export function film(pages: Page[], spot: { x: number; z: number; h: number }, opts: FilmOpts = {}, onEnd?: () => void) {
+  if (!pages.length) return onEnd?.()
+  const s = useGift.getState()
+  if (s.settings.reducedMotion) return say(pages, spot, onEnd)
+  runtime.target = null
+  runtime.pending = null
+  useGift.setState({ fade: true })
+  window.setTimeout(() => {
+    const indoor = useGift.getState().scene === 'home'
+    const p = runtime.player
+    const view = opts.view ?? null
+    // er steht gut vor der Sache oder vor dem, mit dem er spricht
+    if (view === null) {
+      const d = dist(p, spot)
+      const want = opts.anna === false ? 1.7 : 1.55
+      if (d < 1.25 || d > want + 0.5) {
+        const at = towards(spot, d > 0.05 ? p : { x: spot.x, z: spot.z + 1 }, want)
+        resolvePosition(at, 0.45, (id) => useGift.getState().done.includes(id))
+        p.x = at.x
+        p.z = at.z
+      }
+    }
+    // Anna stellt sich dazu
+    if (opts.anna !== false) runtime.annaPlace = annaMark(spot, view, opts.selfie ? 0.56 : 0.84)
+    runtime.handInHand = false
+    runtime.film = { spot, indoor, view, selfie: !!opts.selfie }
+    useGift.setState({ film: true })
+    say(pages, spot, () => {
+      runtime.film = null
+      useGift.setState({ film: false })
+      onEnd?.()
+    })
+    window.setTimeout(() => useGift.setState({ fade: false }), 150)
+  }, 210)
+}
+
+/** beide setzen sich und schauen in die Ferne (vom Berg, am Strand …) */
+function viewScene(lines: Line[], onEnd?: () => void, toward?: Vec, seat?: Vec) {
+  const p = runtime.player
+  if (seat) p.set(seat.x, p.y, seat.z)
+  // ohne Ziel: aufs Meer hinaus
+  const to = toward ?? { x: p.x * 2, z: p.z * 2 }
+  let yaw = Math.atan2(to.x - p.x, to.z - p.z)
+  if (!toward) {
+    // … aber nur, wenn dort nichts die Sicht verstellt
+    let best = Infinity
+    for (const d of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+      const y = yaw + d
+      const sx = Math.sin(y)
+      const sz = Math.cos(y)
+      let sc = blocked(p.x - sx * 5.4, p.z - sz * 5.4, p.x + sx * 9, p.z + sz * 9) * 10 + Math.abs(d)
+      // nicht gegen eine Hauswand schauen
+      for (const site of sites) {
+        const hx = site.x - p.x
+        const hz = site.z - p.z
+        const hd = Math.hypot(hx, hz)
+        if (hd < 16 && (hx * sx + hz * sz) / (hd || 1) > 0.7) sc += 25
+      }
+      if (sc < best) {
+        best = sc
+        yaw = y
+      }
+    }
+  }
+  const ux = Math.sin(yaw)
+  const uz = Math.cos(yaw)
+  film(toPages(lines), { x: p.x + ux * 16, z: p.z + uz * 16, h: 1 }, { view: yaw }, onEnd)
+}
+/** vom Berg aus: über das Viertel hinweg zum Wasser */
+const overTown = (m: MemorySpot) => fromSite(m.site, 1.5, -2.5)
+/** der Platz auf der Terrasse: vor der Bank, frei zum Geländer */
+const onTerrace = (m: MemorySpot) => fromSite(m.site, 18.8, -2.6)
+
+// ---------------------------------------------------------------- Anna
+
 function talkToAnna() {
   const s = useGift.getState()
+  if (runtime.handInHand) return letGo(true)
   if (s.stage === 'intro') {
-    return say(toPages(spiel.intro), annaFocus(), () => useGift.setState({ stage: 'brief' }))
+    return film(toPages(spiel.intro), { ...annaFocus(), h: 2 }, { anna: false }, () => useGift.setState({ stage: 'brief' }))
   }
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch) {
     const site = siteById.get(ch.id)!
     if (runtime.anna.arrived && dist(runtime.anna, site.wait) < 2.5) return chapterTalk(ch, site)
-    if (offerToolGift()) return
-    const line = spiel.unterwegs[Math.floor(Math.random() * spiel.unterwegs.length)]
-    return say(toPages([{ wer: 'anna', text: line, gefuehl: 'note' }]), annaFocus())
   }
   // steht noch ein Geschenk aus?
   if (offerToolGift()) return
+  pop(1.3)
+  useGift.setState({ duoOpen: true })
+}
+
+/** „Reden“: je nach Lage ein Hinweis zur Mission oder ein freies Gespräch */
+function talkFree() {
+  const s = useGift.getState()
+  const ch = currentChapter(s)
+  if (s.stage === 'weg' && ch) return say(annaSays(nextOf('unterwegs', spiel.unterwegs), 'note'), annaFocus())
   const search = searchChapter(s)
   if (s.stage === 'suche' && search) {
     const left = memorySpots.filter((m) => m.site.id === search.id && !s.hearts.includes(m.key))
+    const next = left[0]
     const onlyInside = left.length > 0 && left.every((m) => m.inside)
     const onlyHome = left.length > 0 && left.every((m) => m.home)
-    const text = onlyHome ? spiel.suche.zuhause : onlyInside ? spiel.suche.drinnen : spiel.suche.draussen[Math.floor(Math.random() * spiel.suche.draussen.length)]
-    return say(toPages([{ wer: 'anna', text, gefuehl: 'note' }]), annaFocus())
+    const text = onlyHome ? spiel.suche.zuhause : onlyInside ? spiel.suche.drinnen : next && !next.inside ? `Als Nächstes: ${next.mem.titel}. Die Herzen zeigen dir den Weg.` : nextOf('suche', spiel.suche.draussen)
+    return say(annaSays(text, 'note'), annaFocus())
   }
-  // freies Gespräch: jeden Tag ein neuer Satz
+  // freies Gespräch: abwechselnd ein längeres über eine Station, die er schon kennt, und der Satz des Tages
+  const open = spiel.gespraeche.filter((g) => s.done.includes(g.ab))
+  const n = s.counts['z:frei'] ?? 0
+  useGift.setState({ counts: { ...s.counts, 'z:frei': n + 1 } })
+  if (open.length && n % 3 !== 2) return film(toPages(open[(n - Math.floor(n / 3)) % open.length].zeilen), annaFocus(), { anna: false })
   let { date, idx } = s.daily
   if (date !== today()) {
     idx = (idx + 1) % spiel.tagessaetze.length
     date = today()
     useGift.setState({ daily: { date, idx } })
   }
-  say(toPages([{ wer: 'anna', text: spiel.tagessaetze[Math.max(0, idx)], gefuehl: 'herz' }]), annaFocus())
+  film(annaSays(spiel.tagessaetze[Math.max(0, idx)], 'herz'), annaFocus(), { anna: false })
+}
+
+/** Hand loslassen */
+function letGo(sayIt: boolean) {
+  if (!runtime.handInHand) return
+  runtime.handInHand = false
+  if (sayIt) say(annaSays(nextOf('handEnde', spiel.zusammen.handEnde), 'herz'), annaFocus())
+}
+
+/** Anna kommt heran, dann läuft `run`; `done` gibt die Steuerung wieder frei */
+function duoStart(id: string, gap: number, run: (done: () => void) => void) {
+  useGift.setState({ duoOpen: false, duo: id })
+  runtime.handInHand = false
+  runtime.target = null
+  runtime.duo = {
+    dist: gap,
+    since: performance.now(),
+    arrived: false,
+    onArrive: () =>
+      run(() => {
+        runtime.duo = null
+        runtime.annaAct = null
+        useGift.setState({ duo: null })
+      }),
+  }
+}
+function both(er: Act, sie: Act, ms: number) {
+  const until = performance.now() + ms
+  runtime.act = { kind: er, until }
+  runtime.faceTo = { x: runtime.anna.x, z: runtime.anna.z }
+  runtime.annaAct = { kind: sie, until }
+}
+const between = () => ({ x: (runtime.anna.x + runtime.player.x) / 2, z: (runtime.anna.z + runtime.player.z) / 2 })
+/** danach sagt Anna etwas dazu, die Kamera ganz nah */
+const afterDuo = (text: string, gefuehl: Line['gefuehl'], counter: string) => {
+  bump(counter)
+  film(annaSays(text, gefuehl), annaFocus(), { anna: false })
+}
+
+/** Auswahl „Zusammen“: was die beiden miteinander tun */
+export function together(id: DuoId) {
+  const s = useGift.getState()
+  const lv = levelInfo(s.done.length, s.hearts.length).level
+  const def = DUO.find((d) => d.id === id)
+  if (!def || def.level > lv) return
+  pop(1.3)
+  if (id === 'reden') {
+    useGift.setState({ duoOpen: false })
+    return talkFree()
+  }
+  if (id === 'schenken') return useGift.setState({ duoOpen: false, bagOpen: true })
+  if (id === 'hand') {
+    useGift.setState({ duoOpen: false })
+    runtime.handInHand = true
+    chime([659.3, 784, 987.8], 0.09, 0.09)
+    bump('hand')
+    return toast(nextOf('hand', spiel.zusammen.hand), 'herz')
+  }
+  if (id === 'sitzen') {
+    useGift.setState({ duoOpen: false })
+    return viewScene(spiel.zusammen.sitzen, () => bump('sitzen'))
+  }
+  if (id === 'selfie') {
+    useGift.setState({ duoOpen: false })
+    const at = between()
+    window.setTimeout(() => {
+      shutter()
+      useGift.setState((st) => ({ flash: st.flash + 1 }))
+    }, 1250)
+    // die beiden drehen sich dorthin, wo vor ihnen Platz für die Kamera ist
+    let view = runtime.camYaw + Math.PI
+    let best = Infinity
+    for (const d of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, Math.PI]) {
+      const y = runtime.camYaw + Math.PI + d
+      const sc = blocked(at.x + Math.sin(y) * 3.7, at.z + Math.cos(y) * 3.7, at.x, at.z) * 10 + Math.abs(d)
+      if (sc < best) {
+        best = sc
+        view = y
+      }
+    }
+    return film(toPages([{ wer: 'anna', text: nextOf('selfie', spiel.zusammen.selfie), gefuehl: 'lachen', er: 'freude' }]), { ...at, h: 1.6 }, { anna: true, view, selfie: true }, () => bump('selfie'))
+  }
+  if (id === 'kuss')
+    return duoStart(id, 0.74, (done) => {
+      both('kuss', 'kuss', 1500)
+      const at = between()
+      window.setTimeout(() => {
+        chime([784, 987.8, 1318.5], 0.1, 0.1)
+        runtime.fx.push({ kind: 'funkeln', x: at.x, y: 2.1, z: at.z, n: 9, color: 0xff6f8f })
+      }, 450)
+      window.setTimeout(() => {
+        done()
+        afterDuo(nextOf('kuss', spiel.zusammen.kuss), 'rot', 'kuss')
+      }, 1600)
+    })
+  if (id === 'umarmen')
+    return duoStart(id, 0.66, (done) => {
+      both('umarmen', 'umarmen', 2300)
+      chime([523.3, 659.3, 784], 0.14, 0.08)
+      window.setTimeout(() => {
+        done()
+        afterDuo(nextOf('umarmen', spiel.zusammen.umarmen), 'herz', 'umarmen')
+      }, 2400)
+    })
+  if (id === 'tanzen')
+    return duoStart(id, 1.3, (done) => {
+      both('tanzen', 'tanzen', 4400)
+      const tune = [523.3, 659.3, 784, 659.3, 880, 784, 659.3, 784, 1046.5, 880, 784, 659.3]
+      chime(tune, 0.3, 0.08, 'triangle')
+      const at = between()
+      for (let i = 0; i < 4; i++) window.setTimeout(() => runtime.fx.push({ kind: 'funkeln', x: at.x, y: 2.2, z: at.z, n: 5 }), 400 + i * 1000)
+      window.setTimeout(() => {
+        done()
+        afterDuo(nextOf('tanzen', spiel.zusammen.tanzen), 'note', 'duotanz')
+      }, 4500)
+    })
+  if (id === 'kopfstand')
+    return duoStart(id, 1.5, (done) => {
+      both('kopfstand', 'klatschen', 3200)
+      const n = useGift.getState().counts['z:kopfstand'] ?? 0
+      // jedes dritte Mal macht sie es nach
+      const too = n % 3 === 2
+      if (too) window.setTimeout(() => both('klatschen', 'kopfstand', 2600), 3300)
+      window.setTimeout(
+        () => {
+          done()
+          afterDuo(nextOf('kopfstand', spiel.zusammen.kopfstand), 'lachen', 'kopfstand')
+        },
+        too ? 6000 : 3300,
+      )
+    })
 }
 
 function chapterTalk(ch: Chapter, site: Site) {
@@ -221,7 +519,7 @@ function chapterTalk(ch: Chapter, site: Site) {
       choices: ch.frage.antworten.map((a) => ({ text: a.text, reply: toPages([{ wer: 'anna', text: a.reaktion, gefuehl: a.gefuehl }]) })),
     })
   }
-  say(pages, annaFocus(), () => unlockChapter(ch, site))
+  film(pages, { x: site.x, z: site.z, h: site.height }, { anna: false }, () => unlockChapter(ch, site))
 }
 
 function lookAtSite(site: Site) {
@@ -241,6 +539,8 @@ const NUMBERS = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sie
 const GAME_LABEL: Record<GameKind, string> = { gitarre: 'Gitarre spielen', bagel: 'Bagel machen', kakao: 'Kakao trinken', mahlen: 'Pfeffer mahlen', tanzen: 'Tanzen' }
 function memoryLabel(m: MemorySpot, hearts: string[], fresh: string) {
   if (!hearts.includes(m.key)) return fresh
+  if (m.mem.extra === 'aussicht') return 'Aussicht genießen'
+  if (m.mem.extra === 'klingel') return 'Klingeln'
   return m.mem.spiel ? GAME_LABEL[m.mem.spiel] : 'Anschauen'
 }
 
@@ -251,30 +551,35 @@ function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | n
       kind,
       onDone: (result) => {
         useGift.setState({ game: null })
-        let text = spiel[kind].fertig as string | string[]
+        let text = spiel[kind].fertig
         if (kind === 'bagel') {
           const b = spiel.bagel
           const likeThen = !!result && ['Frischkäse', 'Lachs', 'Granatapfel'].every((x) => result.includes(x))
-          text = likeThen ? b.wieDamals : b.fertig[Math.floor(Math.random() * b.fertig.length)]
+          text = [likeThen ? b.wieDamals : nextOf('bagel', b.fertig)]
           addItem('bagel')
           bump('bagel')
         } else bump(kind)
         chime([659.3, 880, 1174.7], 0.1, 0.1)
-        say(toPages([{ wer: 'anna', text: text as string, gefuehl: kind === 'tanzen' || kind === 'mahlen' ? 'lachen' : 'herz' }]), focus, onEnd)
+        const mood = kind === 'tanzen' || kind === 'mahlen' ? 'lachen' : 'herz'
+        const pages = toPages(text.map((t, i) => ({ wer: 'anna', text: t, gefuehl: i === 0 ? mood : undefined, bild: i === 0 ? 'sie' : 'beide' }) as Line))
+        if (focus && runtime.film === null && dist(runtime.anna, focus) < 4 && useGift.getState().scene === 'island') film(pages, focus, { anna: false }, onEnd)
+        else say(pages, focus, onEnd)
       },
     },
   })
 }
 
-/** Eine Erinnerung im Viertel oder im Haus: erst Annas Sätze, dann (falls dabei) ein kleines Spiel, dann die Fotos */
+/** Eine Erinnerung im Viertel oder im Haus: erst die Szene mit Anna, dann (falls dabei) ein kleines Spiel oder die Aussicht, dann die Fotos */
 function openMemory(m: MemorySpot) {
   const s = useGift.getState()
   const first = !s.hearts.includes(m.key)
   const at = m.inside ? roomSpot(m) : m
   const focus = { x: at.x, z: at.z, h: 1.5 }
   const kind = m.mem.spiel
-  // schon gefunden: das Spiel geht jederzeit wieder (Bagels machen, Gitarre spielen …)
+  // schon gefunden: das Spiel geht jederzeit wieder (Bagels machen, Gitarre spielen …), die Aussicht auch
   if (!first && kind) return playGame(kind, focus)
+  if (!first && m.mem.extra === 'aussicht') return viewScene(spiel.aussicht, undefined, overTown(m), onTerrace(m))
+  if (!first && m.mem.extra === 'klingel') return ringBell(m)
   const pages = toPages(m.mem.text)
   if (pages[0]) pages[0].tag = `${m.site.chapter.ort} · ${m.mem.titel}`
   if (first) {
@@ -282,7 +587,21 @@ function openMemory(m: MemorySpot) {
     runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.2, z: at.z, n: 12 })
   }
   const photos = () => showPhotos(m.mem.fotos, () => first && foundMemory(m))
-  say(pages, focus, () => (kind ? playGame(kind, focus, photos) : photos()))
+  const after = () => {
+    if (kind) return playGame(kind, focus, photos)
+    if (m.mem.extra === 'aussicht')
+      return viewScene(
+        spiel.aussicht,
+        () => {
+          bump('aussicht')
+          photos()
+        },
+        overTown(m),
+        onTerrace(m),
+      )
+    photos()
+  }
+  film(pages, focus, {}, after)
 }
 
 // ---------------------------------------------------------------- Leute, Pflanzen, Bäume
@@ -293,11 +612,74 @@ function talkToPerson(id: string) {
   if (!p || !at) return
   const s = useGift.getState()
   const n = s.counts['rede:' + id] ?? 0
-  const text = p.saetze[n % p.saetze.length]
   useGift.setState({ counts: { ...s.counts, ['rede:' + id]: n + 1 } })
-  say(toPages([{ wer: id, text, gefuehl: n % 3 === 0 ? 'lachen' : undefined }]), { x: at.x, z: at.z, h: 2 }, () => {
+  // jedes Antippen führt das nächste Gespräch: mehrere Sätze, manchmal mit einer Frage an ihn
+  film(toPages(p.gespraeche[n % p.gespraeche.length]), { x: at.x, z: at.z, h: 2 }, { anna: false }, () => {
     if (n === 0) bump('leute')
   })
+}
+
+/** Kois füttern: er wirft Futter, das Wasser spritzt, Anna freut sich (wenn sie in der Nähe ist) */
+function feedKois(id: string) {
+  const pl = plantSpots.find((x) => x.id === id)
+  if (!pl) return
+  startAct('werfen', 900, pl)
+  window.setTimeout(() => {
+    for (let i = 0; i < 3; i++) window.setTimeout(() => runtime.fx.push({ kind: 'spritzer', x: pl.x + (Math.random() - 0.5) * 2, y: 0.1, z: pl.z + (Math.random() - 0.5) * 2, n: 5 }), i * 260)
+    pop(1.6)
+    bump('koi')
+    const near = dist(runtime.anna, runtime.player) < 9
+    window.setTimeout(() => (near && !busy() ? say(annaSays(nextOf('koi', spiel.garten.koi), 'lachen'), annaFocus()) : toast('Die Kois kommen angeschwommen!', 'welle')), 750)
+  }, 520)
+}
+
+/** Fahrradklingel am See */
+function ringBell(at: Vec) {
+  chime([1568, 1975.5, 1568, 1975.5], 0.11, 0.09, 'triangle')
+  startAct('pfluecken', 500, at)
+  runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.1, z: at.z, n: 8 })
+  bump('klingel')
+  if (dist(runtime.anna, runtime.player) < 9) window.setTimeout(() => !busy() && say(annaSays(nextOf('klingel', spiel.see.klingel), 'lachen'), annaFocus()), 600)
+}
+
+// ---------------------------------------------------------------- Schatzsuche
+
+function digKey() {
+  const at = TREASURE.mark
+  startAct('graben', 1300, at)
+  thud()
+  window.setTimeout(() => thud(1.2), 450)
+  runtime.fx.push({ kind: 'erde', x: at.x, y: 0.1, z: at.z, n: 8, color: 0xe6cf96 })
+  window.setTimeout(() => {
+    const st = useGift.getState()
+    if (st.notes.includes('schluessel')) return
+    useGift.setState({ notes: [...st.notes, 'schluessel'] })
+    sparkle()
+    runtime.fx.push({ kind: 'funkeln', x: at.x, y: 0.5, z: at.z, n: 10 })
+    showCard({ icon: 'schluessel', kicker: 'Im Sand gefunden', title: 'Ein goldener Schlüssel', text: spiel.schatz.schluessel })
+  }, 1050)
+}
+
+function openChest() {
+  const s = useGift.getState()
+  const at = TREASURE.chest
+  const focus = { x: at.x, z: at.z, h: 1 }
+  if (s.notes.includes('schatz')) return say([{ wer: 'erzaehler', text: spiel.schatz.offen }], focus)
+  if (!s.notes.includes('schluessel')) {
+    // jetzt weiß er, wonach er sucht: die Karte zeigt ein X
+    if (!s.notes.includes('truhe')) useGift.setState({ notes: [...s.notes, 'truhe'] })
+    return say(toPages([{ wer: 'erzaehler', text: spiel.schatz.zu }]), focus)
+  }
+  startAct('pfluecken', 900, at)
+  sparkle()
+  window.setTimeout(() => {
+    const st = useGift.getState()
+    useGift.setState({ notes: [...st.notes, 'schatz'] })
+    chime([523.3, 659.3, 784, 1046.5, 1318.5], 0.11, 0.12, 'triangle')
+    runtime.fx.push({ kind: 'funkeln', x: at.x, y: 0.9, z: at.z, n: 18 })
+    startAct('freude', 1400)
+    window.setTimeout(() => showCard({ icon: 'schatz', kicker: 'Schatz gefunden', title: spiel.schatz.titel, text: spiel.schatz.brief, onEnd: () => bump('schatz') }), 900)
+  }, 800)
 }
 
 function lookAtPlant(pl: PlantSpot) {
@@ -374,7 +756,7 @@ function foundMemory(m: MemorySpot) {
     const finish = () =>
       useGift.setState({
         stage: useGift.getState().stage === 'suche' ? (more ? 'brief' : 'frei') : useGift.getState().stage,
-        reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort} ist geschafft!`, sub: `Alle ${NUMBERS[total] ?? total} Erinnerungen gefunden.` },
+        reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort} ist geschafft!`, sub: `Alle ${NUMBERS[total] ?? total} Erinnerungen gefunden.`, neu: after > before ? duoAt(after) : undefined, station: ch.id },
       })
     showPhotos(
       ch.fotos.filter((f) => !seen.has(f.datei)),
@@ -384,7 +766,7 @@ function foundMemory(m: MemorySpot) {
   }
   useGift.setState({ hearts, heartBump: s.heartBump + 1 })
   toast(`Erinnerung ${found} von ${total} in ${ch.ort}`, 'herz')
-  if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: m.mem.titel } })
+  if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: m.mem.titel, neu: duoAt(after) } })
 }
 
 /** Bilder an der Wand: zuhause je Ort eins, in den anderen Häusern die gefundenen Erinnerungen */
@@ -429,7 +811,7 @@ function unlockChapter(ch: Chapter, site: Site) {
       if (search) return say([{ wer: 'erzaehler', text: `${ch.ort} ist aufgewacht! Finde die ${memoriesOf(ch).length} Erinnerungen. Sie funkeln golden.` }], null)
       showPhotos(ch.fotos, () => {
         chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
-        useGift.setState({ reward: { levelUp: after > before ? spiel.levels[after] : null, text: ch.titel } })
+        useGift.setState({ reward: { levelUp: after > before ? spiel.levels[after] : null, text: ch.titel, neu: after > before ? duoAt(after) : undefined } })
       })
     },
     quick ? 1200 : 3400,
@@ -611,7 +993,7 @@ export function collectHeart(id: string) {
   const after = levelInfo(s.done.length, hearts.length).level
   chime([880, 1174.7, 1568], 0.07, 0.1)
   useGift.setState({ hearts, heartBump: s.heartBump + 1 })
-  if (after > before && !busy(s)) useGift.setState({ reward: { levelUp: spiel.levels[after], text: 'Herz gefunden' } })
+  if (after > before && !busy(s)) useGift.setState({ reward: { levelUp: spiel.levels[after], text: 'Herz gefunden', neu: duoAt(after) } })
 }
 
 // ---------------------------------------------------------------- Haus
@@ -634,6 +1016,7 @@ function swapScene(apply: () => void) {
 
 /** Ein Haus betreten: 'home' oder die Kennung eines Ortes */
 function enterRoom(room: string) {
+  runtime.handInHand = false
   const site = siteById.get(room)
   swapScene(() => {
     worldState.interior = true
@@ -667,19 +1050,9 @@ export function missionTarget(): Vec | null {
   if (s.stage === 'weg' && ch) return siteById.get(ch.id)!.stand
   const search = searchChapter(s)
   if (s.stage === 'suche' && search) {
-    // die nächste Erinnerung, die noch fehlt; liegt nur noch eine im Haus, dann zur Tür
-    let best: Vec | null = null
-    let bestD = Infinity
-    for (const m of memorySpots) {
-      if (m.site.id !== search.id || s.hearts.includes(m.key)) continue
-      const at = m.home ? DOOR_STAND : m.inside ? m.site.stand : m
-      const d = dist(at, runtime.player) + (m.home ? 2000 : m.inside ? 1000 : 0)
-      if (d < bestD) {
-        bestD = d
-        best = at
-      }
-    }
-    return best
+    // die Erinnerungen der Reihe nach, so wie es damals war; liegt die nächste im Haus, dann zur Tür
+    const m = memorySpots.find((x) => x.site.id === search.id && !s.hearts.includes(x.key))
+    return m ? (m.home ? DOOR_STAND : m.inside ? m.site.stand : m) : null
   }
   return null
 }
@@ -713,12 +1086,16 @@ export function missionHint(s = useGift.getState()): string {
     if (left.length && left.every((m) => m.zuhause)) return left.length === 1 ? 'Die letzte wartet bei uns zu Hause' : 'Der Rest wartet bei uns zu Hause'
     if (left.length && left.every((m) => m.innen || m.zuhause)) return left.every((m) => m.innen) && left.length === 1 ? 'Die letzte ist im Haus: geh durch die Tür' : 'Im Haus wartet noch etwas: geh durch die Tür'
     if (left.length === 1) return `Es fehlt noch: ${left[0].titel}`
-    return 'Folge den Herzen zum nächsten Funkeln'
+    return `Als Nächstes: ${left[0].titel}`
   }
   if (s.stage === 'weg') return s.scene === 'home' ? '' : 'Sie läuft voraus und wartet am Haus'
   if (s.stage === 'intro') return 'Tippe dorthin, wo du hinlaufen willst'
   return ''
 }
+
+/** „nach München“, aber „zum Kollersee“ */
+const ZUM: Record<string, string> = { Kollersee: 'zum Kollersee', Marktplatz: 'zum Marktplatz', 'Botanischer Garten': 'in den botanischen Garten' }
+const zuOrt = (ort: string) => ZUM[ort] ?? `nach ${ort}`
 
 export interface MissionStep {
   text: string
@@ -739,7 +1116,7 @@ export function missionSteps(s = useGift.getState()): { title: string; steps: Mi
   const arrived = s.done.includes(ch.id)
   const steps: MissionStep[] = [
     { text: `Brief von ${spiel.anna.name} lesen`, done: s.stage !== 'brief', now: s.stage === 'brief' },
-    { text: `Mit ${spiel.anna.name} nach ${ch.ort} laufen und ihr zuhören`, done: arrived, now: s.stage === 'weg' },
+    { text: `Mit ${spiel.anna.name} ${zuOrt(ch.ort)} laufen und ihr zuhören`, done: arrived, now: s.stage === 'weg' },
   ]
   if (mems.length)
     steps.push({

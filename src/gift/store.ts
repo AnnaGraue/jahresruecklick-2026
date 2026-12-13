@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from '../lib/storage'
-import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type GameKind, type Photo, type Who } from './story'
+import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type GameKind, type Photo, type SceneAct, type Shot, type Who } from './story'
 import { STAMPS } from './things'
 import type { ToolId } from './tools3d'
 import { heartSpots } from './world'
@@ -32,6 +32,10 @@ export interface Page {
   choices?: Choice[]
   /** kleine Zeile über dem Text (Datum, Ort) */
   tag?: string
+  /** Kamera, Annas und Clemens' Handlung bei diesem Satz (Filmszenen) */
+  bild?: Shot
+  sie?: SceneAct
+  er?: SceneAct
 }
 
 export interface Dialog {
@@ -93,7 +97,17 @@ interface GiftState {
   dialog: Dialog | null
   letter: Chapter | null
   photos: { list: Photo[]; index: number; onEnd?: () => void } | null
-  reward: { levelUp: string | null; text: string; sub?: string } | null
+  reward: { levelUp: string | null; text: string; sub?: string; neu?: string[]; station?: string } | null
+  /** Filmszene läuft: schwarze Balken oben und unten */
+  film: boolean
+  /** Auswahl „Zusammen“ (Kuss, Hand halten …) ist offen */
+  duoOpen: boolean
+  /** gemeinsame Aktion läuft gerade */
+  duo: string | null
+  /** Übersicht „Unsere Reise“ (Level, Stationen, Sammlung) */
+  journeyOpen: boolean
+  /** Blitz beim Selfie (Zähler) */
+  flash: number
   /** kleines Spiel (Gitarre, Bagel, Kakao …), das gerade läuft */
   game: { kind: GameKind; onDone: (result?: string[]) => void } | null
   /** Häuschen, das gerade aufploppt */
@@ -148,6 +162,11 @@ export const useGift = create<GiftState>()(
       letter: null,
       photos: null,
       reward: null,
+      film: false,
+      duoOpen: false,
+      duo: null,
+      journeyOpen: false,
+      flash: 0,
       game: null,
       unlock: null,
       mapOpen: false,
@@ -245,11 +264,12 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || s.duoOpen || !!s.duo || s.journeyOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3
-const LEVEL_AT = [0, 0.14, 0.38, 0.64, 0.9]
+/** Anteil aller Punkte, ab dem ein Level beginnt: die Geschichte allein führt bis kurz vor das letzte */
+const LEVEL_AT = [0, 0.06, 0.2, 0.36, 0.55]
 
 export function levelInfo(done: number, hearts: number) {
   const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length
@@ -259,5 +279,21 @@ export function levelInfo(done: number, hearts: number) {
   for (let i = 0; i < steps.length; i++) if (points >= steps[i]) level = i
   const from = steps[level]
   const to = level < steps.length - 1 ? steps[level + 1] : max
-  return { level, points, max, progress: to > from ? Math.min(1, (points - from) / (to - from)) : 1 }
+  return { level, points, max, progress: to > from ? Math.min(1, (points - from) / (to - from)) : 1, toNext: level < steps.length - 1 ? Math.max(0, to - points) : 0 }
 }
+
+/** Was die beiden zusammen tun können, und ab welchem Level */
+export const DUO = [
+  { id: 'reden', name: 'Reden', level: 0 },
+  { id: 'kopfstand', name: 'Kopfstand', level: 0 },
+  { id: 'schenken', name: 'Etwas schenken', level: 0 },
+  { id: 'hand', name: 'Hand in Hand', level: 1 },
+  { id: 'kuss', name: 'Kuss', level: 1 },
+  { id: 'umarmen', name: 'Umarmen', level: 2 },
+  { id: 'sitzen', name: 'Hinsetzen', level: 2 },
+  { id: 'tanzen', name: 'Tanzen', level: 3 },
+  { id: 'selfie', name: 'Selfie', level: 4 },
+] as const
+export type DuoId = (typeof DUO)[number]['id']
+/** Aktionen, die genau mit diesem Level dazukommen */
+export const duoAt = (level: number) => DUO.filter((d) => d.level === level).map((d) => d.name)

@@ -47,4 +47,17 @@ export const runtime = {
   returnTo: { x: 0, z: 4.4, yaw: 0 },
   /** schwimmt er gerade? */
   swimming: false,
+  /**
+   * Laufende Filmszene: Kamera fährt nah heran und wechselt je Satz die Einstellung.
+   * spot = worum es geht · view = Blickrichtung, wenn beide in die Ferne schauen (dann sitzen sie nebeneinander)
+   */
+  film: null as { spot: { x: number; z: number; h: number }; indoor: boolean; view: number | null; selfie: boolean } | null,
+  /** dorthin stellt sich Anna für die Szene (wird von Anna.tsx abgeholt) */
+  annaPlace: null as { x: number; z: number } | null,
+  /** was Anna gerade tut (gemeinsame Aktion) */
+  annaAct: null as { kind: Act; until: number } | null,
+  /** gemeinsame Aktion: Anna kommt auf `dist` Meter heran, dann geht es los */
+  duo: null as { dist: number; since: number; arrived: boolean; onArrive: () => void } | null,
+  /** die beiden gehen Hand in Hand */
+  handInHand: false,
 }

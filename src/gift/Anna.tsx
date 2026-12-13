@@ -6,8 +6,8 @@ import { Figure, makePose } from './Figure'
 import { angleDamp } from './Player'
 import { runtime } from './runtime'
 import { spiel } from './story'
-import { currentChapter, isUnlocked, useGift } from './store'
-import { DOCK_MEET, PLAZA_SPOT, coastR, dist, heightAt, inlandD, landSd, polar, resolvePosition, route, siteById, sites, TAU, type Vec } from './world'
+import { currentChapter, isUnlocked, searchChapter, useGift } from './store'
+import { DOCK_MEET, PLAZA_SPOT, coastR, dist, heightAt, inlandD, landSd, memorySpots, polar, resolvePosition, route, siteById, sites, TAU, type Vec } from './world'
 
 const SPEED = 4.4
 
@@ -37,13 +37,28 @@ function wanderSpot(): Vec {
   return polar(0.6, G.ring)
 }
 
+/** Während er in einem Viertel Erinnerungen sucht, bummelt sie dort von Ecke zu Ecke */
+function quarterSpot(id: string): Vec {
+  const site = siteById.get(id)!
+  const spots = memorySpots.filter((m) => m.site.id === id && !m.inside && !m.home)
+  const r = Math.random()
+  const base: Vec = spots.length && r < 0.7 ? spots[Math.floor(Math.random() * spots.length)] : r < 0.85 ? site.wait : site.stand
+  const a = Math.random() * TAU
+  return { x: base.x + Math.sin(a) * 1.9, z: base.z + Math.cos(a) * 1.9 }
+}
+
+/** Handlungen, bei denen die beiden ganz nah beieinander stehen */
+const CLOSE: Record<string, number> = { kuss: 0.74, umarmen: 0.66 }
+
 /**
  * Anna läuft selbstständig über die Insel: wartet am Steg, geht bei einer Mission voraus,
- * schlendert sonst herum. Kommt Clemens näher, bleibt sie stehen, dreht sich um und winkt.
+ * bummelt sonst herum. Kommt Clemens näher, bleibt sie stehen, dreht sich um und winkt.
+ * In Filmszenen stellt sie sich dazu, bei gemeinsamen Aktionen kommt sie heran,
+ * und Hand in Hand läuft sie neben ihm her.
  */
 export function Anna() {
   const pose = useMemo(makePose, [])
-  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false })
+  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false, indoor: null as Vec | null, close: 0 })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -57,10 +72,27 @@ export function Anna() {
       s.yaw = Math.atan2(runtime.player.x - p.x, runtime.player.z - p.z)
       s.init = true
     }
-    const here = { x: s.x, z: s.z }
-    const playerDist = dist(here, runtime.player)
-    const inDialog = !!game.dialog || !!game.unlock || !!game.photos || !!game.reward
     const island = game.scene === 'island'
+    const film = runtime.film
+    const now = performance.now()
+    // Platz für die Szene: draußen stellt sie sich hin (während der Blende), drinnen erscheint sie nur für die Szene
+    if (runtime.annaPlace) {
+      if (island) {
+        s.x = runtime.annaPlace.x
+        s.z = runtime.annaPlace.z
+        s.y = heightAt(s.x, s.z)
+        s.path = []
+        s.goalKey = 'szene'
+        s.yaw = Math.atan2(runtime.player.x - s.x, runtime.player.z - s.z)
+      } else s.indoor = { ...runtime.annaPlace }
+      runtime.annaPlace = null
+    }
+    if (s.indoor && (!film || island)) s.indoor = null
+    const here = { x: s.x, z: s.z }
+    const playerDist = island ? dist(here, runtime.player) : 99
+    const duo = island ? runtime.duo : null
+    const hand = island && runtime.handInHand
+    const inDialog = !!game.dialog || !!game.unlock || !!game.photos || !!game.reward || game.duoOpen || !!game.card
 
     // ---------------------------------------------------- Ziel wählen
     let goal: Vec | null = null
@@ -74,22 +106,25 @@ export function Anna() {
       goal = siteById.get(ch.id)!.wait
       goalKey = 'ort:' + ch.id
       leading = true
-    } else if (game.stage === 'frei') {
+    } else if (game.stage === 'frei' || game.stage === 'suche') {
       goalKey = s.goalKey.startsWith('bummel') ? s.goalKey : ''
     } else {
       goalKey = 'warten'
     }
-    if (game.stage === 'frei' && !inDialog) {
-      // schlendern: am Ziel eine Weile bleiben, dann weiter
+    const search = game.stage === 'suche' ? searchChapter(game) : null
+    if ((game.stage === 'frei' || search) && !inDialog && !duo && !hand && island) {
+      // bummeln: am Ziel eine Weile bleiben, dann weiter
       if (!s.path.length) {
         s.pause -= dt
-        if (s.pause <= 0 && playerDist > 5) {
-          goal = wanderSpot()
+        if (s.pause <= 0 && playerDist > 4) {
+          goal = search ? quarterSpot(search.id) : wanderSpot()
           goalKey = 'bummel' + t.toFixed(1)
-          s.pause = 5 + Math.random() * 6
+          s.pause = search ? 3.5 + Math.random() * 4 : 5 + Math.random() * 6
         }
       }
     }
+    // Hand in Hand zur Mission: am Ziel lässt sie los und wartet dort
+    if (hand && leading && goal && dist(here, goal) < 3.2) runtime.handInHand = false
     if (goal && goalKey !== s.goalKey) {
       s.path = dist(here, goal) > 0.6 ? route(here, goal) : []
       s.goalKey = goalKey
@@ -103,7 +138,47 @@ export function Anna() {
     const stopForHim = playerDist < 3.4 && !leading
     let speedTarget = 0
     let desiredYaw = s.yaw
-    if (island && s.path.length && !inDialog && !stopForHim) {
+    let free = true
+    if (duo) {
+      // gemeinsame Aktion: bis auf den passenden Abstand herankommen (oder einen Schritt zurück), ihm zugewandt
+      free = false
+      s.path = []
+      const dx = s.x - runtime.player.x
+      const dz = s.z - runtime.player.z
+      const d = Math.hypot(dx, dz) || 1
+      const off = d - duo.dist
+      if (!duo.arrived) {
+        const stepLen = Math.sign(off) * Math.min(Math.abs(off), 3.4 * dt)
+        s.x -= (dx / d) * stepLen
+        s.z -= (dz / d) * stepLen
+        s.speed = Math.abs(off) > 0.08 ? 2.6 : 0
+        if (Math.abs(off) < 0.06 || now - duo.since > 1700) {
+          duo.arrived = true
+          s.speed = 0
+          duo.onArrive()
+        }
+      } else s.speed = 0
+      s.yaw = angleDamp(s.yaw, Math.atan2(-dx, -dz), 12, dt)
+    } else if (hand) {
+      // Hand in Hand: links neben ihm, gleiche Richtung, gleiches Tempo
+      free = false
+      s.path = []
+      s.goalKey = 'hand'
+      const py = runtime.playerYaw
+      const want = { x: runtime.player.x + Math.cos(py) * 0.8, z: runtime.player.z - Math.sin(py) * 0.8 }
+      const gap = dist(here, want)
+      const k = 1 - Math.exp(-(gap > 1.2 ? 5 : 11) * dt)
+      const pos = { x: s.x + (want.x - s.x) * k, z: s.z + (want.z - s.z) * k }
+      resolvePosition(pos, 0.3, isUnlocked)
+      s.x = pos.x
+      s.z = pos.z
+      s.speed = Math.max(runtime.speed, Math.min(SPEED, gap * 4))
+      if (s.speed < 0.25) s.speed = 0
+      s.yaw = angleDamp(s.yaw, gap > 1.2 ? Math.atan2(want.x - s.x, want.z - s.z) : py, 10, dt)
+      // kommt sie nicht mit (Wasser, Zaun), lässt sie los
+      if (gap > 3.2) runtime.handInHand = false
+    }
+    if (free && island && s.path.length && !inDialog && !stopForHim) {
       const next = s.path[0]
       const dx = next.x - s.x
       const dz = next.z - s.z
@@ -119,14 +194,23 @@ export function Anna() {
       }
     }
     const arrived = !s.path.length
-    if (speedTarget === 0 && (inDialog || playerDist < 7)) {
+    const page = game.dialog?.pages[game.dialog.index]
+    if (film && film.view !== null) {
+      // nebeneinander in die Ferne schauen (oder in die Kamera)
+      desiredYaw = film.view
+    } else if (film && page && page.wer !== 'anna' && page.wer !== 'clemens' && dist(film.spot, here) > 0.6) {
+      // jemand anderes spricht oder es wird erzählt: sie schaut hin
+      desiredYaw = Math.atan2(film.spot.x - s.x, film.spot.z - s.z)
+    } else if (speedTarget === 0 && (inDialog || playerDist < 7)) {
       desiredYaw = Math.atan2(runtime.player.x - s.x, runtime.player.z - s.z)
     } else if (speedTarget === 0 && arrived && landSd(s.x, s.z) > G.walk - 3) {
       desiredYaw = Math.atan2(s.x, s.z) // aufs Meer schauen
     }
-    s.speed = THREE.MathUtils.damp(s.speed, speedTarget, speedTarget > s.speed ? 8 : 14, dt)
-    s.yaw = angleDamp(s.yaw, desiredYaw, 9, dt)
-    if (s.speed > 0.01 && speedTarget > 0) {
+    if (free) {
+      s.speed = THREE.MathUtils.damp(s.speed, speedTarget, speedTarget > s.speed ? 8 : 14, dt)
+      s.yaw = angleDamp(s.yaw, desiredYaw, 9, dt)
+    }
+    if (free && s.speed > 0.01 && speedTarget > 0) {
       const pos = { x: s.x + Math.sin(s.yaw) * s.speed * dt, z: s.z + Math.cos(s.yaw) * s.speed * dt }
       resolvePosition(pos, 0.4, isUnlocked)
       s.x = pos.x
@@ -144,30 +228,54 @@ export function Anna() {
     // Titelbild: sie winkt schon mal
     if (game.phase === 'title' && t > s.waveUntil + 1.6) s.waveUntil = t + 1.8
 
-    runtime.anna.x = s.x
-    runtime.anna.z = s.z
-    runtime.anna.yaw = s.yaw
+    // was sie gerade tut: aus der Szene (Seite der Sprechblase) oder aus der gemeinsamen Aktion
+    if (runtime.annaAct && now > runtime.annaAct.until) runtime.annaAct = null
+    const act = page?.sie ?? runtime.annaAct?.kind ?? (hand ? 'hand' : null)
+    // Kuss und Umarmung in einer Szene: sie rückt ganz nah an ihn heran
+    const closeTo = page?.sie && page.sie === page.er ? CLOSE[page.sie] : undefined
+    s.close = THREE.MathUtils.damp(s.close, closeTo ? 1 : 0, 7, dt)
+
+    // drinnen steht sie nur für die Szene im Raum; ihr Platz auf der Insel bleibt
+    const inRoom = !island && !!s.indoor
+    let px = inRoom ? s.indoor!.x : s.x
+    let pz = inRoom ? s.indoor!.z : s.z
+    let yaw = inRoom ? Math.atan2(runtime.player.x - px, runtime.player.z - pz) : s.yaw
+    if (inRoom && film && film.view !== null) yaw = film.view
+    if (s.close > 0.01 && (island || inRoom)) {
+      const dx = px - runtime.player.x
+      const dz = pz - runtime.player.z
+      const d = Math.hypot(dx, dz) || 1
+      const to = Math.min(d, closeTo ?? 0.7)
+      const k = 1 - ((d - to) / d) * s.close
+      px = runtime.player.x + dx * k
+      pz = runtime.player.z + dz * k
+      yaw = Math.atan2(-dx, -dz)
+    }
+
+    runtime.anna.x = px
+    runtime.anna.z = pz
+    runtime.anna.yaw = yaw
     runtime.anna.moving = s.speed > 0.3
     runtime.anna.arrived = arrived
 
-    const page = game.dialog?.pages[game.dialog.index]
-    pose.visible = island
-    pose.x = s.x
-    pose.y = s.y
-    pose.z = s.z
-    pose.yaw = s.yaw
-    pose.speed = s.speed
-    pose.wave = t < s.waveUntil && !inDialog
-    const now = performance.now()
+    pose.visible = island || inRoom
+    pose.x = px
+    pose.y = inRoom ? 0 : s.y
+    pose.z = pz
+    pose.yaw = yaw
+    pose.speed = inRoom ? 0 : s.speed
+    pose.act = act
+    pose.side = 1
+    pose.wave = (t < s.waveUntil && !inDialog && !act) || (!!film?.selfie && !!page)
     const key = page ? game.dialog!.index + page.text : ''
     if (key !== s.pageKey) {
       s.pageKey = key
       s.pageAt = now
     }
-    const mine = !!page && page.wer === 'anna' && !!runtime.focus && dist(runtime.focus, here) < 1
+    const mine = !!page && page.wer === 'anna' && (!!film || (!!runtime.focus && dist(runtime.focus, here) < 1))
     pose.emote = mine ? (page.gefuehl ?? null) : null
     pose.talk = mine && now - s.pageAt < page.text.length * 25 + 200
-    pose.lookAt = playerDist < 9 ? runtime.player : null
+    pose.lookAt = film && film.view !== null ? null : playerDist < 9 || inRoom ? runtime.player : null
   })
 
   return <Figure look={spiel.anna.look} pose={pose} />

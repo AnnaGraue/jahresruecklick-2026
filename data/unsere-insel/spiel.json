@@ -1,5 +1,5 @@
 {
-  "hinweis": "Grunddaten für das Geschenk-Spiel. Alle Texte sind Entwürfe, bis Anna sie freigegeben hat. Alles mit 'Platzhalter' muss Anna noch schreiben.",
+  "hinweis": "Grunddaten für das Geschenk-Spiel. Alle Texte sind Entwürfe nach Annas Erzählungen, bis Anna sie freigegeben hat (auch alles, was Freundinnen und Freunde sagen).",
   "titel": "Unsere Insel",
   "untertitel": "Für dich. Von mir.",
   "spieler": {
@@ -58,15 +58,22 @@
     {
       "wer": "anna",
       "text": "Da bist du ja! Willkommen auf unserer Insel.",
-      "gefuehl": "herz"
+      "gefuehl": "herz",
+      "bild": "beide"
     },
     {
       "wer": "anna",
-      "text": "Ich hab sie für dich gebaut. Noch ist sie ein bisschen leer."
+      "text": "Ich hab sie für dich gebaut. Aus allem, was wir dieses Jahr zusammen erlebt haben."
     },
     {
       "wer": "anna",
-      "text": "Aber jede Erinnerung von uns weckt ein Stück davon auf."
+      "text": "Noch ist sie ein bisschen leer. Aber jede Erinnerung von uns weckt ein Stück davon auf.",
+      "bild": "weit"
+    },
+    {
+      "wer": "anna",
+      "text": "Wir gehen alles der Reihe nach ab: vom ersten Fahrradtag bis zum Advent.",
+      "gefuehl": "note"
     },
     {
       "wer": "anna",
@@ -75,16 +82,23 @@
     {
       "wer": "anna",
       "text": "Gleich kommt Post von mir. Ich geh schon mal vor!",
-      "gefuehl": "note"
+      "gefuehl": "note",
+      "sie": "freude"
     }
   ],
   "unterwegs": [
     "Komm mit, ich zeig dir was!",
-    "Hier lang! Folg einfach den Herzen."
+    "Hier lang! Folg einfach den Herzen.",
+    "Gleich sind wir da. Ich freu mich schon!"
   ],
   "tagessaetze": [
-    "Platzhalter: Hier steht jeden Tag ein neuer Satz von Anna.",
-    "Platzhalter: Schön, dass du wieder da bist."
+    "Schön, dass du wieder da bist. Ich hab schon auf dich gewartet.",
+    "Weißt du, was ich an uns mag? Dass wir aus allem ein kleines Abenteuer machen.",
+    "Heute ist ein guter Tag für einen Spaziergang. Hand in Hand?",
+    "Ich denk gern an den See zurück. Fahrrad, Gitarre und du.",
+    "Wollen wir später was Gutes kochen? Du mahlst den Pfeffer.",
+    "Mit dir fühlt sich alles leicht an. Das wollte ich dir nur sagen.",
+    "Ich hab dich lieb. So, jetzt weißt du's wieder."
   ],
   "ortGesperrt": "Hier fehlt noch was. Vielleicht weiß Anna mehr?",
   "suche": {
@@ -124,19 +138,20 @@
     "kleeblatt": "Vier Blätter! Jetzt haben wir doppelt Glück.",
     "seestern": "Ein Seestern! Der bekommt einen Ehrenplatz.",
     "sonst": "Für mich? Danke dir!",
-    "bagel": "Ein Bagel von dir? Der beste Start in den Tag."
+    "bagel": "Ein Bagel von dir? Der beste Start in den Tag.",
+    "schatz": "Den Schatz hast du gefunden? Dann weißt du ja jetzt, was mir am wichtigsten ist."
   },
   "zettel": [
-    "Platzhalter Zettel 1: Hier steht ein kleiner Satz von Anna, den er im Baum findet.",
-    "Platzhalter Zettel 2",
-    "Platzhalter Zettel 3",
-    "Platzhalter Zettel 4",
-    "Platzhalter Zettel 5"
+    "Für dich, falls du mal zweifelst: Du passt in meine Welt. Und ich in deine.",
+    "Erinnerst du dich an die Gitarre am See? Ich schon. Jeden Tag.",
+    "Gutschein: einmal Frühstück ans Bett. Einzulösen bei Anna.",
+    "Danke für jeden Pflanzennamen, den du dir angehört hast.",
+    "Wenn du das liest: Dreh dich um und gib mir einen Kuss."
   ],
   "flaschenpost": [
-    "Platzhalter Flaschenpost 1: Hier steht eine kleine Nachricht von Anna.",
-    "Platzhalter Flaschenpost 2",
-    "Platzhalter Flaschenpost 3"
+    "Diese Flasche ist weit gereist, nur um dir zu sagen: Ich bin stolz auf dich.",
+    "Nachricht vom Meer: Zu zweit ist jeder Ort schöner.",
+    "Wer das findet, bekommt von Anna eine Umarmung. Sofort."
   ],
   "bagel": {
     "fertig": [
@@ -151,7 +166,7 @@
     {
       "id": "anni",
       "name": "Anni",
-      "ab": "er:bagel",
+      "ab": "fruehstueck",
       "look": {
         "haut": "#f3c9a5",
         "haare": "#6b4a35",
@@ -167,16 +182,77 @@
         "augen": "#6b4a2f",
         "brauen": "#5a3d2c"
       },
-      "saetze": [
-        "Hallo Clemens! Die Bagels waren ein Traum.",
-        "Schöne Insel habt ihr. Ich drehe noch eine Runde.",
-        "Sag Anna liebe Grüße, falls ich sie nicht treffe."
-      ]
+      "gespraeche": [
+        [
+          {
+            "wer": "anni",
+            "text": "Hallo Clemens! Die Bagels waren ein Traum.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "anni",
+            "text": "Fancy Bagelfrühstück, so hat Anna es genannt. Und sie hatte recht."
+          },
+          {
+            "wer": "anni",
+            "text": "Lachs, Frischkäse, Granatapfel … ich träume noch davon."
+          },
+          {
+            "wer": "anni",
+            "text": "Machst du mir noch mal einen?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Klar, komm vorbei!",
+                "reaktion": "Ich nehm dich beim Wort. Ich bring auch Blumen mit.",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Nur gegen Bezahlung",
+                "reaktion": "Frech! Aber gut, ich zahle in Kuchen.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "anni",
+            "text": "Ich dreh hier noch eine Runde. Schön habt ihr es auf eurer Insel."
+          },
+          {
+            "wer": "anni",
+            "text": "Anna strahlt richtig, wenn sie von dir erzählt. Wusstest du das?",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "anni",
+            "text": "Pass gut auf sie auf, ja?"
+          }
+        ],
+        [
+          {
+            "wer": "anni",
+            "text": "Sag mal, gibt es hier irgendwo guten Kaffee?"
+          },
+          {
+            "wer": "anni",
+            "text": "Mit Mantel und Tasche bin ich für jeden Inselspaziergang gerüstet.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "anni",
+            "text": "Sag Anna liebe Grüße, falls ich sie nicht treffe."
+          }
+        ]
+      ],
+      "ort": "fruehstueck",
+      "platz": "anni"
     },
     {
       "id": "nick",
       "name": "Nick",
-      "ab": "er:bagel",
+      "ab": "fruehstueck",
       "look": {
         "haut": "#f3c9a5",
         "haare": "#2f2622",
@@ -190,11 +266,72 @@
         "bartFarbe": "#2f2622",
         "brauen": "#2a211d"
       },
-      "saetze": [
-        "Na, alles entspannt?",
-        "Leipzig grüßt die Insel.",
-        "Bagels und gute Leute. Mehr braucht es nicht."
-      ]
+      "gespraeche": [
+        [
+          {
+            "wer": "nick",
+            "text": "Na, alles entspannt?"
+          },
+          {
+            "wer": "nick",
+            "text": "Danke noch mal für die Einladung. Von Leipzig zu euch lohnt sich jeder Kilometer."
+          },
+          {
+            "wer": "nick",
+            "text": "Und dann gleich so ein Frühstück! Du hast dich echt ins Zeug gelegt.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "nick",
+            "text": "Wann kommt ihr mal nach Leipzig?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Bald, versprochen",
+                "reaktion": "Ich halt dir einen Platz frei. Und Anna auch.",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Wenn du kochst",
+                "reaktion": "Deal. Aber dann gibt es keine Bagels.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "nick",
+            "text": "Leipzig grüßt die Insel."
+          },
+          {
+            "wer": "nick",
+            "text": "Ich mag es hier. Keiner hetzt, alle haben Zeit."
+          },
+          {
+            "wer": "nick",
+            "text": "Und du wirkst richtig angekommen. Steht dir gut.",
+            "gefuehl": "herz"
+          }
+        ],
+        [
+          {
+            "wer": "nick",
+            "text": "Bagels und gute Leute. Mehr braucht es nicht."
+          },
+          {
+            "wer": "nick",
+            "text": "Anna passt zu dir. Das hab ich beim Frühstück sofort gesehen.",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "nick",
+            "text": "Ich schlender mal weiter. Bis gleich!"
+          }
+        ]
+      ],
+      "ort": "fruehstueck",
+      "platz": "nick"
     },
     {
       "id": "daniel",
@@ -213,10 +350,71 @@
         "brauen": "#b3925f",
         "augen": "#5f8aa8"
       },
-      "saetze": [
-        "Schön, dass du da bist! Der Kakao wirkt, oder?",
-        "Tanz, als würde keiner zuschauen!",
-        "Ich hab da noch eine verrückte Idee …"
+      "gespraeche": [
+        [
+          {
+            "wer": "daniel",
+            "text": "Da ist er ja! Schön, dass du da bist.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "daniel",
+            "text": "Anna und ich machen das Event zusammen: Ecstatic Dance und Kakaozeremonie."
+          },
+          {
+            "wer": "daniel",
+            "text": "Erst wird Kakao getrunken, dann getanzt, bis alle strahlen.",
+            "gefuehl": "note"
+          },
+          {
+            "wer": "daniel",
+            "text": "Na, wirkt der Kakao schon?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Ich glaub schon",
+                "reaktion": "Siehst du! Gleich tanzt du von ganz allein.",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Ich bin noch skeptisch",
+                "reaktion": "Das sagen alle. Und dann tanzen sie am längsten.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "daniel",
+            "text": "Tanz, als würde keiner zuschauen!",
+            "gefuehl": "note"
+          },
+          {
+            "wer": "daniel",
+            "text": "Das ist das ganze Geheimnis. Mehr gibt es nicht zu lernen."
+          },
+          {
+            "wer": "daniel",
+            "text": "Und wenn doch einer zuschaut: umso besser.",
+            "gefuehl": "lachen"
+          }
+        ],
+        [
+          {
+            "wer": "daniel",
+            "text": "Ich hab da noch eine verrückte Idee …"
+          },
+          {
+            "wer": "daniel",
+            "text": "Kakaozeremonie auf eurer Insel, bei Sonnenaufgang. Was sagst du?",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "daniel",
+            "text": "Anna weiß noch nichts davon. Sag du es ihr schonend."
+          }
+        ]
       ]
     },
     {
@@ -236,10 +434,65 @@
         "breite": 1.22,
         "brauen": "#2f241f"
       },
-      "saetze": [
-        "Gut, dass du dabei warst.",
-        "Beim nächsten Tanzen bist du wieder dabei, ja?",
-        "Pass gut auf Anna auf."
+      "gespraeche": [
+        [
+          {
+            "wer": "richard",
+            "text": "Hey Clemens! Gut, dass du dabei warst."
+          },
+          {
+            "wer": "richard",
+            "text": "Anna hat uns so viel von dir erzählt. Wir waren neugierig."
+          },
+          {
+            "wer": "richard",
+            "text": "Und was soll ich sagen: Du passt zu ihr.",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "richard",
+            "text": "Tanzt du beim nächsten Mal wieder mit?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Auf jeden Fall",
+                "reaktion": "So will ich das hören!",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Nur wenn du vortanzt",
+                "reaktion": "Abgemacht. Aber dann mach Platz.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "richard",
+            "text": "Ich seh vielleicht aus wie ein Türsteher."
+          },
+          {
+            "wer": "richard",
+            "text": "Aber beim Tanzen bin ich der Erste, der die Augen zumacht.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "richard",
+            "text": "Sag das bitte nicht weiter."
+          }
+        ],
+        [
+          {
+            "wer": "richard",
+            "text": "Pass gut auf Anna auf, ja?"
+          },
+          {
+            "wer": "richard",
+            "text": "Sie ist uns wichtig. Und du bist es jetzt auch.",
+            "gefuehl": "herz"
+          }
+        ]
       ]
     },
     {
@@ -259,10 +512,65 @@
         "brauen": "#5a3d2c",
         "augen": "#6b4a2f"
       },
-      "saetze": [
-        "Einatmen. Ausatmen. Schön, dich zu sehen.",
-        "Ihr zwei passt gut zusammen.",
-        "Kommst du mal mit zum Yoga?"
+      "gespraeche": [
+        [
+          {
+            "wer": "lara",
+            "text": "Einatmen. Ausatmen. Schön, dich zu sehen."
+          },
+          {
+            "wer": "lara",
+            "text": "Ich hab dich beim Tanzen gesehen. Du hast dich richtig getraut."
+          },
+          {
+            "wer": "lara",
+            "text": "Das ist das Schönste: wenn jemand einfach mitmacht.",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "lara",
+            "text": "Kommst du mal mit zum Yoga?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Gern, ich probier es",
+                "reaktion": "Wunderbar. Wir fangen ganz sanft an.",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Ich bin nicht so beweglich",
+                "reaktion": "Genau dafür ist es da. Keine Ausreden!",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "lara",
+            "text": "Ihr zwei passt gut zusammen."
+          },
+          {
+            "wer": "lara",
+            "text": "Anna wirkt so ruhig und glücklich neben dir.",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "lara",
+            "text": "Das sieht man selten. Halt es gut fest."
+          }
+        ],
+        [
+          {
+            "wer": "lara",
+            "text": "Schau mal, wie das Licht auf dem Wasser liegt.",
+            "gefuehl": "note"
+          },
+          {
+            "wer": "lara",
+            "text": "Manchmal reicht es, einfach kurz stehen zu bleiben."
+          }
+        ]
       ]
     },
     {
@@ -288,10 +596,67 @@
         "baby": true,
         "brauen": "#2a211d"
       },
-      "saetze": [
-        "Pst, das Baby schläft gerade.",
-        "Schön, dass ihr da wart!",
-        "Willst du noch mal halten?"
+      "gespraeche": [
+        [
+          {
+            "wer": "joscha",
+            "text": "Clemens! Schön, euch zu sehen.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "joscha",
+            "text": "Pst, das Baby schläft gerade. Glaub ich."
+          },
+          {
+            "wer": "joscha",
+            "text": "Seit ich Papa bin, schlaf ich wenig und grinse viel.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "joscha",
+            "text": "Willst du noch mal halten?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Ja, gib her",
+                "reaktion": "Ganz vorsichtig. Siehst du, steht dir!",
+                "gefuehl": "herz"
+              },
+              {
+                "text": "Lieber, wenn es wach ist",
+                "reaktion": "Gute Wahl. Dann gibt es auch ein Lächeln dazu.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "joscha",
+            "text": "Der Spaziergang mit euch war richtig schön."
+          },
+          {
+            "wer": "joscha",
+            "text": "Anna hat gleich alles gefragt, was man einen frischen Papa fragen kann.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "joscha",
+            "text": "Ich mag sie. Gute Wahl, mein Freund.",
+            "gefuehl": "herz"
+          }
+        ],
+        [
+          {
+            "wer": "joscha",
+            "text": "Wenn das Kleine größer ist, kommen wir euch besuchen."
+          },
+          {
+            "wer": "joscha",
+            "text": "Dann zeigst du uns die ganze Insel, ja?",
+            "gefuehl": "lachen"
+          }
+        ]
       ]
     },
     {
@@ -315,10 +680,61 @@
           "#efd9ae"
         ]
       },
-      "saetze": [
-        "Grüezi! Noch einen Glühwein?",
-        "Schön, dass ihr in Zürich wart.",
-        "Kommt bald wieder, ja?"
+      "gespraeche": [
+        [
+          {
+            "wer": "valle",
+            "text": "Grüezi Clemens! Schön, dass ihr in Zürich wart.",
+            "gefuehl": "lachen"
+          },
+          {
+            "wer": "valle",
+            "text": "Weihnachtsmarkt, Lichter, gute Leute. So muss Dezember sein."
+          },
+          {
+            "wer": "valle",
+            "text": "Noch einen Glühwein?",
+            "gefuehl": "frage",
+            "antworten": [
+              {
+                "text": "Immer",
+                "reaktion": "Das ist die richtige Antwort. Prost!",
+                "gefuehl": "lachen"
+              },
+              {
+                "text": "Lieber einen Punsch",
+                "reaktion": "Auch gut. Hauptsache warm.",
+                "gefuehl": "lachen"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "wer": "valle",
+            "text": "Ich hab gehört, da kam ein ganz besonderer Anruf?"
+          },
+          {
+            "wer": "valle",
+            "text": "Glückwunsch, mein Lieber! Das hast du dir verdient.",
+            "gefuehl": "herz"
+          },
+          {
+            "wer": "valle",
+            "text": "Darauf stoßen wir beim nächsten Mal richtig an."
+          }
+        ],
+        [
+          {
+            "wer": "valle",
+            "text": "Kommt bald wieder, ja?"
+          },
+          {
+            "wer": "valle",
+            "text": "Zürich ist mit euch zweien gleich noch schöner.",
+            "gefuehl": "herz"
+          }
+        ]
       ]
     }
   ],
@@ -326,31 +742,34 @@
     {
       "id": "hibiskus",
       "name": "Hibiskus",
-      "text": "Hibiskus! Die Blüten sind größer als meine Hand."
+      "text": "Hibiskus! Die Blüten sind größer als meine Hand. Das ist die rote Blüte von unserem Foto."
     },
     {
       "id": "banane",
       "name": "Bananenstaude",
-      "text": "Eine Bananenstaude. Die Blätter sind so groß wie du."
+      "text": "Eine Bananenstaude. Die Blätter sind so groß wie du. Im Tropenhaus standen sie bis unters Dach."
     },
     {
       "id": "farn",
       "name": "Straußenfarn",
-      "text": "Straußenfarn. Rollt sich im Frühling auf wie eine kleine Schnecke."
+      "text": "Straußenfarn. Im Frühling rollt er sich auf wie eine kleine Schnecke. Ich find das jedes Mal süß."
     },
     {
       "id": "lavendel",
       "name": "Lavendel",
-      "text": "Lavendel. Mach die Augen zu und riech mal."
+      "text": "Lavendel. Mach die Augen zu und riech mal. So riecht Sommer."
     },
     {
       "id": "seerose",
       "name": "Seerose",
-      "text": "Seerosen. Darunter verstecken sich die Kois."
+      "text": "Seerosen. Darunter verstecken sich die Kois. Schau genau hin, dann siehst du sie."
     }
   ],
   "gitarre": {
-    "fertig": "Später hast du mir gesagt: Genau da hast du dich in mich verliebt."
+    "fertig": [
+      "Später hast du mir gesagt: Genau da hast du dich in mich verliebt.",
+      "Zum allerersten Mal. Am See, mit der Gitarre."
+    ]
   },
   "kakao": {
     "wuensche": [
@@ -358,16 +777,321 @@
       "Mut",
       "Leichtigkeit"
     ],
-    "fertig": "Auf uns. Und auf alles, was noch kommt."
+    "fertig": [
+      "Auf uns. Und auf alles, was noch kommt.",
+      "Jetzt bist du bereit fürs Tanzen."
+    ]
   },
   "tanzen": {
-    "fertig": "Du tanzt ja, als würde keiner zuschauen. Genau richtig!"
+    "fertig": [
+      "Du tanzt ja, als würde keiner zuschauen. Genau richtig!",
+      "Richard und Lara waren ganz begeistert von dir."
+    ]
   },
   "mahlen": {
-    "fertig": "Perfekt gepfeffert, Chef!"
+    "fertig": [
+      "Perfekt gepfeffert, Chef!",
+      "Genau so sahst du auf dem Foto aus."
+    ]
   },
   "garten": {
     "gepflanzt": "Der wächst jetzt mit uns mit.",
-    "alle": "Jetzt kennst du alle. Ich bin stolz auf dich!"
-  }
+    "alle": "Jetzt kennst du alle Namen. Ich bin stolz auf dich!",
+    "koi": [
+      "Schau, wie sie alle angeschwommen kommen!",
+      "Der Orangefarbene ist mein Liebling.",
+      "Ich könnte ihnen stundenlang zuschauen."
+    ]
+  },
+  "see": {
+    "klingel": [
+      "Ring, ring! Wer zuerst am See ist!",
+      "Ich hör schon, du willst wieder losfahren."
+    ]
+  },
+  "aussicht": [
+    {
+      "wer": "erzaehler",
+      "text": "Ihr sitzt nebeneinander und schaut über die Stadt bis zum See.",
+      "bild": "aussicht",
+      "sie": "sitzen",
+      "er": "sitzen"
+    },
+    {
+      "wer": "anna",
+      "text": "Schau, da unten am Ufer sind wir vorhin gelaufen.",
+      "bild": "aussicht",
+      "sie": "sitzen",
+      "er": "sitzen"
+    },
+    {
+      "wer": "anna",
+      "text": "Und ganz hinten siehst du unsere Insel. Alles, was wir schon erlebt haben.",
+      "gefuehl": "herz",
+      "bild": "aussicht",
+      "sie": "sitzen",
+      "er": "sitzen"
+    },
+    {
+      "wer": "anna",
+      "text": "Ich freu mich auf alles, was noch kommt.",
+      "gefuehl": "rot",
+      "bild": "beide",
+      "sie": "sitzen",
+      "er": "sitzen"
+    }
+  ],
+  "schatz": {
+    "zu": "Eine Schatztruhe! Aber sie ist abgeschlossen. Irgendwo am Strand ist ein X im Sand …",
+    "schluessel": "Unter dem X liegt ein goldener Schlüssel. Wozu der wohl passt?",
+    "titel": "Annas Schatz",
+    "brief": "Du hast ihn gefunden! In dieser Truhe liegt das Wertvollste, was ich habe: unsere Zeit. Gutschein für einen ganzen Tag nur für uns zwei. Du suchst aus, ich komm mit.",
+    "offen": "Die Truhe ist leer. Der Schatz gehört jetzt dir."
+  },
+  "zusammen": {
+    "reden": "Reden",
+    "kuss": [
+      "Mmh. Noch einen?",
+      "Dafür bin ich extra hergekommen.",
+      "Ich hab dich lieb."
+    ],
+    "umarmen": [
+      "Bleib kurz so.",
+      "Du bist mein Lieblingsort.",
+      "Genau das hab ich gebraucht."
+    ],
+    "hand": [
+      "Komm, wir gehen ein Stück.",
+      "Hand in Hand. So mag ich das am liebsten."
+    ],
+    "handEnde": [
+      "Schön war's. Bis gleich!",
+      "Ich lauf noch ein bisschen herum."
+    ],
+    "kopfstand": [
+      "Was machst du denn da?!",
+      "Angeber! Zeig noch mal!",
+      "Warte, das kann ich auch!"
+    ],
+    "tanzen": [
+      "Tanz, als würde keiner zuschauen!",
+      "Du wirst immer besser.",
+      "Noch eine Runde?"
+    ],
+    "sitzen": [
+      {
+        "wer": "erzaehler",
+        "text": "Ihr setzt euch nebeneinander und schaut einfach in die Weite.",
+        "bild": "aussicht",
+        "sie": "sitzen",
+        "er": "sitzen"
+      },
+      {
+        "wer": "anna",
+        "text": "Einfach kurz hier sitzen. Mit dir.",
+        "gefuehl": "herz",
+        "bild": "aussicht",
+        "sie": "sitzen",
+        "er": "sitzen"
+      },
+      {
+        "wer": "anna",
+        "text": "Schau, wie schön das Licht gerade ist.",
+        "bild": "beide",
+        "sie": "sitzen",
+        "er": "sitzen"
+      }
+    ],
+    "selfie": [
+      "Bitte lächeln!",
+      "Das kommt an die Wand.",
+      "Noch eins, da hab ich geblinzelt!"
+    ],
+    "neu": "Neu mit {name}: {aktion}"
+  },
+  "gespraeche": [
+    {
+      "ab": "kollersee",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Weißt du, woran ich oft denke? An unseren Tag am Kollersee.",
+          "gefuehl": "note"
+        },
+        {
+          "wer": "anna",
+          "text": "Fahrrad, See, Gitarre. Mehr haben wir am Anfang gar nicht gebraucht."
+        },
+        {
+          "wer": "anna",
+          "text": "Und du hast dich da schon in mich verliebt. Sagst du zumindest.",
+          "gefuehl": "rot",
+          "antworten": [
+            {
+              "text": "Stimmt auch",
+              "reaktion": "Ich weiß. Ich hör es nur so gern.",
+              "gefuehl": "herz"
+            },
+            {
+              "text": "Ich geb nichts zu",
+              "reaktion": "Zu spät. Du hast es mir längst gesagt.",
+              "gefuehl": "lachen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ab": "mannheim",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Wollen wir heute Abend was Gutes essen?",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Seit dem Peruaner sind wir ja richtige Foodies."
+        },
+        {
+          "wer": "anna",
+          "text": "Was gibt es?",
+          "gefuehl": "frage",
+          "antworten": [
+            {
+              "text": "Pasta mit Kerze",
+              "reaktion": "Wie an dem Abend, als ich eingezogen bin. Perfekt.",
+              "gefuehl": "herz"
+            },
+            {
+              "text": "Tomate-Mozzarella, viel Pfeffer",
+              "reaktion": "Dann hol ich schon mal die große Mühle!",
+              "gefuehl": "lachen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ab": "mannheim",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Weißt du, was mein Lieblingsplatz im Sommer war? Dein Balkon.",
+          "gefuehl": "note"
+        },
+        {
+          "wer": "anna",
+          "text": "Gitarre, Abendsonne, und du hörst mir zu."
+        },
+        {
+          "wer": "anna",
+          "text": "Da hab ich mich das erste Mal bei dir wie zu Hause gefühlt.",
+          "gefuehl": "herz"
+        }
+      ]
+    },
+    {
+      "ab": "garten",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Ich muss manchmal an den botanischen Garten denken."
+        },
+        {
+          "wer": "anna",
+          "text": "Ich sag einen Pflanzennamen nach dem anderen auf, und du hörst einfach zu.",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Das hat mich so berührt. Dass du mir das gezeigt hast.",
+          "gefuehl": "herz"
+        },
+        {
+          "wer": "anna",
+          "text": "Bei dir darf ich einfach ich sein."
+        }
+      ]
+    },
+    {
+      "ab": "fruehstueck",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Das Bagelfrühstück mit Anni und Nick war so schön.",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Ich mag es, wenn deine und meine Leute an einem Tisch sitzen."
+        },
+        {
+          "wer": "anna",
+          "text": "Machst du mir morgen wieder einen Bagel?",
+          "gefuehl": "frage",
+          "antworten": [
+            {
+              "text": "Jeden Morgen",
+              "reaktion": "Darauf komm ich zurück!",
+              "gefuehl": "herz"
+            },
+            {
+              "text": "Nur wenn du Kaffee machst",
+              "reaktion": "Abgemacht. Teamarbeit.",
+              "gefuehl": "lachen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ab": "muenchen",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "München war für mich ein wichtiger Moment."
+        },
+        {
+          "wer": "anna",
+          "text": "Du mittendrin bei meinem Event, zwischen meinen Freunden, beim Tanzen.",
+          "gefuehl": "note"
+        },
+        {
+          "wer": "anna",
+          "text": "Da wusste ich: Du passt in meine Welt.",
+          "gefuehl": "herz"
+        },
+        {
+          "wer": "anna",
+          "text": "Und das Hotel! Unser erster kleiner Urlaub. Danke noch mal.",
+          "gefuehl": "rot"
+        }
+      ]
+    },
+    {
+      "ab": "zuerich",
+      "zeilen": [
+        {
+          "wer": "anna",
+          "text": "Ich bin so stolz auf dich.",
+          "gefuehl": "herz"
+        },
+        {
+          "wer": "anna",
+          "text": "Dein goldener Anruf in Zürich. Ich seh dein Gesicht noch vor mir.",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Dein erster 150.000er-Durchbruch. Und ich durfte dabei sein."
+        },
+        {
+          "wer": "anna",
+          "text": "Was auch immer als Nächstes kommt: Ich bin an deiner Seite.",
+          "gefuehl": "herz"
+        }
+      ]
+    }
+  ]
 }

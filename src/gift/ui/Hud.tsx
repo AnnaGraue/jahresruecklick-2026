@@ -34,14 +34,15 @@ export function Hud() {
   const hearts = useGift((s) => s.hearts.length)
   const bump = useGift((s) => s.heartBump)
   const dim = useGift((s) => !!s.dialog || !!s.photos || !!s.reward || !!s.letter)
-  const pill = useRef<HTMLDivElement>(null)
+  const film = useGift((s) => s.film || !!s.duo)
+  const pill = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (bump > 0) pill.current?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' })
   }, [bump])
   if (phase !== 'play') return null
   const lv = levelInfo(done, hearts)
   return (
-    <div className={`hud-top g-hud ${dim ? 'dim' : ''}`}>
+    <div className={`hud-top g-hud ${dim ? 'dim' : ''} ${film ? 'film' : ''}`}>
       <div className="g-left">
         <button
           className="pill mission"
@@ -62,14 +63,31 @@ export function Hud() {
             ›
           </span>
         </button>
-        <div className="pill level" ref={pill} id="heart-pill">
-          <HeartIcon size={16} />
-          <b>{done + hearts}</b>
-          <span className="level-name">{spiel.levels[lv.level]}</span>
-          <span className="level-bar">
-            <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
+        <button
+          className={`pill level ${lv.toNext > 0 && lv.toNext <= 2 ? 'soon' : ''}`}
+          ref={pill}
+          id="heart-pill"
+          aria-label="Unsere Reise ansehen"
+          onClick={() => {
+            pop(1.1)
+            useGift.setState({ journeyOpen: true })
+          }}
+        >
+          <span className="level-badge">
+            <HeartIcon size={30} />
+            <span>{lv.level + 1}</span>
           </span>
-        </div>
+          <span className="level-text">
+            <span className="level-name">{spiel.levels[lv.level]}</span>
+            <span className="level-bar">
+              <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
+            </span>
+          </span>
+          <b className="level-count">
+            {done + hearts}
+            <HeartIcon size={13} />
+          </b>
+        </button>
         <div className="pill mood">{mood}</div>
       </div>
       <div className="g-right">

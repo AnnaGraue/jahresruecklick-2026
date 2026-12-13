@@ -163,9 +163,9 @@ export function hairGeometry(frisur: Frisur, R: number, hex: string, lite = fals
   const hit = cache.get(key)
   if (hit) return hit
   const st = STYLES[frisur] ?? STYLES.kurz
-  const NA = lite ? 66 : 132
-  const NK = lite ? 8 : 14 // Ringe am Kopf
-  const NF = lite ? 7 : 12 // Ringe im freien Fall
+  const NA = lite ? 54 : 104
+  const NK = lite ? 8 : 12 // Ringe am Kopf
+  const NF = lite ? 7 : 10 // Ringe im freien Fall
   const pos: number[] = []
   const col: number[] = []
   const base = new THREE.Color(hex)

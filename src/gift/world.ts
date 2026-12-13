@@ -104,6 +104,19 @@ export const pieces: Piece[] = sites.flatMap((site) =>
 /** gepflasterte Flächen (Ellipsen) für das Bodenbild */
 export const pavings = sites.flatMap((site) => site.q.paving.map((d) => ({ site, ...fromSite(site, d.x, d.z), rx: d.rx, rz: d.rz, rot: site.rot })))
 
+/** Hügel in den Vierteln (Zürichberg): oben flach, zum Fuß hin weich auslaufend */
+export const bergs = sites.flatMap((s) => (s.q.berg ? [{ site: s, ...fromSite(s, s.q.berg[0], s.q.berg[1]), r: s.q.berg[2], h: s.q.berg[3] }] : []))
+const BERG_TOP = 3.4
+/** Höhe, die ein Hügel an dieser Stelle auf den Boden draufsetzt */
+export function bergAt(x: number, z: number) {
+  let h = 0
+  for (const b of bergs) {
+    const d = Math.hypot(x - b.x, z - b.z)
+    if (d < b.r) h = Math.max(h, b.h * (1 - smooth(d, BERG_TOP, b.r)))
+  }
+  return h
+}
+
 /** Plätze, an denen Erinnerungen liegen */
 export interface MemorySpot {
   /** Kennung bei den Herzen: er:<id> */
@@ -163,8 +176,8 @@ interface Disc extends Vec {
 const lobes: Disc[] = sites.flatMap((s) => (s.q.land ?? DEFAULT_LAND).map(([lx, lz, r]) => ({ ...fromSite(s, lx, lz), r })))
 /** kleine Inseln zum Hinschwimmen */
 export const ISLETS = {
-  herz: { ...polar(rad(73), 72), r: 7 },
-  turm: { ...polar(rad(292), 68), r: 5.6 },
+  herz: { ...polar(rad(84), 76), r: 7 },
+  turm: { ...polar(rad(297), 72), r: 5.6 },
 }
 const islets: Disc[] = Object.values(ISLETS)
 /** weiche Vereinigung zweier Abstände */
@@ -250,6 +263,14 @@ export function seaR(phi: number, off: number) {
   return r
 }
 
+/** Schatzsuche: die Truhe steht neben dem Leuchtturm, der Schlüssel liegt unter einem X am Strand */
+export const TREASURE = (() => {
+  const t = ISLETS.turm
+  const a = Math.atan2(t.z, t.x) + Math.PI / 2
+  const phi = rad(130)
+  return { chest: { x: t.x + Math.cos(a) * 2.9, z: t.z + Math.sin(a) * 2.9 }, mark: polar(phi, seaR(phi, 1.3)) }
+})()
+
 /** hier ziehen die Fische ihre Bahn: ein Stück hinter der Wasserlinie */
 const fishTable = Float32Array.from({ length: COAST_N }, (_, i) => seaR((i / COAST_N) * TAU, G.water + 1.3))
 export const fishR = (phi: number) => fishTable[Math.round(((((phi % TAU) + TAU) % TAU) / TAU) * COAST_N) % COAST_N]
@@ -315,7 +336,7 @@ export function heightAt(x: number, z: number) {
 /** Höhe des Bodens selbst: Hügel, Strand, Flussbett */
 export function groundAt(x: number, z: number) {
   const sd = landSd(x, z)
-  let h = sd > -0.05 ? beachY(sd) : hills(x, z, sd)
+  let h = sd > -0.05 ? beachY(sd) : hills(x, z, sd) + (bergs.length ? bergAt(x, z) * smooth(-sd, 0.2, 3.2) : 0)
   const w = inlandD(x, z)
   if (w < 0.9) {
     const t = smooth(0.9 - w, 0, 2.2)
@@ -426,7 +447,13 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     for (const lz of [8.4, 11.2, 13.6, 16.4, 19.2, 22]) occupied.push({ ...fromSite(s, 0, lz), r: 2.6 })
   }
   // Brücke, Leuchtturm und das Herz auf der kleinen Insel bleiben frei
-  occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 })
+  occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 }, { ...TREASURE.chest, r: 1.6 })
+  // der Weg auf den Berg und die Kuppe bleiben frei
+  for (const b of bergs) {
+    occupied.push({ x: b.x, z: b.z, r: BERG_TOP + 1 })
+    const foot = fromSite(b.site, b.site.q.berg![0] - b.r, b.site.q.berg![1] + 3)
+    for (let i = 1; i < 5; i++) occupied.push({ x: foot.x + ((b.x - foot.x) * i) / 5, z: foot.z + ((b.z - foot.z) * i) / 5, r: 1.7 })
+  }
   for (const pc of pieces) if (pc.clear > 0) occupied.push({ x: pc.x, z: pc.z, r: pc.clear })
   for (const m of memorySpots) if (!m.inside) occupied.push({ x: m.x, z: m.z, r: 1.6 })
   for (const h of holeSpots) occupied.push({ x: h.x, z: h.z, r: 2.4 })
@@ -591,8 +618,9 @@ export const islandColliders: Collider[] = [
       r: 0.42,
     })),
   ),
-  // Leuchtturm
+  // Leuchtturm und Schatztruhe
   { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 1.5, h: 8 },
+  { x: TREASURE.chest.x, z: TREASURE.chest.z, r: 0.55 },
 ]
 
 /** Möbel in der Wohnung (Koordinaten relativ zur Raum-Mitte) */
@@ -821,4 +849,25 @@ export function sampleField(a: Float32Array, f: Field, x: number, z: number) {
   const fv = v - j
   const k = j * f.n + i
   return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + f.n] * (1 - fu) + a[k + f.n + 1] * fu) * fv
+}
+
+/** Wie viel steht zwischen Kamerapunkt a und dem Gezeigten b? 0 = freie Sicht. */
+export function blocked(ax: number, az: number, bx: number, bz: number) {
+  let n = 0
+  const l2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1
+  for (const c of islandColliders) {
+    // das Ding, um das es geht, verdeckt sich nicht selbst
+    if (Math.hypot(c.x - bx, c.z - bz) < Math.max(0.35, c.r * 0.5)) continue
+    const u = Math.min(1, Math.max(0, ((c.x - ax) * (bx - ax) + (c.z - az) * (bz - az)) / l2))
+    const off = Math.hypot(c.x - (ax + (bx - ax) * u), c.z - (az + (bz - az) * u))
+    // Dünnes (Laternen, Pfosten) stört nur direkt vor der Linse
+    if (c.r < 0.3) {
+      if (u < 0.6 && off < c.r + 0.3) n += 0.6
+      continue
+    }
+    if (off < c.r + 0.25) n++
+    // die Kamera steht mitten in etwas (unter einem Vordach, in einer Hecke)
+    if (Math.hypot(c.x - ax, c.z - az) < c.r + 0.9) n++
+  }
+  return n
 }

@@ -48,3 +48,15 @@ export function toolGeometry(id: ToolId) {
   if (!g) cache.set(id, (g = build(id)))
   return g
 }
+
+let guitar: Geo | null = null
+/** Gitarre vor dem Bauch (Korpus im Ursprung, Hals zeigt nach +x) */
+export function guitarGeometry() {
+  return (guitar ??= fuse([
+    tint(place(ball(0.22, 14, 10), { p: [-0.08, 0, 0], s: [1.1, 1, 0.32] }), '#d99a4e'),
+    tint(place(ball(0.17, 14, 10), { p: [0.16, 0, 0], s: [1, 1, 0.32] }), '#d99a4e'),
+    tint(place(tube(0.07, 0.07, 0.02, 14), { p: [0.04, 0, 0.07], r: [Math.PI / 2, 0, 0] }), '#5a3d2c'),
+    tint(place(box(0.5, 0.06, 0.035, 0.01), { p: [0.52, 0, 0.03] }), '#7d5a3c'),
+    tint(place(box(0.12, 0.09, 0.03, 0.01), { p: [0.82, 0, 0.03] }), '#5a3d2c'),
+  ]))
+}

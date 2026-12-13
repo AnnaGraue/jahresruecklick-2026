@@ -46,16 +46,29 @@ export interface Look {
   breite?: number
 }
 
-export interface Line {
-  wer: Who
-  text: string
-  gefuehl?: Emote
-}
-
 export interface Answer {
   text: string
   reaktion: string
   gefuehl?: Emote
+}
+
+/** Kameraeinstellung in einer Szene: nah auf sie, nah auf ihn, beide, der Ort, weit, Blick in die Ferne */
+export type Shot = 'sie' | 'er' | 'beide' | 'ort' | 'weit' | 'aussicht'
+/** kleine Handlung einer Figur in einer Szene (siehe Figure.tsx) */
+export type SceneAct = 'gitarre' | 'tanzen' | 'kuss' | 'umarmen' | 'kopfstand' | 'trinken' | 'telefon' | 'zeigen' | 'sitzen' | 'hand' | 'klatschen' | 'schnuppern' | 'freude'
+
+export interface Line {
+  wer: Who
+  text: string
+  gefuehl?: Emote
+  /** Kamera bei diesem Satz */
+  bild?: Shot
+  /** was Anna dabei tut */
+  sie?: SceneAct
+  /** was Clemens dabei tut */
+  er?: SceneAct
+  /** Clemens darf antworten */
+  antworten?: Answer[]
 }
 
 export interface Photo {
@@ -75,7 +88,8 @@ export interface Person {
   /** steht zuerst an diesem Platz im Viertel dieses Kapitels (siehe quarters.ts); läuft frei herum, sobald dort alles gefunden ist */
   ort?: string
   platz?: string
-  saetze: string[]
+  /** Gespräche, der Reihe nach: jedes Antippen führt das nächste */
+  gespraeche: Line[][]
 }
 
 /** Eine einzelne Erinnerung, die er im Viertel (oder im Haus) findet */
@@ -90,6 +104,8 @@ export interface Memory {
   zuhause?: boolean
   /** kleines Spiel, bevor das Foto kommt (siehe ui/Games.tsx) */
   spiel?: GameKind
+  /** danach setzen sich beide und genießen die Aussicht */
+  extra?: 'aussicht' | 'klingel'
   text: Line[]
   fotos: Photo[]
 }
@@ -151,11 +167,19 @@ export const spiel = spielJson as unknown as {
   personen: Person[]
   /** Pflanzen im botanischen Garten: was Anna dazu sagt */
   pflanzen: { id: string; name: string; text: string }[]
-  gitarre: { fertig: string }
-  kakao: { wuensche: string[]; fertig: string }
-  tanzen: { fertig: string }
-  mahlen: { fertig: string }
-  garten: { gepflanzt: string; alle: string }
+  gitarre: { fertig: string[] }
+  kakao: { wuensche: string[]; fertig: string[] }
+  tanzen: { fertig: string[] }
+  mahlen: { fertig: string[] }
+  garten: { gepflanzt: string; alle: string; koi: string[] }
+  see: { klingel: string[] }
+  /** oben auf dem Berg: beide sitzen und schauen */
+  aussicht: Line[]
+  schatz: { zu: string; schluessel: string; titel: string; brief: string; offen: string }
+  /** was Anna bei den gemeinsamen Aktionen sagt */
+  zusammen: { kuss: string[]; umarmen: string[]; hand: string[]; handEnde: string[]; kopfstand: string[]; tanzen: string[]; sitzen: Line[]; selfie: string[] }
+  /** freie Gespräche mit Anna; 'ab' = erst, wenn dieses Kapitel geschafft ist */
+  gespraeche: { ab: string; zeilen: Line[] }[]
   /** Werkzeuge, die Anna nach und nach schenkt */
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
   /** was Anna sagt, wenn er ihr etwas schenkt */

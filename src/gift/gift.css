@@ -1493,3 +1493,716 @@ button.mission {
     scale: -1 1;
   }
 }
+
+/* ------------------------------------------------------------ Feinschliff: Knöpfe und Schilder */
+
+:root {
+  --knopf-hell: linear-gradient(180deg, #fffdf6 0%, #fff4d6 58%, #f7e6bd 100%);
+  --knopf-gold: linear-gradient(180deg, #ffe98a 0%, #ffd23f 52%, #f8b922 100%);
+  --knopf-rand: rgba(124, 92, 46, 0.2);
+  --knopf-schatten: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 -3px 0 rgba(160, 118, 52, 0.14) inset, 0 4px 0 rgba(124, 92, 46, 0.26), 0 12px 24px rgba(36, 62, 104, 0.2);
+}
+
+.pill,
+.round-btn,
+.pad-btn,
+.minimap {
+  background: var(--knopf-hell);
+  border: 1.5px solid var(--knopf-rand);
+  box-shadow: var(--knopf-schatten);
+}
+
+.pill {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.round-btn,
+.pad-btn {
+  position: relative;
+}
+
+/* weicher Glanz oben, wie bei einem lackierten Knopf */
+.round-btn::before,
+.pad-btn::before,
+.action-btn::before,
+.choice::before,
+.sheet-close::before,
+.start-btn::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 4px;
+  height: 34%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.round-btn:active,
+.pad-btn:active {
+  transform: translateY(3px) scale(0.95);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 0 rgba(124, 92, 46, 0.26), 0 4px 10px rgba(36, 62, 104, 0.18);
+}
+
+.pad-btn:active {
+  background: var(--knopf-gold);
+}
+
+.pad {
+  padding: 6px;
+  gap: 6px;
+  background: rgba(255, 250, 236, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 10px 26px rgba(36, 62, 104, 0.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+.pad-btn {
+  width: 50px;
+  height: 50px;
+}
+
+.pad-center {
+  width: 42px;
+  height: 42px;
+}
+
+.tool-btn {
+  background: linear-gradient(180deg, #ffffff, #fff1c9);
+  outline: none;
+  border: 2.5px solid var(--gold);
+}
+
+.choice {
+  position: relative;
+  background: var(--knopf-hell);
+  border: 1.5px solid var(--knopf-rand);
+  box-shadow: var(--knopf-schatten);
+}
+
+.action-btn,
+.sheet-close,
+.start-btn {
+  position: absolute;
+  background: var(--knopf-gold);
+  border: 1.5px solid rgba(176, 122, 14, 0.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 -4px 0 rgba(196, 136, 10, 0.22) inset, 0 5px 0 #c98e0e, 0 16px 30px rgba(36, 62, 104, 0.26);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.01em;
+}
+
+.sheet-close,
+.start-btn {
+  position: relative;
+}
+
+.action-btn {
+  flex-direction: row;
+  justify-content: center;
+  gap: 9px;
+  min-width: 200px;
+  padding: 13px 26px 15px 22px;
+  font-size: 21px;
+  /* erscheint ruhig: kurz einblenden, kein Hüpfen */
+  animation: knopf-da 0.22s ease-out both;
+}
+
+.action-btn .action-ico {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 0 rgba(176, 122, 14, 0.35);
+}
+
+.action-btn:active,
+.sheet-close:active,
+.start-btn:active {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 1px 0 #c98e0e, 0 6px 14px rgba(36, 62, 104, 0.2);
+}
+
+.action-btn.now {
+  background: linear-gradient(180deg, #ff8097 0%, #ff4f6d 55%, #ef3558 100%);
+  border-color: rgba(170, 30, 60, 0.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 5px 0 #c9344f, 0 16px 30px rgba(36, 62, 104, 0.26);
+  text-shadow: none;
+}
+
+@keyframes knopf-da {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+.hint {
+  background: rgba(74, 56, 34, 0.74);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(36, 62, 104, 0.22);
+}
+
+/* ------------------------------------------------------------ Level-Anzeige */
+
+button.level {
+  pointer-events: auto;
+  padding: 4px 12px 4px 5px;
+  gap: 7px;
+  align-items: center;
+  transition: transform 0.15s;
+}
+
+button.level:active {
+  transform: scale(0.94);
+}
+
+.level-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  filter: drop-shadow(0 2px 0 rgba(170, 40, 60, 0.3));
+}
+
+.level-badge > span {
+  position: absolute;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  margin-top: -2px;
+}
+
+.level-badge.big > span {
+  font-size: 32px;
+  margin-top: -5px;
+}
+
+.level-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.level-text .level-name {
+  opacity: 1;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.level-text .level-bar {
+  width: 62px;
+  height: 7px;
+}
+
+.level-bar i,
+.reward-bar i,
+.journey-bar i {
+  background: linear-gradient(90deg, #ff8097, #ff4f6d);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+}
+
+.level-count {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+}
+
+/* kurz vor dem nächsten Level: der Balken lockt */
+.level.soon .level-bar i {
+  animation: bar-glow 1.1s ease-in-out infinite;
+}
+
+@keyframes bar-glow {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.hud-top.film {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------ Filmszenen */
+
+.film-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.film-bars i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6.5vh;
+  background: #2b2118;
+  transform: translateY(-101%);
+  transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+.film-bars i:last-child {
+  top: auto;
+  bottom: 0;
+  height: 5vh;
+  transform: translateY(101%);
+}
+
+.film-bars.on i {
+  transform: none;
+}
+
+.selfie-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: selfie-flash 0.7s ease-out both;
+}
+
+@keyframes selfie-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ Zusammen */
+
+.duo-sheet {
+  padding-top: 38px;
+}
+
+.duo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.duo-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px 10px;
+  border-radius: 22px;
+  background: var(--knopf-hell);
+  border: 1.5px solid var(--knopf-rand);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 3px 0 rgba(124, 92, 46, 0.22), 0 8px 16px rgba(36, 62, 104, 0.12);
+  font-family: var(--font-title);
+  color: var(--text);
+  animation: pop-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transition: transform 0.12s;
+}
+
+.duo-tile:active {
+  transform: scale(0.93);
+}
+
+.duo-tile b {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.duo-tile small {
+  font-family: var(--font-text);
+  font-weight: 800;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.duo-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff, #ffe9c4);
+}
+
+.duo-tile.locked {
+  background: #f1ead8;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+.duo-tile.locked .duo-ico {
+  background: #e9e0c9;
+}
+
+.duo-lock {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+}
+
+/* ------------------------------------------------------------ Unsere Reise */
+
+.journey-sheet {
+  max-height: calc(100% - var(--safe-top) - 30px);
+  padding-top: 36px;
+}
+
+.journey-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 6px;
+  margin: 0 -4px;
+}
+
+.journey-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #fff, #ffeef0);
+  border: 1.5px solid rgba(255, 79, 109, 0.18);
+}
+
+.journey-top .level-badge {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.journey-level {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.journey-level small,
+.journey-next small {
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.journey-level b {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--koralle);
+}
+
+.journey-level > span {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.journey-bar {
+  height: 12px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: rgba(107, 84, 52, 0.14);
+  overflow: hidden;
+}
+
+.journey-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.level-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.level-steps div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  font-size: 11.5px;
+  opacity: 0.45;
+}
+
+.level-steps i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(107, 84, 52, 0.16);
+  font-style: normal;
+  font-family: var(--font-title);
+  font-size: 13px;
+}
+
+.level-steps .done {
+  opacity: 0.85;
+}
+
+.level-steps .done i {
+  background: var(--wiese);
+  color: #fff;
+}
+
+.level-steps .now {
+  opacity: 1;
+}
+
+.level-steps .now i {
+  background: var(--koralle);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 79, 109, 0.2);
+}
+
+.journey-next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1.5px dashed rgba(255, 170, 40, 0.6);
+}
+
+.journey-next div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.journey-next span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.journey-facts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.journey-facts div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 2px 7px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+
+.journey-facts b {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.journey-facts span {
+  font-weight: 700;
+  font-size: 9.5px;
+  line-height: 1.15;
+  opacity: 0.7;
+}
+
+.journey-line {
+  list-style: none;
+  margin: 0;
+  padding: 2px 4px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.journey-line li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+/* die Linie von Station zu Station */
+.journey-line li::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 30px;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: rgba(107, 84, 52, 0.16);
+}
+
+.journey-line li.done::before {
+  background: var(--wiese);
+}
+
+.journey-line li:last-child::before {
+  display: none;
+}
+
+.journey-line li > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: rgba(107, 84, 52, 0.16);
+  font-style: normal;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.journey-line li.done > i {
+  background: var(--wiese);
+  color: #fff;
+}
+
+.journey-line li.full > i {
+  background: var(--koralle);
+}
+
+.journey-line li.now > i {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.35);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.journey-line li div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.journey-line small {
+  font-weight: 800;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.journey-line b {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.journey-line span {
+  font-weight: 700;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.journey-line li.secret {
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------------ Belohnung */
+
+.reward {
+  position: relative;
+  overflow: hidden;
+  max-width: 86vw;
+  border: 2px solid #fff;
+}
+
+.reward > * {
+  position: relative;
+}
+
+.reward.level-up {
+  background: linear-gradient(180deg, #fff8e4 0%, #ffe9b0 100%);
+}
+
+.reward-rays {
+  position: absolute !important;
+  left: 50%;
+  top: 92px;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 210, 63, 0.55) 0deg 12deg, transparent 12deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 20%, transparent 62%);
+  animation: spin 14s linear infinite;
+}
+
+.reward-new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 18px 9px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1.5px dashed rgba(255, 79, 109, 0.5);
+  animation: pop-in 0.5s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.reward-new small {
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.reward-new b {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--koralle);
+  text-align: center;
+}
+
+.reward-next {
+  font-weight: 700;
+  font-size: 13px;
+  opacity: 0.7;
+  margin-top: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-rays,
+  .journey-top .level-badge,
+  .journey-line li.now > i {
+    animation: none;
+  }
+}

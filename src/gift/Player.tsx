@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { sparkle, step } from '../audio/sound'
+import { step } from '../audio/sound'
 import { toon } from '../materials/toon'
 import { collectHeart, interact, interactables } from './actions'
 import { PLAYER } from './config'
@@ -28,7 +28,7 @@ export function Player() {
   const pose = useMemo(makePose, [])
   const puffs = useRef<THREE.InstancedMesh>(null)
   const joyRef = useRef<{ yaw: number; ang: number } | null>(null)
-  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
+  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, hand: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
   const puffGeo = useMemo(() => new THREE.IcosahedronGeometry(0.18, 0), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
@@ -74,7 +74,11 @@ export function Player() {
     } else if (blocked) {
       runtime.target = null
       runtime.pending = null
-      if (game.dialog && runtime.focus) desiredYaw = Math.atan2(runtime.focus.x - p.x, runtime.focus.z - p.z)
+      const film = runtime.film
+      // Filmszene: in die Ferne schauen bzw. zu Anna; gemeinsame Aktion: zu Anna; sonst zum Gesprächspartner
+      if (film && film.view !== null) desiredYaw = film.view
+      else if (game.duo || (film && game.dialog?.pages[game.dialog.index]?.wer === 'anna')) desiredYaw = Math.atan2(runtime.anna.x - p.x, runtime.anna.z - p.z)
+      else if (game.dialog && runtime.focus) desiredYaw = Math.atan2(runtime.focus.x - p.x, runtime.focus.z - p.z)
     } else if (joy.active && Math.hypot(joy.x, joy.y) > 0.18) {
       runtime.target = null
       runtime.pending = null
@@ -119,6 +123,14 @@ export function Player() {
       p.x += Math.sin(runtime.playerYaw) * runtime.speed * dt
       p.z += Math.cos(runtime.playerYaw) * runtime.speed * dt
       resolvePosition(p, PLAYER.radius, isUnlocked, game.scene === 'island')
+      if (runtime.handInHand) {
+        // Hand in Hand: Meter zählen (für den Stempel)
+        s.hand += Math.hypot(p.x - bx, p.z - bz)
+        if (s.hand >= 20) {
+          s.hand -= 20
+          bump('handmeter', 20)
+        }
+      }
       if (runtime.swimming) {
         s.swum += Math.hypot(p.x - bx, p.z - bz)
         if (s.swum >= 25) {
@@ -161,10 +173,7 @@ export function Player() {
         }
       }
     }
-    if (nearest !== s.lastNear) {
-      if (nearest) sparkle()
-      s.lastNear = nearest
-    }
+    s.lastNear = nearest
     game.setNear(nearest)
 
     // ---------------------------------------------------- Figur & Staubwölkchen
@@ -182,7 +191,11 @@ export function Player() {
     pose.emote = page && page.wer === 'clemens' ? (page.gefuehl ?? null) : null
     pose.talk = !!page && page.wer === 'clemens' && now - s.pageAt < page.text.length * 25 + 200
     pose.tool = game.scene === 'island' && !runtime.swimming ? game.tool : null
-    pose.act = runtime.swimming ? 'schwimmen' : runtime.act?.kind ?? (line.phase === 'zug' ? 'ziehen' : line.phase === 'warten' || line.phase === 'biss' || line.phase === 'wurf' ? 'halten' : null)
+    // in Szenen: was die Seite der Sprechblase für ihn vorsieht; Hand in Hand: Arm zu ihr
+    const scene = page?.er ?? null
+    pose.act = runtime.swimming ? 'schwimmen' : scene ?? runtime.act?.kind ?? (line.phase === 'zug' ? 'ziehen' : line.phase === 'warten' || line.phase === 'biss' || line.phase === 'wurf' ? 'halten' : runtime.handInHand ? 'hand' : null)
+    pose.side = -1
+    if (runtime.swimming) runtime.handInHand = false
     const a = runtime.anna
     pose.lookAt = game.scene === 'island' && Math.hypot(a.x - p.x, a.z - p.z) < 7 ? a : null
     runtime.tip.copy(pose.tip)

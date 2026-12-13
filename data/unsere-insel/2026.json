@@ -1,5 +1,5 @@
 {
-  "hinweis": "Kapitel = Stationen in zeitlicher Reihenfolge (datum). Alle Texte sind Entwürfe nach Annas Erzählungen, bis Anna sie freigegeben hat. Erinnerungen mit 'zuhause: true' liegen in der Wohnung, mit 'innen: true' im Haus des Ortes, 'spiel' startet ein kleines Spiel.",
+  "hinweis": "Kapitel = Stationen in zeitlicher Reihenfolge (datum). Die Erinnerungen einer Station stehen in der Reihenfolge, in der er sie abläuft. Alle Texte sind Entwürfe nach Annas Erzählungen, bis Anna sie freigegeben hat. 'zuhause: true' = liegt in der Wohnung, 'innen: true' = im Haus des Ortes, 'spiel' = kleines Spiel, 'extra: aussicht' = danach Aussicht genießen. Je Satz: 'bild' = Kamera (sie, er, beide, ort, weit, aussicht), 'sie'/'er' = was Anna bzw. Clemens dabei tut, 'antworten' = Auswahl für Clemens.",
   "jahr": 2026,
   "kapitel": [
     {
@@ -8,12 +8,17 @@
       "titel": "Am Kollersee",
       "ort": "Kollersee",
       "haus": "see",
-      "brief": "Weißt du noch, unser Fahrradtag am Kollersee? Ich hab den See auf die Insel geholt. Bring gute Laune mit, die Gitarre liegt schon da!",
+      "brief": "Weißt du noch, unser erster Fahrradtag? Der Kollersee bei Mannheim, unser zweites Date. Ich hab den See auf die Insel geholt. Die Gitarre liegt schon am Ufer!",
       "geschichte": [
         {
           "wer": "anna",
-          "text": "Der Kollersee! Unser erster Fahrradtag zusammen.",
-          "gefuehl": "herz"
+          "text": "Der Kollersee! Hier waren wir das erste Mal zusammen Fahrrad fahren.",
+          "gefuehl": "herz",
+          "bild": "beide"
+        },
+        {
+          "wer": "anna",
+          "text": "Ein See in der Nähe von Mannheim, Sonne, Sonnenbrille. Und wir zwei."
         },
         {
           "wer": "anna",
@@ -22,11 +27,17 @@
         {
           "wer": "anna",
           "text": "Wir saßen am Wasser und haben Gitarre gespielt.",
-          "gefuehl": "note"
+          "gefuehl": "note",
+          "sie": "gitarre"
         },
         {
           "wer": "anna",
-          "text": "Ich hab hier {n} Erinnerungen versteckt. Sie funkeln golden. Findest du alle?",
+          "text": "Ich hab hier {n} Erinnerungen versteckt. Sie funkeln golden.",
+          "bild": "weit"
+        },
+        {
+          "wer": "anna",
+          "text": "Geh sie der Reihe nach ab, so wie der Tag damals war. Ich komm mit!",
           "gefuehl": "note"
         }
       ],
@@ -38,16 +49,51 @@
           "platz": "rad",
           "text": [
             {
-              "wer": "anna",
-              "text": "Mit dem Rad raus aus Mannheim, bis zum See. Nur wir zwei.",
-              "gefuehl": "lachen"
+              "wer": "erzaehler",
+              "text": "Zwei Fahrräder lehnen aneinander, gleich am Weg zum See.",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Ich wäre an dem Tag noch ewig weitergefahren."
+              "text": "Da stehen sie, unsere Räder! Mit dem Rad raus aus Mannheim, bis an den See.",
+              "gefuehl": "lachen",
+              "sie": "zeigen"
+            },
+            {
+              "wer": "anna",
+              "text": "Das war der erste Tag, an dem wir zusammen Fahrrad gefahren sind."
+            },
+            {
+              "wer": "anna",
+              "text": "Sonnenbrille auf, Wind im Gesicht, und du neben mir.",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Sag mal ehrlich: Wer von uns war eigentlich schneller?",
+              "gefuehl": "frage",
+              "antworten": [
+                {
+                  "text": "Ich natürlich",
+                  "reaktion": "Ha! Ich hab dich bestimmt gewinnen lassen.",
+                  "gefuehl": "lachen"
+                },
+                {
+                  "text": "Du, ganz klar",
+                  "reaktion": "Charmeur. Aber ich nehm's gern an.",
+                  "gefuehl": "rot"
+                }
+              ]
+            },
+            {
+              "wer": "anna",
+              "text": "Ich wäre an dem Tag noch ewig mit dir weitergefahren.",
+              "gefuehl": "herz",
+              "bild": "beide"
             }
           ],
-          "fotos": []
+          "fotos": [],
+          "extra": "klingel"
         },
         {
           "id": "see-gitarre",
@@ -56,9 +102,32 @@
           "spiel": "gitarre",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Am Ufer liegt eine Decke. Darauf wartet eine Gitarre.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Hier haben wir gesessen und gespielt. Spielst du mir was vor?",
-              "gefuehl": "note"
+              "text": "Hier haben wir gesessen, direkt am Wasser, und Gitarre gespielt.",
+              "gefuehl": "note",
+              "sie": "gitarre"
+            },
+            {
+              "wer": "anna",
+              "text": "Es war erst unser zweites Date. Und ich hab einfach drauflos gesungen.",
+              "sie": "gitarre"
+            },
+            {
+              "wer": "anna",
+              "text": "Du hast zugehört und mich so angeschaut. Weißt du noch?",
+              "gefuehl": "rot",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Spielst du mir noch mal was vor? Ich zeig dir die Töne.",
+              "gefuehl": "note",
+              "bild": "beide"
             }
           ],
           "fotos": [
@@ -67,59 +136,41 @@
               "notiz": "Der Tag am Kollersee."
             }
           ]
-        },
-        {
-          "id": "balkon",
-          "titel": "Dein Balkon",
-          "platz": "balkon",
-          "zuhause": true,
-          "text": [
-            {
-              "wer": "anna",
-              "text": "Auf deinem Balkon habe ich im Sommer gespielt und für dich gesungen.",
-              "gefuehl": "note"
-            },
-            {
-              "wer": "anna",
-              "text": "Da habe ich deinen Balkon lieben gelernt.",
-              "gefuehl": "herz"
-            }
-          ],
-          "fotos": [
-            {
-              "datei": "balkon-1.jpg",
-              "notiz": "Sommer auf deinem Balkon."
-            }
-          ]
         }
       ]
     },
     {
       "id": "mannheim",
-      "datum": "2026-08",
-      "titel": "Mannheim",
+      "datum": "2026-07",
+      "titel": "Sommer in Mannheim",
       "ort": "Mannheim",
       "haus": "mannheim",
-      "brief": "Hunger? Ich hab unser Mannheim auf die Insel geholt. Mit dem Peruaner, bei dem alles anfing. Komm, ich hab schon einen Tisch!",
+      "brief": "Hunger? Ich hab unser Mannheim auf die Insel geholt: den Tisch draußen beim Peruaner und deinen Balkon im Sommer. Der Weg führt über die Brücke. Komm, ich hab schon bestellt!",
       "geschichte": [
         {
           "wer": "anna",
-          "text": "Mannheim! Hier haben wir das Essen für uns entdeckt.",
-          "gefuehl": "lachen"
+          "text": "Mannheim im Sommer! Nach dem See kamen gleich die nächsten Dates.",
+          "gefuehl": "lachen",
+          "bild": "beide"
         },
         {
           "wer": "anna",
-          "text": "Erst beim Peruaner, dann bei dir in der Küche."
+          "text": "Eins davon: draußen sitzen, peruanisch essen, Tacos auf dem Tisch."
         },
         {
           "wer": "anna",
-          "text": "Seitdem sind wir zwei richtige Foodies.",
+          "text": "Da haben wir das Essen für uns entdeckt. Seitdem sind wir richtige Foodies.",
           "gefuehl": "herz"
         },
         {
           "wer": "anna",
-          "text": "Ich hab {n} Erinnerungen versteckt. Eine hier draußen, der Rest wartet bei uns zu Hause.",
+          "text": "Und dann war da noch dein Balkon. Den hab ich in dem Sommer lieben gelernt.",
           "gefuehl": "note"
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab {n} Erinnerungen versteckt. Eine hier draußen, eine bei uns zu Hause.",
+          "bild": "weit"
         }
       ],
       "frage": {
@@ -145,14 +196,35 @@
           "platz": "peru",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Ein Tisch draußen in der Abendsonne. Zwei Teller warten schon.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Unser Tisch draußen, Tacos, Pisco Sour und du mir gegenüber.",
+              "text": "Unser Tisch draußen! Peruanisch, mit Tacos. Und du mir gegenüber.",
               "gefuehl": "herz"
             },
             {
               "wer": "anna",
-              "text": "An dem Abend haben wir gemerkt: Gut essen können wir richtig gut.",
-              "gefuehl": "lachen"
+              "text": "Das war eines unserer nächsten Dates nach dem See."
+            },
+            {
+              "wer": "anna",
+              "text": "Ich glaub, es war erst das zweite Mal, dass wir richtig gut essen waren.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Und da haben wir gemerkt: Essen ist unser Ding.",
+              "gefuehl": "lachen",
+              "bild": "er",
+              "er": "freude"
+            },
+            {
+              "wer": "anna",
+              "text": "Seitdem sind wir zwei richtige Foodies. Das sieht man auf jedem Foto danach.",
+              "sie": "trinken"
             }
           ],
           "fotos": [
@@ -163,50 +235,48 @@
           ]
         },
         {
-          "id": "bagel",
-          "titel": "Bagelfrühstück",
-          "platz": "theke",
+          "id": "balkon",
+          "titel": "Dein Balkon",
+          "platz": "balkon",
           "zuhause": true,
-          "spiel": "bagel",
           "text": [
             {
-              "wer": "anna",
-              "text": "Dein Kumpel Nick kam aus Leipzig, und wir haben fancy Bagels gemacht.",
-              "gefuehl": "lachen"
+              "wer": "erzaehler",
+              "text": "Am Fenster lehnt eine Gitarre. Dahinter: dein Balkon.",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Mit Anni und Nick am Tisch. Machst du uns wieder welche?"
+              "text": "Dein Balkon! Hier hab ich im Sommer die Zeit genossen.",
+              "gefuehl": "note",
+              "sie": "gitarre"
+            },
+            {
+              "wer": "anna",
+              "text": "Ich hab Musik gespielt und für dich gesungen.",
+              "sie": "gitarre"
+            },
+            {
+              "wer": "anna",
+              "text": "Das war noch vor dem botanischen Garten, mitten im Sommer.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Und irgendwann hab ich gemerkt: Ich hab deinen Balkon lieben gelernt.",
+              "gefuehl": "herz"
+            },
+            {
+              "wer": "anna",
+              "text": "Und dich gleich mit.",
+              "gefuehl": "rot",
+              "bild": "er"
             }
           ],
           "fotos": [
             {
-              "datei": "bagel-1.jpg",
-              "notiz": "Fancy Bagelfrühstück mit Anni und Nick."
-            }
-          ]
-        },
-        {
-          "id": "pfeffer",
-          "titel": "Die Pfeffermühle",
-          "platz": "kueche",
-          "zuhause": true,
-          "spiel": "mahlen",
-          "text": [
-            {
-              "wer": "anna",
-              "text": "Tomate-Mozzarella, und du mit der riesigen Pfeffermühle.",
-              "gefuehl": "lachen"
-            },
-            {
-              "wer": "anna",
-              "text": "Zeig noch mal, wie du mahlst!"
-            }
-          ],
-          "fotos": [
-            {
-              "datei": "kueche-1.jpg",
-              "notiz": "Der Chef und seine Mühle."
+              "datei": "balkon-1.jpg",
+              "notiz": "Sommer auf deinem Balkon."
             }
           ]
         }
@@ -219,25 +289,39 @@
       "titel": "Botanischer Garten",
       "ort": "Botanischer Garten",
       "haus": "garten",
-      "brief": "Ich hab einen Garten für uns gepflanzt, wie den in Mannheim. Mit Tropenhaus und Kois. Kommst du mit mir Pflanzen gucken?",
+      "brief": "Ich hab einen Garten für uns gepflanzt, wie den botanischen Garten in Mannheim. Mit Tropenhaus, roter Blüte und Kois. Kommst du mit mir Pflanzen gucken?",
       "geschichte": [
         {
           "wer": "anna",
-          "text": "Der botanische Garten! Du hast ihn mir gezeigt.",
-          "gefuehl": "herz"
+          "text": "Der botanische Garten! Den hast du mir gezeigt.",
+          "gefuehl": "herz",
+          "bild": "beide"
         },
         {
           "wer": "anna",
-          "text": "Ich hab dir einen Pflanzennamen nach dem anderen aufgesagt. Und du fandest das schön."
+          "text": "Ich hab dir einen Pflanzennamen nach dem anderen aufgesagt.",
+          "sie": "zeigen"
         },
         {
           "wer": "anna",
-          "text": "Das hat mich so berührt. Bei dir hab ich mich einfach wohlgefühlt."
+          "text": "Und du fandest das einfach total schön.",
+          "gefuehl": "lachen",
+          "bild": "er"
         },
         {
           "wer": "anna",
-          "text": "Hier sind {n} Erinnerungen versteckt. Und schau dir ruhig die Pflanzen an, es gibt viel zu entdecken!",
-          "gefuehl": "note"
+          "text": "Das hat mich so berührt, dass du mir das gezeigt hast."
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab mich sehr wohl gefühlt mit dir.",
+          "gefuehl": "rot"
+        },
+        {
+          "wer": "anna",
+          "text": "Hier sind {n} Erinnerungen versteckt. Und schau dir die Pflanzen an: Ich sag dir alle Namen!",
+          "gefuehl": "note",
+          "bild": "weit"
         }
       ],
       "fotos": [],
@@ -248,13 +332,30 @@
           "platz": "bluete",
           "text": [
             {
-              "wer": "anna",
-              "text": "Diese Blüte! So groß wie mein Gesicht.",
-              "gefuehl": "lachen"
+              "wer": "erzaehler",
+              "text": "Zwischen den Blättern leuchtet eine riesige rote Blüte.",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Ich musste natürlich sofort dran riechen."
+              "text": "Schau mal, die rote Blüte! Die war auch im botanischen Garten.",
+              "gefuehl": "lachen",
+              "sie": "zeigen"
+            },
+            {
+              "wer": "anna",
+              "text": "Hibiskus. Fast so groß wie mein Gesicht."
+            },
+            {
+              "wer": "anna",
+              "text": "Ich musste natürlich sofort dran riechen.",
+              "sie": "schnuppern"
+            },
+            {
+              "wer": "anna",
+              "text": "Und du hast gelacht und ein Foto gemacht.",
+              "gefuehl": "herz",
+              "bild": "er"
             }
           ],
           "fotos": [
@@ -270,13 +371,31 @@
           "platz": "koi",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Im Teich ziehen bunte Kois ihre Kreise.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Die Kois! Ich hätte ihnen stundenlang zuschauen können."
+              "text": "Die Kois! Die gehören unbedingt dazu.",
+              "gefuehl": "lachen",
+              "sie": "zeigen"
+            },
+            {
+              "wer": "anna",
+              "text": "Ich hätte ihnen stundenlang zuschauen können."
             },
             {
               "wer": "anna",
               "text": "Und du hast mir dabei zugeschaut.",
-              "gefuehl": "rot"
+              "gefuehl": "rot",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Probier mal: Wenn du am Teich stehst, kannst du sie füttern.",
+              "gefuehl": "note",
+              "bild": "beide"
             }
           ],
           "fotos": [
@@ -295,11 +414,31 @@
             {
               "wer": "anna",
               "text": "Im Tropenhaus war es warm und grün. Wie ein kleiner Urlaub.",
-              "gefuehl": "herz"
+              "gefuehl": "herz",
+              "bild": "beide"
             },
             {
               "wer": "anna",
-              "text": "Und mittendrin wir zwei."
+              "text": "Hier hab ich dir einen Namen nach dem anderen aufgesagt.",
+              "sie": "zeigen"
+            },
+            {
+              "wer": "anna",
+              "text": "Und du hast einfach zugehört und gelächelt.",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Da hab ich gemerkt, wie wohl ich mich mit dir fühle.",
+              "gefuehl": "rot"
+            },
+            {
+              "wer": "anna",
+              "text": "Mitten im Grün: wir zwei.",
+              "gefuehl": "herz",
+              "bild": "beide",
+              "sie": "umarmen",
+              "er": "umarmen"
             }
           ],
           "fotos": [
@@ -312,35 +451,205 @@
       ]
     },
     {
+      "id": "fruehstueck",
+      "datum": "2026-10",
+      "titel": "Bagelfrühstück",
+      "ort": "Marktplatz",
+      "haus": "markt",
+      "brief": "Besuch aus Leipzig! Nick kommt, und Anni ist auch dabei. Wir treffen uns auf dem Marktplatz, und dann machst du uns zu Hause dein fancy Bagelfrühstück. Ich hab schon Hunger!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Guten Morgen! Heute ist Bagelfrühstück.",
+          "gefuehl": "lachen",
+          "bild": "beide"
+        },
+        {
+          "wer": "anna",
+          "text": "Du hast deinen Kumpel Nick aus Leipzig eingeladen."
+        },
+        {
+          "wer": "anna",
+          "text": "Und wir haben fancy Bagelfrühstück gemacht, mit Anni und Nick.",
+          "gefuehl": "herz"
+        },
+        {
+          "wer": "anna",
+          "text": "Bei dir zu Hause in der Wohnung in Mannheim. Das war so ein schöner Morgen."
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab {n} Erinnerungen versteckt. Erst begrüßen wir die zwei, dann geht es in unsere Küche.",
+          "gefuehl": "note",
+          "bild": "weit"
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": [
+        {
+          "id": "besuch",
+          "titel": "Besuch aus Leipzig",
+          "platz": "besuch",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Schau mal, wer da ist! Dein Kumpel Nick aus Leipzig. Und Anni!",
+              "gefuehl": "lachen",
+              "bild": "beide"
+            },
+            {
+              "wer": "nick",
+              "text": "Na, alles entspannt? Danke für die Einladung!",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anni",
+              "text": "Und ich bring den Hunger mit. Ich hab gehört, es gibt Bagels?"
+            },
+            {
+              "wer": "anna",
+              "text": "Fancy Bagels sogar. Clemens macht die besten.",
+              "gefuehl": "herz",
+              "bild": "er"
+            },
+            {
+              "wer": "nick",
+              "text": "Dann nichts wie los. Wir kommen gleich nach!"
+            },
+            {
+              "wer": "anna",
+              "text": "Komm, wir gehen schon mal vor in unsere Küche.",
+              "gefuehl": "note"
+            }
+          ],
+          "fotos": []
+        },
+        {
+          "id": "bagel",
+          "titel": "Bagelfrühstück",
+          "platz": "theke",
+          "zuhause": true,
+          "spiel": "bagel",
+          "text": [
+            {
+              "wer": "erzaehler",
+              "text": "Auf der Theke liegen frische Bagels und alles, was dazugehört.",
+              "bild": "ort"
+            },
+            {
+              "wer": "anna",
+              "text": "Hier haben wir unser fancy Bagelfrühstück gemacht.",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Mit Anni und Nick am Tisch, bei dir zu Hause in Mannheim."
+            },
+            {
+              "wer": "anna",
+              "text": "Alle haben durcheinander geredet und gelacht. Ich hab mich sofort wohlgefühlt.",
+              "gefuehl": "herz",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Machst du uns wieder welche? Ich sag dir, was draufkommt.",
+              "gefuehl": "note"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "bagel-1.jpg",
+              "notiz": "Fancy Bagelfrühstück mit Anni und Nick."
+            }
+          ]
+        },
+        {
+          "id": "pfeffer",
+          "titel": "Die Pfeffermühle",
+          "platz": "kueche",
+          "zuhause": true,
+          "spiel": "mahlen",
+          "text": [
+            {
+              "wer": "erzaehler",
+              "text": "In der Küche steht eine riesige Pfeffermühle.",
+              "bild": "ort"
+            },
+            {
+              "wer": "anna",
+              "text": "Da hast du Tomate-Mozzarella gemacht. Mit der großen Pfeffermühle!",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Ich hab ein Foto gemacht, wie du mahlst. Ganz konzentriert.",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Und weißt du was? Genau dieses Foto war meine Vorlage."
+            },
+            {
+              "wer": "anna",
+              "text": "Daraus hab ich dir all die lustigen Outfits und Frisuren gebastelt.",
+              "gefuehl": "lachen",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Zeig noch mal, wie du mahlst, Chef!",
+              "gefuehl": "note"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "kueche-1.jpg",
+              "notiz": "Der Chef und seine Mühle."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "muenchen",
       "datum": "2026-11-05",
       "titel": "München",
       "ort": "München",
       "haus": "muenchen",
-      "brief": "Pack die Tasche, wir fahren nach München! Kakaozeremonie, Tanzen, ein wunderschönes Hotel. Unser erster kleiner Urlaub wartet auf der Insel.",
+      "brief": "Pack die Tasche, wir fahren nach München! Mein Event mit Daniel, Ecstatic Dance und Kakaozeremonie, und dieses mega schöne Hotel. Unser erster kleiner Urlaub wartet auf der Insel.",
       "geschichte": [
         {
           "wer": "anna",
-          "text": "München! Unser erster kleiner Urlaub.",
-          "gefuehl": "herz"
+          "text": "München! Unser erster kleiner Urlaub. Das war total schön.",
+          "gefuehl": "herz",
+          "bild": "beide"
         },
         {
           "wer": "anna",
-          "text": "Du warst bei meinem Event mit Daniel: Ecstatic Dance und Kakaozeremonie."
+          "text": "Wir waren bei meinem Event mit Daniel. Ecstatic Dance und Kakaozeremonie!",
+          "sie": "tanzen"
         },
         {
           "wer": "anna",
-          "text": "Du hast Richard und Lara kennengelernt. Und ich deinen Freund Joscha."
+          "text": "Du hast meine Freunde Richard und Lara kennengelernt. Die waren auch beim Tanzen dabei."
         },
         {
           "wer": "anna",
-          "text": "Und du hast uns dieses wunderschöne Hotel gebucht.",
+          "text": "Und ich deinen Freund Joscha, der frisch ein Baby bekommen hat.",
           "gefuehl": "lachen"
         },
         {
           "wer": "anna",
-          "text": "Hier warten {n} Erinnerungen auf dich. Die letzte ist bei uns zu Hause.",
-          "gefuehl": "note"
+          "text": "Und du hast uns ein mega schönes Hotel gebucht.",
+          "gefuehl": "herz",
+          "bild": "er"
+        },
+        {
+          "wer": "anna",
+          "text": "Hier warten {n} Erinnerungen. Fang am Bahnhof an, so wie unsere Reise.",
+          "gefuehl": "note",
+          "bild": "weit"
         }
       ],
       "fotos": [
@@ -366,9 +675,25 @@
           "platz": "zug",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Eine Bahnhofsuhr, ein Koffer. Gleich fährt der Zug.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Im Zug nach München. Du neben mir, und die Vorfreude war riesig.",
-              "gefuehl": "herz"
+              "text": "Unser Selfie im Zug! Da ging es los nach München.",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Du neben mir, und die Vorfreude war riesig.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Unser erster kleiner Urlaub zu zweit.",
+              "gefuehl": "herz",
+              "sie": "freude"
             }
           ],
           "fotos": [
@@ -385,14 +710,34 @@
           "spiel": "kakao",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Kissen im Kreis, Kerzen und eine dampfende Kanne Kakao.",
+              "bild": "ort"
+            },
+            {
               "wer": "daniel",
               "text": "Willkommen im Kreis! Schön, dass du da bist.",
               "gefuehl": "lachen"
             },
             {
               "wer": "anna",
-              "text": "Meine Kakaozeremonie. Setz dich zu uns und trink einen Kakao mit.",
+              "text": "Das ist mein Event mit Daniel: Ecstatic Dance und Kakaozeremonie.",
               "gefuehl": "herz"
+            },
+            {
+              "wer": "daniel",
+              "text": "Erst der Kakao, dann das Tanzen. Setz dich zu uns."
+            },
+            {
+              "wer": "anna",
+              "text": "Jeder trinkt einen Kakao und gibt sich einen Wunsch mit.",
+              "sie": "trinken",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Was wünschst du dir?",
+              "gefuehl": "frage"
             }
           ],
           "fotos": []
@@ -405,17 +750,35 @@
           "text": [
             {
               "wer": "anna",
-              "text": "Beim Tanzen hast du Richard und Lara kennengelernt."
+              "text": "Und dann wurde getanzt! Ecstatic Dance.",
+              "gefuehl": "note",
+              "sie": "tanzen",
+              "bild": "beide"
             },
             {
               "wer": "anna",
-              "text": "Da hab ich gesehen: Du passt in meine Welt.",
-              "gefuehl": "herz"
+              "text": "Hier hast du meine Freunde Richard und Lara kennengelernt.",
+              "sie": "tanzen"
+            },
+            {
+              "wer": "richard",
+              "text": "Na, traust du dich? Einfach loslassen."
             },
             {
               "wer": "lara",
               "text": "Komm, tanz mit uns!",
               "gefuehl": "note"
+            },
+            {
+              "wer": "anna",
+              "text": "Das war für mich ein sehr wichtiger Moment.",
+              "bild": "sie"
+            },
+            {
+              "wer": "anna",
+              "text": "Da hab ich gesehen: Du passt in meine Welt.",
+              "gefuehl": "herz",
+              "bild": "er"
             }
           ],
           "fotos": []
@@ -427,13 +790,28 @@
           "text": [
             {
               "wer": "anna",
-              "text": "Hier habe ich deinen Freund Joscha kennengelernt. Frisch Papa und so aufgeweckt!",
-              "gefuehl": "lachen"
+              "text": "Hier hab ich deine Freunde kennengelernt. Das ist Joscha!",
+              "gefuehl": "lachen",
+              "bild": "beide"
+            },
+            {
+              "wer": "joscha",
+              "text": "Hallo ihr zwei! Pst, das Baby ist gerade eingeschlafen."
+            },
+            {
+              "wer": "anna",
+              "text": "Joscha ist frisch Papa geworden. Wir sind zusammen spazieren gegangen."
+            },
+            {
+              "wer": "anna",
+              "text": "Mich hat total berührt, wie aufgeweckt er war.",
+              "gefuehl": "herz"
             },
             {
               "wer": "anna",
               "text": "Und das Baby war so süß.",
-              "gefuehl": "rot"
+              "gefuehl": "rot",
+              "bild": "er"
             }
           ],
           "fotos": [
@@ -451,12 +829,25 @@
           "text": [
             {
               "wer": "anna",
-              "text": "Das Hotel, das du für uns gebucht hast. Ich hab mich so gefreut!",
-              "gefuehl": "herz"
+              "text": "Das Hotel, das du für uns gebucht hast. Mega schön!",
+              "gefuehl": "herz",
+              "bild": "beide"
             },
             {
               "wer": "anna",
-              "text": "Frühstück am Zimmer und Kuscheln auf dem Sofa."
+              "text": "Sofa-Selfies, der Frühstückstisch und ich im gelben Pulli mit Tasse."
+            },
+            {
+              "wer": "anna",
+              "text": "Und das Spiegel-Selfie im Aufzug nicht zu vergessen.",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Unser erster kleiner Urlaub. Danke dafür.",
+              "gefuehl": "herz",
+              "sie": "umarmen",
+              "er": "umarmen"
             }
           ],
           "fotos": [
@@ -477,13 +868,26 @@
           "zuhause": true,
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Auf dem Esstisch: zwei Teller Pasta und eine Kerze.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Und dann bin ich bei dir eingezogen.",
+              "text": "Und dann, zurück in Mannheim, bin ich bei dir eingezogen.",
               "gefuehl": "herz"
             },
             {
               "wer": "anna",
-              "text": "Pasta, eine Kerze und dein Grinsen. Mehr brauche ich nicht."
+              "text": "Pasta, eine Kerze, und es ist einfach gemütlich bei uns.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Seitdem ist das hier unser Zuhause.",
+              "gefuehl": "rot",
+              "sie": "kuss",
+              "er": "kuss"
             }
           ],
           "fotos": [
@@ -501,25 +905,37 @@
       "titel": "Zürich",
       "ort": "Zürich",
       "haus": "zuerich",
-      "brief": "Weißt du noch, Zürich? Ich hab unser Zürich auf die Insel geholt. Folg den Herzen, ich warte dort auf dich!",
+      "brief": "Weißt du noch, Zürich? Weihnachtsmarkt, deine Freunde, unsere Spaziergänge am See und der Blick vom Zürichberg. Und dann dieser Anruf … Folg den Herzen, ich warte dort auf dich!",
       "geschichte": [
         {
           "wer": "anna",
           "text": "Zürich! Unsere Tage dort waren so schön.",
-          "gefuehl": "herz"
+          "gefuehl": "herz",
+          "bild": "beide"
         },
         {
           "wer": "anna",
-          "text": "Der Weihnachtsmarkt, deine Freunde, unsere Spaziergänge am See …"
+          "text": "Wir waren auf dem Weihnachtsmarkt und haben deine Freunde getroffen."
         },
         {
           "wer": "anna",
-          "text": "Und dann dieser eine Anruf. Weißt du noch?",
-          "gefuehl": "lachen"
+          "text": "Und wir haben unsere Spaziergänge genossen. Am See entlang und hoch auf den Berg.",
+          "sie": "zeigen"
         },
         {
           "wer": "anna",
-          "text": "Ich hab {n} Erinnerungen versteckt. Sie funkeln golden. Die letzte wartet zu Hause.",
+          "text": "Und dann kam dieser eine Anruf. Weißt du noch?",
+          "gefuehl": "lachen",
+          "bild": "er"
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab {n} Erinnerungen versteckt. Erst der Markt, dann am See entlang.",
+          "bild": "weit"
+        },
+        {
+          "wer": "anna",
+          "text": "Und zum Schluss geht es hoch auf den Zürichberg. Die Aussicht lohnt sich!",
           "gefuehl": "note"
         }
       ],
@@ -536,13 +952,31 @@
           "platz": "markt",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Holzbuden, Lichterketten und der Duft von Glühwein.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Unser Weihnachtsmarkt! So viele Lichter auf einmal."
+              "text": "Unser Weihnachtsmarkt! So viele Lichter auf einmal.",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Lichterbögen, so weit man schauen kann.",
+              "sie": "zeigen"
             },
             {
               "wer": "anna",
               "text": "Und du mittendrin, mit Essen in der Hand und diesem Grinsen.",
-              "gefuehl": "lachen"
+              "gefuehl": "lachen",
+              "bild": "er"
+            },
+            {
+              "wer": "anna",
+              "text": "Typisch wir: erst mal schauen, was es Gutes zu essen gibt.",
+              "gefuehl": "herz",
+              "bild": "beide"
             }
           ],
           "fotos": [
@@ -563,13 +997,25 @@
           "text": [
             {
               "wer": "anna",
-              "text": "Hier haben wir Valle und deine Freunde getroffen.",
-              "gefuehl": "herz"
+              "text": "Hier haben wir deine Freunde getroffen. Schau, da ist Valle!",
+              "gefuehl": "herz",
+              "bild": "beide"
             },
             {
               "wer": "valle",
-              "text": "Schön, dass ihr da seid! Auf euch zwei.",
+              "text": "Grüezi ihr zwei! Schön, dass ihr da seid.",
               "gefuehl": "lachen"
+            },
+            {
+              "wer": "valle",
+              "text": "Kommt, wir stoßen an. Auf euch!"
+            },
+            {
+              "wer": "anna",
+              "text": "Ich mag deine Freunde. Mit ihnen war es sofort herzlich.",
+              "gefuehl": "herz",
+              "sie": "trinken",
+              "er": "trinken"
             }
           ],
           "fotos": []
@@ -580,8 +1026,26 @@
           "platz": "gasse",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Schmale Häuser, Kopfsteinpflaster, eine Laterne.",
+              "bild": "ort"
+            },
+            {
               "wer": "anna",
-              "text": "Und abends sind wir durch die kleinen Gassen der Altstadt gelaufen."
+              "text": "Abends sind wir durch die kleinen Gassen der Altstadt gelaufen."
+            },
+            {
+              "wer": "anna",
+              "text": "Laternenlicht, kalte Nasen und deine Hand in meiner.",
+              "gefuehl": "herz",
+              "bild": "beide",
+              "sie": "hand",
+              "er": "hand"
+            },
+            {
+              "wer": "anna",
+              "text": "Von hier ist es nicht weit zum See. Komm!",
+              "gefuehl": "note"
             }
           ],
           "fotos": [
@@ -593,24 +1057,86 @@
         },
         {
           "id": "zuerich-see",
-          "titel": "Am See",
-          "platz": "see",
+          "titel": "Am Seeufer",
+          "platz": "see1",
           "text": [
             {
-              "wer": "anna",
-              "text": "Unsere Spaziergänge am See. Die könnte ich jeden Tag machen."
+              "wer": "erzaehler",
+              "text": "Der See liegt ganz still. Am Ufer führt ein Weg entlang.",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Erst die Segelboote, dann der Himmel in Rosa und Gold.",
+              "text": "Unsere Spaziergänge am See. Die haben wir so genossen.",
               "gefuehl": "herz"
+            },
+            {
+              "wer": "anna",
+              "text": "Einfach nebeneinander herlaufen, reden, aufs Wasser schauen.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Lauf weiter am Ufer entlang. Da kommt noch mehr!",
+              "gefuehl": "note"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-see-3.jpg",
+              "notiz": "Wir zwei am See."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-boote",
+          "titel": "Die Segelboote",
+          "platz": "see2",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Schau, da draußen liegen die Segelboote.",
+              "sie": "zeigen",
+              "bild": "aussicht"
+            },
+            {
+              "wer": "anna",
+              "text": "Und wir mussten natürlich noch ein Selfie machen. Weil es so schön war.",
+              "gefuehl": "lachen",
+              "bild": "beide"
             }
           ],
           "fotos": [
             {
               "datei": "zuerich-see-2.jpg",
               "notiz": "Und noch ein Selfie, weil es so schön war."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-abend",
+          "titel": "Abendlicht überm Wasser",
+          "platz": "see3",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Und dann wurde der Himmel rosa und golden.",
+              "gefuehl": "herz",
+              "bild": "aussicht"
             },
+            {
+              "wer": "anna",
+              "text": "Abendlicht überm Wasser. Das könnte ich jeden Tag mit dir anschauen.",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Jetzt fehlt noch der Berg. Siehst du den Weg nach oben?",
+              "gefuehl": "note",
+              "sie": "zeigen"
+            }
+          ],
+          "fotos": [
             {
               "datei": "zuerich-see-1.jpg",
               "notiz": "Abendlicht überm Wasser."
@@ -619,17 +1145,35 @@
         },
         {
           "id": "zuerich-aussicht",
-          "titel": "Über der Stadt",
+          "titel": "Auf dem Zürichberg",
           "platz": "aussicht",
+          "extra": "aussicht",
           "text": [
             {
+              "wer": "erzaehler",
+              "text": "Oben auf dem Zürichberg. Die Stadt und der See liegen dir zu Füßen.",
+              "bild": "weit"
+            },
+            {
               "wer": "anna",
-              "text": "Hier oben lag uns die ganze Stadt zu Füßen."
+              "text": "Geschafft! Hier oben lag uns die ganze Stadt zu Füßen.",
+              "gefuehl": "lachen",
+              "sie": "freude"
+            },
+            {
+              "wer": "anna",
+              "text": "Der Blick bis zum See. Und Wintersonne im Gesicht."
             },
             {
               "wer": "anna",
               "text": "Sonne im Gesicht und du neben mir. Mehr brauch ich nicht.",
-              "gefuehl": "rot"
+              "gefuehl": "rot",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Komm, setz dich zu mir. Wir genießen kurz die Aussicht.",
+              "gefuehl": "herz"
             }
           ],
           "fotos": [
@@ -651,17 +1195,34 @@
           "text": [
             {
               "wer": "erzaehler",
-              "text": "Auf dem Tisch klingelt ein goldenes Telefon …"
+              "text": "Auf dem Tisch klingelt ein goldenes Telefon …",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Dein goldener Anruf! Die Zusage für deinen Job.",
+              "text": "Geh ran! Das ist dein goldener Anruf.",
               "gefuehl": "lachen"
             },
             {
+              "wer": "erzaehler",
+              "text": "Du hörst zu. Dann ein Satz: Die Zusage für deinen Job!",
+              "bild": "er",
+              "er": "telefon"
+            },
+            {
               "wer": "anna",
-              "text": "Dein erster 150.000er-Durchbruch. Ich bin so stolz auf dich!",
-              "gefuehl": "herz"
+              "text": "Dein erster 150.000er-Durchbruch!",
+              "gefuehl": "lachen",
+              "bild": "beide",
+              "sie": "freude",
+              "er": "freude"
+            },
+            {
+              "wer": "anna",
+              "text": "Ich war so stolz auf dich. Und ich bin es immer noch.",
+              "gefuehl": "herz",
+              "sie": "umarmen",
+              "er": "umarmen"
             }
           ],
           "fotos": [
@@ -678,13 +1239,26 @@
           "zuhause": true,
           "text": [
             {
-              "wer": "anna",
-              "text": "Und zu Hause wartet der Advent: Kerzen, Blumen und Schokolade."
+              "wer": "erzaehler",
+              "text": "Kerzen, Blumen und Schokolade auf dem Tisch. Es ist Advent.",
+              "bild": "ort"
             },
             {
               "wer": "anna",
-              "text": "Nirgends ist es so gemütlich wie bei uns.",
-              "gefuehl": "herz"
+              "text": "Und zu Hause wartet die Adventszeit auf uns."
+            },
+            {
+              "wer": "anna",
+              "text": "So gemütlich wie bei uns in der Wohnung ist es nirgends.",
+              "gefuehl": "herz",
+              "bild": "beide"
+            },
+            {
+              "wer": "anna",
+              "text": "Hier fängt jede Reise an. Und hier kommen wir immer wieder an.",
+              "gefuehl": "rot",
+              "sie": "kuss",
+              "er": "kuss"
             }
           ],
           "fotos": [

@@ -2,7 +2,7 @@ import { chime, pop, sparkle } from '../audio/sound'
 import type { Act } from './Figure'
 import { runtime } from './runtime'
 import { spiel } from './story'
-import { busy, levelInfo, useGift, type Card } from './store'
+import { busy, duoAt, levelInfo, useGift, type Card } from './store'
 import { FISH, STAMPS, THINGS, TOOLS, TOOL_ORDER, fishById, thingName } from './things'
 import type { ToolId } from './tools3d'
 import { TREE_NOTES, beds, findSpots, type FindSpot } from './world'
@@ -89,7 +89,7 @@ export function checkStamps() {
   if (after > before) {
     const show = () => {
       if (busy()) return window.setTimeout(show, 600)
-      useGift.setState({ reward: { levelUp: spiel.levels[after], text: fresh[0].name } })
+      useGift.setState({ reward: { levelUp: spiel.levels[after], text: fresh[0].name, neu: duoAt(after) } })
     }
     window.setTimeout(show, 1800)
   }

@@ -11,7 +11,7 @@ import { DOOR_STAND, PLAZA_SPOT, dist, fromSite, heightAt, polar, resolvePositio
 
 const SPEED = 3.2
 /** weiter weg als das sind die Figuren ausgeblendet (spart Zeichenaufrufe) */
-const SHOW = 30
+const SHOW = 26
 
 /** Ist diese Person schon auf der Insel? */
 export function personHere(p: Person, s = useGift.getState()) {
@@ -119,7 +119,8 @@ function Resident({ person, index, early }: { person: Person; index: number; ear
 
     slot.x = s.x
     slot.z = s.z
-    slot.shown = playerDist < SHOW
+    // in Filmszenen zählt nur, wer wirklich daneben steht
+    slot.shown = playerDist < (runtime.film ? 15 : SHOW)
 
     const page = game.dialog?.pages[game.dialog.index]
     const now = performance.now()

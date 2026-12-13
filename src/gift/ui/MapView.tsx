@@ -3,9 +3,9 @@ import { pop } from '../../audio/sound'
 import { missionTarget } from '../actions'
 import { G } from '../config'
 import { runtime } from '../runtime'
-import { allMemories, spiel } from '../story'
+import { allMemories, personById, spiel } from '../story'
 import { currentChapter, useGift } from '../store'
-import { BRIDGE, ISLETS, memorySpots, pavings, pieces, polar, route, sampleField, seaR, sites, worldField, type Vec } from '../world'
+import { BRIDGE, ISLETS, TREASURE, bergs, groundAt, memorySpots, nature, pavings, pieces, polar, route, sampleField, seaR, sites, worldField, type Vec } from '../world'
 
 const C = { deep: '#4fb0e6', sea: '#69c3ee', sand: '#f5e3b3', grass: '#9bd873', path: '#f6e7bd', wood: '#c98b4a', coral: '#ff4f6d', gold: '#ffd23f', text: '#6b5434', cream: '#fff8e4', blue: '#3b8fe3' }
 
@@ -20,7 +20,7 @@ function heart(g: CanvasRenderingContext2D, x: number, y: number, s: number) {
 }
 
 /** so viele Meter zeigt die große Karte vom Mittelpunkt bis zum Rand */
-const EXTENT = 92
+const EXTENT = 87
 let landPic: HTMLCanvasElement | null = null
 /** Land, Strand, Fluss und flaches Wasser als Bild, einmal aus der Landform berechnet */
 function landImage() {
@@ -31,13 +31,14 @@ function landImage() {
   const g = cv.getContext('2d')!
   const img = g.createImageData(n, n)
   const f = worldField()
-  const put = (o: number, hex: string, a = 255) => {
+  const put = (o: number, hex: string, shade = 1) => {
     const v = parseInt(hex.slice(1), 16)
-    img.data[o] = v >> 16
-    img.data[o + 1] = (v >> 8) & 255
-    img.data[o + 2] = v & 255
-    img.data[o + 3] = a
+    img.data[o] = Math.min(255, (v >> 16) * shade)
+    img.data[o + 1] = Math.min(255, ((v >> 8) & 255) * shade)
+    img.data[o + 2] = Math.min(255, (v & 255) * shade)
+    img.data[o + 3] = 255
   }
+  const step = (EXTENT * 2) / n
   for (let j = 0; j < n; j++) {
     const z = ((j + 0.5) / n - 0.5) * EXTENT * 2
     for (let i = 0; i < n; i++) {
@@ -45,9 +46,15 @@ function landImage() {
       const land = sampleField(f.land, f, x, z)
       const river = sampleField(f.inland, f, x, z)
       const o = (j * n + i) * 4
-      if (river < 0.1 && land < 4) put(o, C.sea)
-      else if (land < 0 && river > 1) put(o, C.grass)
-      else if (land < 2.6) put(o, C.sand)
+      if (river < 0.1 && land < 4) put(o, river < -0.9 ? '#58b7ea' : '#7fd0f2')
+      else if (land < 0 && river > 1) {
+        // Wiese: Licht von links oben, so bekommen Hügel und der Berg eine Form
+        const slope = (groundAt(x - step, z - step) - groundAt(x + step, z + step)) / (step * 2)
+        const patch = Math.sin(x * 0.21 + z * 0.13) * Math.sin(z * 0.19 - x * 0.07) * 0.035
+        const rim = land > -1.6 ? 0.06 : 0
+        put(o, C.grass, 1 + Math.max(-0.2, Math.min(0.2, slope * 0.55)) + patch + rim)
+      } else if (land < 2.6) put(o, river <= 1 && land < 0 ? '#e9dcae' : C.sand, land > 1.7 ? 0.97 : 1)
+      else if (land < 4.6) put(o, '#9fdcf5')
       else if (land < 10.5) put(o, C.sea)
     }
   }
@@ -150,6 +157,77 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
     g.lineTo(x + 3.6 * s, y - 6 * s)
     g.closePath()
     g.fill()
+  }
+
+  // Bäume als kleine Tupfen
+  if (big) {
+    for (const [list, color, r] of [
+      [nature.trees, '#5cab52', 2.5],
+      [nature.pines, '#3f8f63', 2.1],
+    ] as const) {
+      for (const tr of list) {
+        g.fillStyle = 'rgba(60,90,50,0.18)'
+        g.beginPath()
+        g.arc(X(tr) + 0.8, Y(tr) + 1.1, r, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = color
+        g.beginPath()
+        g.arc(X(tr), Y(tr), r, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+  }
+  // Berge der offenen Viertel: Gipfel mit Schnee
+  for (const b of bergs) {
+    if (!game.done.includes(b.site.id)) continue
+    const x = X(b)
+    const y = Y(b)
+    const s = big ? 1 : 0.7
+    g.fillStyle = '#7fa890'
+    g.beginPath()
+    g.moveTo(x - 9 * s, y + 5 * s)
+    g.lineTo(x - 1 * s, y - 8 * s)
+    g.lineTo(x + 9 * s, y + 5 * s)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#ffffff'
+    g.beginPath()
+    g.moveTo(x - 4 * s, y - 3 * s)
+    g.lineTo(x - 1 * s, y - 8 * s)
+    g.lineTo(x + 2.6 * s, y - 2.6 * s)
+    g.lineTo(x - 0.6 * s, y - 4.2 * s)
+    g.closePath()
+    g.fill()
+  }
+  // Herzinsel
+  g.fillStyle = 'rgba(255,79,109,0.85)'
+  heart(g, X(ISLETS.herz), Y(ISLETS.herz), big ? 5 : 3.5)
+  // Schatzsuche: Truhe und X erscheinen, sobald er die Truhe entdeckt hat
+  if (game.notes.includes('truhe') || game.notes.includes('schluessel')) {
+    const c = TREASURE.chest
+    g.fillStyle = '#a8713f'
+    g.fillRect(X(c) - 4.5, Y(c) - 2, 9, 5.5)
+    g.fillStyle = C.gold
+    g.fillRect(X(c) - 4.5, Y(c) - 3.6, 9, 2.4)
+    if (!game.notes.includes('schluessel')) {
+      const m = TREASURE.mark
+      const r = (big ? 5 : 3.6) + Math.sin(t * 4) * 0.6
+      g.strokeStyle = '#ffffff'
+      g.lineCap = 'round'
+      for (const [w, col] of [
+        [5.2, '#ffffff'],
+        [2.8, '#e8564a'],
+      ] as const) {
+        g.lineWidth = w
+        g.strokeStyle = col
+        g.beginPath()
+        g.moveTo(X(m) - r, Y(m) - r)
+        g.lineTo(X(m) + r, Y(m) + r)
+        g.moveTo(X(m) + r, Y(m) - r)
+        g.lineTo(X(m) - r, Y(m) + r)
+        g.stroke()
+      }
+    }
   }
 
   // Weg zum Ziel
@@ -274,8 +352,19 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
     g.fill()
     g.stroke()
     if (open) {
+      // kleines Haus in den Farben des Viertels
+      const u = r * 0.58
+      g.fillStyle = s.q.wall
+      g.fillRect(x - u * 0.72, y - u * 0.1, u * 1.44, u * 0.95)
+      g.fillStyle = s.q.roof
+      g.beginPath()
+      g.moveTo(x - u, y - u * 0.05)
+      g.lineTo(x, y - u * 0.95)
+      g.lineTo(x + u, y - u * 0.05)
+      g.closePath()
+      g.fill()
       g.fillStyle = C.coral
-      heart(g, x, y, r * 0.52)
+      heart(g, x, y + u * 0.42, u * 0.3)
     } else {
       g.fillStyle = '#8f8778'
       g.font = `700 ${big ? 14 : 9}px Fredoka, sans-serif`
@@ -283,6 +372,20 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
     }
   }
 
+  // Freunde, die schon auf der Insel sind
+  if (big) {
+    for (const [id, n] of Object.entries(runtime.npcs)) {
+      if (!n.shown) continue
+      g.fillStyle = '#ffffff'
+      g.beginPath()
+      g.arc(X(n), Y(n), 4.2, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = personById.get(id)?.look.oberteil ?? '#8fd16a'
+      g.beginPath()
+      g.arc(X(n), Y(n), 2.9, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
   // Anna
   if (game.scene === 'island' || big) {
     const a = runtime.anna

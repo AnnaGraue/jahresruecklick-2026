@@ -127,7 +127,8 @@ export function Reward() {
   const lv = levelInfo(done, hearts)
   return (
     <div className="overlay reward-layer" onPointerUp={closeReward}>
-      <div className="reward">
+      <div className={`reward ${reward.levelUp ? 'level-up' : ''}`}>
+        {reward.levelUp && <div className="reward-rays" aria-hidden />}
         <div className="reward-heart">
           <HeartIcon size={120} />
           <span>+1</span>
@@ -144,10 +145,21 @@ export function Reward() {
             </>
           ) : (
             <>
-              Level: <b>{spiel.levels[lv.level]}</b>
+              Level {lv.level + 1}: <b>{spiel.levels[lv.level]}</b>
             </>
           )}
         </div>
+        {reward.levelUp && reward.neu && reward.neu.length > 0 && (
+          <div className="reward-new">
+            <small>Neu mit {spiel.anna.name}</small>
+            <b>{reward.neu.join(' · ')}</b>
+          </div>
+        )}
+        {!reward.levelUp && lv.toNext > 0 && (
+          <div className="reward-next">
+            Noch {lv.toNext} {lv.toNext === 1 ? 'Herz' : 'Herzen'} bis „{spiel.levels[lv.level + 1]}“
+          </div>
+        )}
       </div>
       <div className="tap-hint">Tippen: weiter</div>
     </div>

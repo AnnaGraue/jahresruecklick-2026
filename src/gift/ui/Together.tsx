@@ -1,0 +1,187 @@
+import { useEffect, useRef } from 'react'
+import { pop } from '../../audio/sound'
+import { together } from '../actions'
+import { chapters, datumText, memoriesOf, allMemories, spiel } from '../story'
+import { DUO, foundIn, levelInfo, useGift } from '../store'
+import { STAMPS } from '../things'
+import { heartSpots } from '../world'
+import { HeartIcon } from './Hud'
+import { Icon } from './Icons'
+
+const DUO_ICON: Record<string, string> = { reden: 'sprechen', kopfstand: 'kopfstand', schenken: 'geschenk', hand: 'hand', kuss: 'kuss', umarmen: 'umarmen', sitzen: 'bank', tanzen: 'note', selfie: 'kamera' }
+
+/** Bei Anna: was die beiden zusammen tun. Neues kommt mit jedem Level dazu. */
+export function TogetherSheet() {
+  const open = useGift((s) => s.duoOpen)
+  const done = useGift((s) => s.done.length)
+  const hearts = useGift((s) => s.hearts.length)
+  const fresh = useRef(0)
+  useEffect(() => {
+    if (open) fresh.current = performance.now()
+  }, [open])
+  if (!open) return null
+  const lv = levelInfo(done, hearts).level
+  const close = () => {
+    pop(0.9)
+    useGift.setState({ duoOpen: false })
+  }
+  return (
+    <div className="sheet-layer duo-layer" onPointerUp={(e) => e.target === e.currentTarget && performance.now() - fresh.current > 350 && close()}>
+      <div className="sheet duo-sheet">
+        <div className="nameplate who-anna">Mit {spiel.anna.name}</div>
+        <div className="duo-grid">
+          {DUO.map((d, i) => {
+            const locked = d.level > lv
+            return (
+              <button
+                key={d.id}
+                className={`duo-tile ${locked ? 'locked' : ''}`}
+                style={{ animationDelay: `${i * 35}ms` }}
+                disabled={locked}
+                onClick={() => performance.now() - fresh.current > 250 && together(d.id)}
+              >
+                <span className="duo-ico">
+                  <Icon id={DUO_ICON[d.id]} size={44} dim={locked} />
+                  {locked && (
+                    <span className="duo-lock">
+                      <Icon id="schloss" size={22} />
+                    </span>
+                  )}
+                </span>
+                <b>{d.name}</b>
+                {locked && <small>ab „{spiel.levels[d.level]}“</small>}
+              </button>
+            )
+          })}
+        </div>
+        <button className="sheet-close" onClick={close}>
+          Zurück
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Filmszene: schmale Balken oben und unten, wie im Kino; dazu der Blitz beim Selfie */
+export function FilmBars() {
+  const film = useGift((s) => s.film)
+  const flash = useGift((s) => s.flash)
+  return (
+    <>
+      <div className={`film-bars ${film ? 'on' : ''}`} aria-hidden>
+        <i />
+        <i />
+      </div>
+      {flash > 0 && <div className="selfie-flash" key={flash} aria-hidden />}
+    </>
+  )
+}
+
+/** „Unsere Reise“: Level, was als Nächstes dazukommt, alle Stationen der Reihe nach und was er schon gesammelt hat */
+export function JourneySheet() {
+  const open = useGift((s) => s.journeyOpen)
+  const doneIds = useGift((s) => s.done)
+  const hearts = useGift((s) => s.hearts)
+  const notes = useGift((s) => s.notes)
+  const counts = useGift((s) => s.counts)
+  const stage = useGift((s) => s.stage)
+  if (!open) return null
+  const lv = levelInfo(doneIds.length, hearts.length)
+  const last = lv.level >= spiel.levels.length - 1
+  const next = DUO.filter((d) => d.level === lv.level + 1)
+  const close = () => {
+    pop(0.9)
+    useGift.setState({ journeyOpen: false })
+  }
+  const memFound = allMemories.filter((m) => hearts.includes('er:' + m.id)).length
+  const hidden = hearts.filter((h) => heartSpots.some((x) => x.id === h)).length
+  const stamps = hearts.filter((h) => h.startsWith('st:')).length
+  const friends = spiel.personen.filter((p) => (counts['rede:' + p.id] ?? 0) > 0).length
+  const current = chapters.find((c) => !doneIds.includes(c.id))
+  const facts: [string, string, string][] = [
+    ['polaroid', `${memFound}/${allMemories.length}`, 'Erinnerungen'],
+    ['herz', `${hidden}/${heartSpots.length}`, 'versteckte Herzen'],
+    ['stempel', `${stamps}/${STAMPS.length}`, 'Stempel'],
+    ['freunde', `${friends}/${spiel.personen.length}`, 'Freunde getroffen'],
+    ['schatz', notes.includes('schatz') ? 'gefunden' : notes.includes('schluessel') ? 'Schlüssel da' : '?', 'Schatz'],
+  ]
+  return (
+    <div className="sheet-layer" onPointerUp={(e) => e.target === e.currentTarget && close()}>
+      <div className="sheet journey-sheet">
+        <div className="nameplate">Unsere Reise</div>
+        <div className="journey-scroll">
+          <div className="journey-top">
+            <div className="level-badge big">
+              <HeartIcon size={78} />
+              <span>{lv.level + 1}</span>
+            </div>
+            <div className="journey-level">
+              <small>Level {lv.level + 1} von {spiel.levels.length}</small>
+              <b>{spiel.levels[lv.level]}</b>
+              <div className="journey-bar">
+                <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
+              </div>
+              <span>{last ? 'Alle Level erreicht. Jetzt sammelst du nur noch für uns.' : `Noch ${lv.toNext} ${lv.toNext === 1 ? 'Herz' : 'Herzen'} bis „${spiel.levels[lv.level + 1]}“`}</span>
+            </div>
+          </div>
+          <div className="level-steps">
+            {spiel.levels.map((name, i) => (
+              <div key={name} className={i < lv.level ? 'done' : i === lv.level ? 'now' : ''}>
+                <i>{i < lv.level ? '✓' : i + 1}</i>
+                <span>{name}</span>
+              </div>
+            ))}
+          </div>
+          {next.length > 0 && (
+            <div className="journey-next">
+              <small>Mit dem nächsten Level neu</small>
+              <div>
+                {next.map((d) => (
+                  <span key={d.id}>
+                    <Icon id={DUO_ICON[d.id]} size={26} />
+                    {d.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="journey-facts">
+            {facts.map(([icon, n, label]) => (
+              <div key={label}>
+                <Icon id={icon} size={30} />
+                <b>{n}</b>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+          <ol className="journey-line">
+            {chapters.map((c, i) => {
+              const done = doneIds.includes(c.id)
+              const now = !done && current?.id === c.id && (stage === 'brief' || stage === 'weg')
+              const secret = !done && !now
+              const all = memoriesOf(c).length
+              const found = foundIn(c, hearts)
+              return (
+                <li key={c.id} className={done ? (found >= all ? 'done full' : 'done') : now ? 'now' : 'secret'}>
+                  <i>{done ? (found >= all ? '♥' : '✓') : i + 1}</i>
+                  <div>
+                    <small>{secret ? 'kommt noch' : datumText(c.datum).replace(/^\d+\. /, '')}</small>
+                    <b>{secret ? 'Noch ein Geheimnis' : c.titel}</b>
+                    {!secret && (
+                      <span>
+                        {c.ort} · {done ? `${found} von ${all} Erinnerungen` : 'dein nächstes Ziel'}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+        <button className="sheet-close" onClick={close}>
+          Weiter
+        </button>
+      </div>
+    </div>
+  )
+}

@@ -17,9 +17,8 @@ export function crownGeo(): Geo {
     [-0.6, 1.8, -0.2, 0.7],
     [0.1, 1.72, -0.66, 0.64],
     [-0.15, 1.7, 0.68, 0.62],
-    [0.08, 2.78, -0.05, 0.62],
-    [-0.45, 2.5, 0.3, 0.5],
-    [0.5, 2.45, -0.3, 0.5],
+    [0.08, 2.78, -0.05, 0.64],
+    [-0.42, 2.48, 0.3, 0.54],
   ]
   const g = fuse(
     blobs.map(([x, y, z, r], i) => place(uvScale(ico(r, 1), 3.4 * r + 0.6, 2.2 * r + 0.4), { p: [x, y, z], s: [1, 0.92, 1], r: [0, i * 1.3, 0] })),
@@ -59,7 +58,7 @@ export function trunkGeo(h = 1.5): Geo {
 }
 
 /** eine Etage der Tanne: Zweigkranz mit gezacktem, hängendem Saum */
-function skirt(rTop: number, rBot: number, yTop: number, yBot: number, seg = 12): Geo {
+function skirt(rTop: number, rBot: number, yTop: number, yBot: number, seg = 10): Geo {
   const pos: number[] = []
   const uv: number[] = []
   const idx: number[] = []
@@ -147,11 +146,10 @@ export function petalsGeo(kind: 'stern' | 'kelch' = 'stern'): Geo {
 /** Stiel, zwei Blätter und die gelbe Mitte */
 export function flowerBaseGeo(center = true): Geo {
   const parts: Geo[] = [
-    tint(place(tube(0.016, 0.022, 0.36, 5), { p: [0, 0.18, 0] }), '#5aa83c'),
+    tint(place(tube(0.016, 0.022, 0.36, 3), { p: [0, 0.18, 0] }), '#5aa83c'),
     tint(place(okta(0.076), { p: [0.075, 0.13, 0], r: [0, 0, -0.7], s: [1.5, 0.22, 0.6] }), '#62b344'),
-    tint(place(okta(0.066), { p: [-0.065, 0.2, 0.02], r: [0, 0.4, 0.8], s: [1.4, 0.22, 0.6] }), '#62b344'),
   ]
-  if (center) parts.push(tint(place(ico(0.05, 0), { p: [0, 0.385, 0], s: [1, 0.7, 1] }), '#ffd23f'))
+  if (center) parts.push(tint(place(okta(0.055), { p: [0, 0.385, 0], s: [1, 0.7, 1] }), '#ffd23f'))
   return fuse(parts)
 }
 
