@@ -107,6 +107,28 @@ Idee: Große Pläne sind an echte Gutscheine gekoppelt (Segelboot im Spiel = Gut
 
 **Sicherheit des Stands:** Alles liegt im privaten GitHub-Repo auf `main`. Der Testserver ist nur ein Hilfsprogramm in Claudes Arbeitsumgebung und löscht nichts.
 
+## 4c. Welt und Karte (Annas Wunsch vom 14.12., spät)
+
+**Fakt:** Der botanische Garten war im Luisenpark in Mannheim. Er gehört also nah ans Mannheim-Haus.
+
+**Wunsch:** Die Welt soll weniger kreisrund sein und die Orte sollen ungefähr so liegen wie in echt:
+- Mitte: Mannheim (Zuhause, Marktplatz, Luisenpark, Neckar fürs erste Date), Kollersee gleich südlich davon
+- Norden: Berlin · Nordosten: Leipzig (Nick) · Südosten: München · ganz im Süden: Zürich · Westen oder Südwesten: Frankreich (seine Eltern)
+
+**Außerdem:**
+- Wälder größer und abenteuerlicher. Er soll die Welt erst kennenlernen müssen und sich an Merkpunkten orientieren („bei der Brücke steht dieses Haus“).
+- Am Anfang eine kleine Einführung direkt von Anna, die das Spiel erklärt und gut einleitet (kurzer Rundgang: laufen, ansprechen, Herzen, Brief, freie Zeit).
+
+**Einschätzung Aufwand:**
+- Stufe A, klein bis mittel: Orte nach Himmelsrichtung umsetzen (Mannheim-Gruppe in die Mitte, Garten neben das Haus), Wegweiser an Kreuzungen. Das Grundgerüst (runde Insel, Ringweg, Fluss) bleibt.
+- Stufe B, mittel: Insel länglich von Nord nach Süd mit Buchten statt Kreis, Wege neu, Karte passt sich an. Eine längere Sitzung, danach muss alles einmal neu durchgetestet werden (Wege, Kamera, Fundstücke).
+- Stufe C, groß: ganz neue eckige Karte wie in klassischen Inselspielen. Nicht vor Weihnachten.
+- Wälder: Dichter und größer geht, aber das Dreiecks-Budget ist fast ausgeschöpft. Dafür brauchen ferne Bäume einfachere Formen. Mittel.
+- Merkpunkte (große Eiche, Steinkreis, Aussichtsturm, zweite Brücke, Wegweiser): klein je Stück.
+- Einführung von Anna: klein bis mittel.
+
+**Empfehlung:** Vor Weihnachten Stufe A plus Einführung plus zwei, drei Merkpunkte. Stufe B danach in Ruhe.
+
 ## 5. Steuerung: Vorschlag (noch nicht gebaut)
 
 Heute: Er tippt auf eine Stelle, die Figur läuft hin. Die Kamera dreht man mit den Pfeilen unten.
