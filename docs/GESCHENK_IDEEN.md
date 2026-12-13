@@ -62,9 +62,50 @@ Nicht bauen: drei Stufen für Können (zu umfangreich).
 - Reihenfolge der Stationen passt. Entwürfe passen, immer nah an Annas eigener Sprache bleiben.
 - Valle: groß, blond, rundes Gesicht, voller Energie und Ideen, ein Lieber. (Im Spiel kein Wort über Diagnosen.)
 - Taler als Geld ist in Ordnung. 4 Minuten Wartezeit sind in Ordnung. Katze ist gut.
-- Levelnamen sollen ehrlich und nahbar sein. Entwurf: Gematcht, Verknallt, Verliebt, Angekommen, Wir zwei.
+- Levelnamen sollen ehrlich und nahbar sein. Aktueller Entwurf siehe 4b (im Spiel stehen noch Gematcht, Verknallt, Verliebt, Angekommen, Wir zwei).
 - Geschichten der Freunde erfindet Claude zuerst selbst, Anna korrigiert danach.
 - Geld und Ausbau sollen zur Liebesgeschichte passen, kein gewöhnlicher Laden.
+
+## 4b. Nachtrag von Anna (14.12., spät): Entscheidungen und Stoff
+
+**Steuerung:** Knüppel ist gewünscht, Tippen auf eine Stelle bleibt. Fehler heute: Die Figur läuft manchmal in die falsche Richtung, die Kamera macht nicht richtig mit.
+
+**Nahaufnahmen und Sprechblasen:**
+- In fast allen Nahaufnahmen klebt die Sprechblase zu weit unten am Bildschirmrand. Höher setzen.
+- Manche Nahaufnahmen sehen seltsam aus (noch genauer ansehen).
+- Für alles Neue gilt: Nicht alles als Nahaufnahme. Gespräche zwischen zwei Figuren, kleine Erfolge und Ähnliches dürfen in der normalen Ansicht bleiben. Bestehendes nicht zurückbauen.
+
+**Levelnamen (runder, Entwurf nach Annas Richtung):** Herzklopfen, Total verknallt, Verliebt, Große Liebe, Angekommen.
+
+**Was Anna wirklich gern macht** (für Tageswunsch und „Anna tut Dinge von selbst“):
+Kakao trinken · Gitarre spielen, eigene Lieder schreiben und singen · in der Natur spazieren · joggen · günstig essen gehen · Chips auf der Couch mit ihm · tanzen, Breakdance, Pole Dance.
+
+**Mannheim-Haus:** mehrere Zimmer, der Balkon als eigener begehbarer Raum.
+
+**Liebesbriefe:** Claude schreibt bis zu 10 Entwürfe in Annas Ton. **Gutscheine:** zufällig aus Annas Liste.
+
+**Reisekasse und „Pläne für uns“ (ausgebaut):**
+
+Woher Taler kommen:
+- Dankeschön der Freunde (Wünsche, Aufgaben)
+- Tauschkiste am Markt: Fundstücke, Fische, Äpfel, Gemüse, später Eier
+- erfüllter Tageswunsch: Anna wirft etwas „für uns“ in die Kasse
+- Straßenmusik: Anna spielt ihr eigenes Lied am Markt, er macht mit, der Hut füllt sich
+- Schatztruhen und Flaschenpost
+
+Die Kasse ist ein Einmachglas im Wohnzimmer, das sichtbar voller wird.
+
+Pläne am Brett (jeder erfüllte Plan bringt eine kleine Szene und etwas Neues zum Tun, nicht nur Deko):
+
+| Größe | Pläne |
+|---|---|
+| klein | Chips-Abend auf der Couch · Kakao-Ecke · Lichterkette für den Balkon · Gitarrenständer · günstig essen gehen am Markt |
+| mittel | Balkon als eigener Raum mit Gitarrenplatz · zweites Zimmer (Musikzimmer) · größere Küche für Bagel · Advent-Ecke · Fotowand · Pole-Dance-Stange · Hühner mit eigenen Eiern · Katze |
+| groß | Segelboot am Steg · Wohnung in Zürich (zweites Zuhause, begehbar) · Weltreise (Koffer packen, Abschluss-Szene) |
+
+Idee: Große Pläne sind an echte Gutscheine gekoppelt (Segelboot im Spiel = Gutschein „gemeinsam Segelboot fahren“ in echt).
+
+**Sicherheit des Stands:** Alles liegt im privaten GitHub-Repo auf `main`. Der Testserver ist nur ein Hilfsprogramm in Claudes Arbeitsumgebung und löscht nichts.
 
 ## 5. Steuerung: Vorschlag (noch nicht gebaut)
 
