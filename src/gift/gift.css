@@ -1197,3 +1197,299 @@ button.mission {
   opacity: 0.85;
   margin-top: -4px;
 }
+
+/* ------------------------------------------------------------ Kleine Spiele (Gitarre, Bagel, Kakao …) */
+
+.game-layer {
+  z-index: 30;
+  background: rgba(60, 50, 30, 0.34);
+}
+
+.sheet.game {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.game-art {
+  width: 100%;
+  max-height: 34vh;
+  touch-action: manipulation;
+}
+
+/* Reihenfolge: Bild, Frage, Knöpfe */
+.game-choices {
+  order: 2;
+}
+
+.game-done {
+  order: 3;
+}
+
+.game-hint {
+  order: 1;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text);
+  animation: fade-in 0.25s both;
+}
+
+.game-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.game-choices.one {
+  grid-template-columns: 1fr;
+}
+
+.game-choices.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.game-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 10px 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(107, 84, 52, 0.18);
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15.5px;
+  color: var(--text);
+  transition: transform 0.12s;
+}
+
+.game-choices button:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+.game-choices button i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 0 0 2px rgba(107, 84, 52, 0.15);
+}
+
+.game-choices button b {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.game-choices button.lit {
+  background: var(--gold);
+  box-shadow: 0 4px 0 #d9a514;
+  animation: lit-pulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes lit-pulse {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.game-art .drop {
+  animation: drop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.game-rounds {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.game-rounds i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(107, 84, 52, 0.18);
+}
+
+.game-rounds i.now {
+  background: var(--gold);
+}
+
+.game-rounds i.on {
+  background: var(--wiese);
+}
+
+/* Gitarre: vier Saiten über dem Schallloch */
+.guitar {
+  position: relative;
+  display: flex;
+  height: 190px;
+  padding: 0 18px;
+  border-radius: 46% 46% 40% 40% / 30% 30% 28% 28%;
+  background: linear-gradient(#e9b86c, #d99a4a);
+  box-shadow: inset 0 0 0 6px #b9783f, inset 0 -14px 0 rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.guitar-hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  margin: -56px;
+  border-radius: 50%;
+  background: #4a3020;
+  box-shadow: 0 0 0 6px #f3d9a4, 0 0 0 9px #b9783f;
+}
+
+.string {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+.string span {
+  width: 5px;
+  height: 100%;
+  border-radius: 3px;
+  background: #fff8e4;
+  box-shadow: 0 0 0 1px rgba(107, 84, 52, 0.35);
+  transition: background 0.15s;
+}
+
+.string.lit span {
+  background: var(--c);
+  box-shadow: 0 0 14px 4px var(--c);
+  animation: string-buzz 0.22s linear;
+}
+
+.guitar.zeigen .string {
+  pointer-events: none;
+}
+
+@keyframes string-buzz {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Kakao */
+.cacao .steam path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+  animation: steam 2.2s ease-in-out infinite;
+}
+
+.cacao .steam path:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.cacao .steam path:nth-child(3) {
+  animation-delay: 1s;
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
+.cacao-level {
+  transition: y 0.5s ease;
+}
+
+.game-art .flame {
+  animation: flame 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes flame {
+  to {
+    transform: scale(0.86, 1.12);
+  }
+}
+
+/* Pfeffermühle */
+.game-art .mill {
+  animation: mill-turn 0.3s ease-out;
+}
+
+@keyframes mill-turn {
+  0% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* Tanzen */
+.dancer {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dance-hop 0.35s ease-out;
+}
+
+.dancer.move0 {
+  transform: translateX(-18px) rotate(-8deg);
+}
+
+.dancer.move3 {
+  transform: translateX(18px) rotate(8deg);
+}
+
+.dancer.move2 {
+  animation: dance-spin 0.45s ease-out;
+}
+
+.dancer.move1 .arm-l {
+  d: path('M88 76l-16-30');
+}
+
+.dancer.move1 .arm-r {
+  d: path('M112 76l16-30');
+}
+
+@keyframes dance-hop {
+  40% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes dance-spin {
+  from {
+    scale: -1 1;
+  }
+}

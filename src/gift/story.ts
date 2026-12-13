@@ -5,7 +5,8 @@ import spielJson from '../../data/unsere-insel/spiel.json'
  * `spiel.json` = Figuren und feste Texte, `<jahr>.json` = Kapitel eines Jahres.
  * Ein neues Jahr ist einfach eine weitere Datei im selben Ordner.
  */
-export type Who = 'anna' | 'clemens' | 'erzaehler'
+/** 'anna', 'clemens', 'erzaehler' oder die Kennung einer Person aus `spiel.personen` */
+export type Who = string
 export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage'
 export type Frisur = 'dutt' | 'kurz' | 'wuschel' | 'locken' | 'lang' | 'schulterlang'
 
@@ -35,6 +36,14 @@ export interface Look {
   jacke?: 'steppjacke' | 'mantel'
   /** was unter der Jacke hervorschaut */
   shirt?: string
+  /** Umhängetasche in dieser Farbe */
+  tasche?: string
+  /** Mütze in dieser Farbe */
+  muetze?: string
+  /** trägt ein Baby im Arm */
+  baby?: boolean
+  /** breitere Schultern (1 = normal) */
+  breite?: number
 }
 
 export interface Line {
@@ -54,6 +63,21 @@ export interface Photo {
   notiz: string
 }
 
+export type GameKind = 'gitarre' | 'bagel' | 'kakao' | 'mahlen' | 'tanzen'
+
+/** Jemand, der auf der Insel auftaucht und herumläuft, sobald er freigeschaltet ist */
+export interface Person {
+  id: string
+  name: string
+  look: Look
+  /** ab wann: Kennung eines Kapitels (geschafft) oder einer Erinnerung ('er:<id>') */
+  ab: string
+  /** steht zuerst an diesem Platz im Viertel dieses Kapitels (siehe quarters.ts); läuft frei herum, sobald dort alles gefunden ist */
+  ort?: string
+  platz?: string
+  saetze: string[]
+}
+
 /** Eine einzelne Erinnerung, die er im Viertel (oder im Haus) findet */
 export interface Memory {
   id: string
@@ -62,6 +86,10 @@ export interface Memory {
   platz: string
   /** liegt im Haus statt draußen */
   innen?: boolean
+  /** liegt in der Wohnung (dem Zuhause in der Inselmitte); Platz siehe HOME_SPOTS in world.ts */
+  zuhause?: boolean
+  /** kleines Spiel, bevor das Foto kommt (siehe ui/Games.tsx) */
+  spiel?: GameKind
   text: Line[]
   fotos: Photo[]
 }
@@ -116,8 +144,18 @@ export const spiel = spielJson as unknown as {
   tagessaetze: string[]
   ortGesperrt: string
   /** was Anna sagt, solange er im Viertel Erinnerungen sucht */
-  suche: { draussen: string[]; drinnen: string; geschafft: string }
+  suche: { draussen: string[]; drinnen: string; zuhause: string; geschafft: string }
   zuhause: { tuer: string; foto: string }
+  /** was Anna zu seinen Bagels sagt */
+  bagel: { fertig: string[]; wieDamals: string }
+  personen: Person[]
+  /** Pflanzen im botanischen Garten: was Anna dazu sagt */
+  pflanzen: { id: string; name: string; text: string }[]
+  gitarre: { fertig: string }
+  kakao: { wuensche: string[]; fertig: string }
+  tanzen: { fertig: string }
+  mahlen: { fertig: string }
+  garten: { gepflanzt: string; alle: string }
   /** Werkzeuge, die Anna nach und nach schenkt */
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
   /** was Anna sagt, wenn er ihr etwas schenkt */
@@ -127,7 +165,8 @@ export const spiel = spielJson as unknown as {
   flaschenpost: string[]
 }
 
-export const nameOf = (wer: Who) => (wer === 'anna' ? spiel.anna.name : wer === 'clemens' ? spiel.spieler.name : '')
+export const personById = new Map(spiel.personen.map((p) => [p.id, p]))
+export const nameOf = (wer: Who) => (wer === 'anna' ? spiel.anna.name : wer === 'clemens' ? spiel.spieler.name : (personById.get(wer)?.name ?? ''))
 
 /** Pfad zu einem Foto (liegt in public/unsere-insel/fotos) */
 export const photoUrl = (datei: string) => `./unsere-insel/fotos/${datei}`

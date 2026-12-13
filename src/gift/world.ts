@@ -113,17 +113,29 @@ export interface MemorySpot {
   x: number
   z: number
   inside: boolean
+  /** liegt in der Wohnung (Zuhause in der Inselmitte) */
+  home: boolean
 }
 export const memorySpots: MemorySpot[] = sites.flatMap((site) =>
   memoriesOf(site.chapter).map((mem, i, all) => {
     const at = site.q.spots[mem.platz]
     // ohne festen Platz: im Halbkreis vor dem Haus
     const a = ((i + 0.5) / all.length - 0.5) * 2.4
-    const p = at ? fromSite(site, at[0], at[1]) : fromSite(site, Math.sin(a) * 7.5, 2 + Math.cos(a) * 5)
-    return { key: memKey(mem.id), mem, site, x: p.x, z: p.z, inside: !!mem.innen }
+    const p = mem.zuhause ? { x: 0, z: 2.6 } : at ? fromSite(site, at[0], at[1]) : fromSite(site, Math.sin(a) * 7.5, 2 + Math.cos(a) * 5)
+    return { key: memKey(mem.id), mem, site, x: p.x, z: p.z, inside: !!mem.innen || !!mem.zuhause, home: !!mem.zuhause }
   }),
 )
 export const spotByKey = new Map(memorySpots.map((m) => [m.key, m]))
+/** In welchem Raum liegt diese Erinnerung? ('home' = Wohnung) */
+export const roomOfMemory = (m: MemorySpot) => (m.home ? 'home' : m.site.id)
+
+/** Pflanzen zum Anschauen und Stellen zum Bäumepflanzen (botanischer Garten) */
+export interface PlantSpot extends Vec {
+  id: string
+  site: Site
+}
+export const plantSpots: PlantSpot[] = sites.flatMap((site) => Object.entries(site.q.plants ?? {}).map(([id, at]) => ({ id, site, ...fromSite(site, at[0], at[1]) })))
+export const holeSpots: PlantSpot[] = sites.flatMap((site) => (site.q.holes ?? []).map((at, i) => ({ id: site.id + i, site, ...fromSite(site, at[0], at[1]) })))
 
 /** Tür des Zuhauses (Südseite) */
 export const DOOR: Vec = { x: 0, z: 2.6 }
@@ -417,6 +429,9 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
   occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 })
   for (const pc of pieces) if (pc.clear > 0) occupied.push({ x: pc.x, z: pc.z, r: pc.clear })
   for (const m of memorySpots) if (!m.inside) occupied.push({ x: m.x, z: m.z, r: 1.6 })
+  for (const h of holeSpots) occupied.push({ x: h.x, z: h.z, r: 2.4 })
+  // Platz für die Leute, die im Viertel stehen
+  for (const s of sites) for (const at of Object.values(s.q.spots)) occupied.push({ ...fromSite(s, at[0], at[1]), r: 1.3 })
   const free = (x: number, z: number, r: number, pathGap: number) => {
     if (pathDistance(x, z) < pathGap) return false
     return occupied.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r)
@@ -580,14 +595,36 @@ export const islandColliders: Collider[] = [
   { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 1.5, h: 8 },
 ]
 
-/** Möbel im Haus (Koordinaten relativ zur Raum-Mitte) */
-export const homeColliders: Collider[] = [
-  { x: HOME.x - 1.9, z: HOME.z - 2.4, r: 0.95 },
-  { x: HOME.x - 0.7, z: HOME.z - 2.4, r: 0.95 },
-  { x: HOME.x + 2.85, z: HOME.z - 0.6, r: 0.85 },
-  { x: HOME.x - 2.7, z: HOME.z + 1.4, r: 0.6 },
-  { x: HOME.x + 2.85, z: HOME.z - 2.85, r: 0.4 },
+/** Möbel in der Wohnung (Koordinaten relativ zur Raum-Mitte) */
+const HOME_BLOCKS: [number, number, number][] = [
+  // Sofa und Sideboard an der Rückwand
+  [-1.6, -2.5, 0.95],
+  [-0.4, -2.5, 0.95],
+  [1.4, -3.0, 0.7],
+  // Kühlschrank und Küchenzeile an der rechten Wand
+  [2.9, -2.9, 0.6],
+  [2.95, -2.0, 0.62],
+  [2.95, -1.2, 0.62],
+  [2.95, -0.4, 0.62],
+  [2.95, 0.4, 0.62],
+  // Esstisch mit zwei Stühlen
+  [-2.0, 0.9, 0.72],
+  [-1.0, 0.9, 0.72],
+  [-1.5, 0.05, 0.4],
+  // Pflanze und Gitarre
+  [-2.8, 2.4, 0.55],
+  [-3.0, -0.3, 0.4],
 ]
+export const homeColliders: Collider[] = HOME_BLOCKS.map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r }))
+/** Plätze in der Wohnung, an denen Erinnerungen liegen: Name → [x, z, Höhe] */
+export const HOME_SPOTS: Record<string, [number, number, number]> = {
+  tisch: [-2.05, 0.9, 1.3],
+  essen: [-0.95, 0.9, 1.2],
+  kueche: [2.8, -1.4, 1.7],
+  theke: [2.8, 0.2, 1.35],
+  balkon: [-2.9, -0.35, 1.5],
+  sofa: [-1.0, -2.2, 1.2],
+}
 /** Möbel in den anderen Häusern (je Einrichtung; relativ zur Raum-Mitte) */
 const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
   cafe: [
@@ -603,24 +640,29 @@ const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
     [2.6, -2.5, 0.8],
     [2.7, 0.9, 0.6],
   ],
-  kueche: [
+  lokal: [
     [-2.2, -2.7, 0.9],
-    [-0.8, -2.7, 0.9],
-    [0.6, -2.7, 0.9],
-    [0.6, 0.3, 1.25],
-    [2.8, -2.6, 0.5],
+    [-0.9, -2.7, 0.9],
+    [1.9, -0.4, 0.95],
+    [-2.3, 0.9, 0.9],
   ],
-  musik: [
-    [-1.9, -2.4, 1.1],
-    [-0.9, -2.5, 1.0],
-    [2.6, -1.2, 0.8],
-    [-2.7, 1.2, 0.55],
+  hotel: [
+    [-2.4, -2.6, 0.95],
+    [-1.2, -2.6, 0.95],
+    [-1.9, -1.0, 0.75],
+    [2.3, -2.4, 1.2],
+    [2.9, 1.2, 0.5],
   ],
-  stube: [
-    [2.5, -2.5, 1.0],
-    [-2.0, -2.2, 1.0],
-    [-2.5, -0.9, 0.9],
-    [-1.3, -1.0, 0.9],
+  tropenhaus: [
+    [-2.6, -2.5, 0.9],
+    [2.5, -2.4, 1.0],
+    [2.8, 0.4, 0.6],
+    [-2.8, 1.2, 0.6],
+    [0.2, -2.9, 0.7],
+  ],
+  bootshaus: [
+    [-1.8, -2.6, 1.0],
+    [2.4, -2.4, 0.8],
   ],
   zimmer: [
     [-1.6, -2.5, 1.0],
@@ -630,7 +672,7 @@ const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
 export const roomColliders = (room: string): Collider[] => (room === 'home' ? homeColliders : (ROOM_BLOCKS[room] ?? []).map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r })))
 /** Platz einer Erinnerung im Haus (Raumkoordinaten) */
 export const roomSpot = (m: MemorySpot): Vec => {
-  const at = m.site.q.spots[m.mem.platz] ?? [0, -0.5]
+  const at = (m.home ? HOME_SPOTS[m.mem.platz] : m.site.q.spots[m.mem.platz]) ?? [0, -0.5]
   return { x: HOME.x + at[0], z: HOME.z + at[1] }
 }
 export const HOME_SPAWN: Vec = { x: HOME.x, z: HOME.z + 1.7 }

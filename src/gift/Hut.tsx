@@ -337,6 +337,8 @@ export const HUTS: Record<string, HutSpec> = {
   // Gründerzeit: hoch, drei Fensterachsen, Läden
   gruenderzeit: { ...BASE, w: 4.2, d: 3.6, wallH: 4.5, roofH: 1.6, over: 0.3, doorX: 0, doorH: 2, doorW: 1.05, front: [-1.35, 1.35], upper: [-1.35, 0, 1.35], wallTex: "putz", winW: 0.72, winH: 1.15, boxes: false, awning: "keins" },
   // Chalet: weiß verputzt, Holz-Obergeschoss, breiter Balkon mit Blumen, weit überstehendes Dach
+  // Glashaus im botanischen Garten: helle Wände, große Scheiben, flaches Glasdach
+  glashaus: { ...BASE, w: 5.4, d: 3.8, wallH: 3.3, roofH: 1.5, over: 0.2, doorX: 0, doorH: 2, doorW: 1.1, front: [-1.75, 1.75], wallTex: "putz", winW: 1.25, winH: 1.7, shutters: false, boxes: false, awning: "keins", chimney: false },
   chalet: { ...BASE, w: 5.2, d: 3.8, wallH: 4.1, roofH: 1.35, over: 0.85, doorX: 0, doorH: 1.85, front: [-1.7, 1.7], upper: [-1.5, 1.5], wallTex: "putz", winW: 0.9, winH: 0.9, boxes: false, awning: "keins", balcony: "breit", timber: true },
 };
 

@@ -28,6 +28,8 @@ export const runtime = {
   /** Blickpunkt bei offener Sprechblase */
   focus: null as { x: number; z: number; h: number } | null,
   anna: { x: 0, z: 0, yaw: 0, moving: false, arrived: false },
+  /** die anderen Leute auf der Insel: Kennung → wo sie gerade stehen (nur wer schon da ist) */
+  npcs: {} as Record<string, { x: number; z: number; shown: boolean }>,
   tapAt: null as Vector3 | null,
   tapTime: 0,
   time: 0,

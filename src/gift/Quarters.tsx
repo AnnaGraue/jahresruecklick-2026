@@ -345,6 +345,290 @@ const BUILD: Record<string, (k: Kit) => void> = {
     }
     k.solid.push(tint(place(new THREE.TorusGeometry(0.12, 0.04, 5, 10), { p: [0, 0.84, 0.18], r: [Math.PI / 2, 0, 0] }), '#b9783f'))
   },
+
+  // ------------------------------------------------------------ Kollersee
+
+  /** Zwei Fahrräder, aneinandergelehnt, mit Korb */
+  fahrraeder: (k) => {
+    bike(k, 0, 0, 0.12, '#3f8f8a')
+    bike(k, 0.25, 0.55, -0.16, '#d9534a')
+    k.solid.push(B(0.34, 0.24, 0.26, '#c98b4a', [0.92, 0.98, 0.0]), S(0.09, '#ffd23f', [0.92, 1.12, 0.0], 1, 0))
+  },
+
+  /** Picknickdecke am Ufer: Karos, Korb, Kissen und eine Gitarre */
+  picknick: (k) => {
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) k.solid.push(B(0.6, 0.04, 0.6, (i + j) % 2 ? '#fff8e4' : '#e8564a', [-1.2 + i * 0.6, 0.05, -0.9 + j * 0.6]))
+    k.solid.push(C(0.3, 0.26, 0.3, '#c98b4a', [1.0, 0.22, -0.6], 10), tint(place(new THREE.TorusGeometry(0.26, 0.03, 4, 10, Math.PI), { p: [1.0, 0.36, -0.6] }), '#8a5f3c'))
+    k.solid.push(S(0.1, '#e8564a', [0.9, 0.42, -0.55], 1, 0), S(0.1, '#8fd16a', [1.08, 0.42, -0.66], 1, 0))
+    k.solid.push(B(0.5, 0.14, 0.5, '#ffd23f', [-0.9, 0.14, -0.5], [0, 0.4, 0]), B(0.5, 0.14, 0.5, '#3f8f8a', [-0.3, 0.14, 0.55], [0, -0.3, 0]))
+    // Gitarre, schräg auf der Decke
+    k.solid.push(S(0.3, '#e0a85e', [0.5, 0.2, 0.5], [1, 0.3, 0.85]), S(0.23, '#e0a85e', [0.14, 0.2, 0.62], [1, 0.3, 0.85]), C(0.08, 0.08, 0.02, '#3a2c28', [0.34, 0.3, 0.55], 8))
+    k.solid.push(B(0.9, 0.05, 0.08, '#6b3a1e', [-0.42, 0.24, 0.8], [0, 0.32, 0]), B(0.2, 0.06, 0.12, '#3a2c28', [-0.92, 0.24, 0.96], [0, 0.32, 0]))
+    // zwei Gläser
+    k.solid.push(C(0.06, 0.05, 0.14, '#bfe6f2', [0.7, 0.14, -0.1], 7), C(0.06, 0.05, 0.14, '#bfe6f2', [0.9, 0.14, 0.05], 7))
+  },
+
+  /** Badesteg aus Holz, der ins Wasser führt (Richtung −z) */
+  badesteg: (k) => {
+    for (let i = 0; i < 12; i++) k.solid.push(B(1.5, 0.08, 0.5, i % 2 ? '#c2925c' : '#b98552', [0, 0.3, 1.6 - i * 0.54]))
+    for (const z of [1.4, -1.4, -4.2]) for (const x of [-0.72, 0.72]) k.solid.push(C(0.09, 0.1, 1.5, DARKWOOD, [x, -0.3, z], 6))
+    // Leiter am Ende, Handtuch und Laterne
+    for (const x of [-0.3, 0.3]) k.solid.push(B(0.05, 1.1, 0.05, '#c9ced6', [x, 0.2, -4.6]))
+    k.solid.push(B(0.6, 0.05, 0.05, '#c9ced6', [0, 0.7, -4.6]), B(0.5, 0.05, 0.9, '#ffd23f', [-0.4, 0.37, -2.4], [0, 0.2, 0]), B(0.5, 0.055, 0.14, '#fff8e4', [-0.4, 0.372, -2.4], [0, 0.2, 0]))
+    k.solid.push(B(0.16, 0.26, 0.16, IRON, [0.55, 0.47, 1.2]))
+    k.glow.push(B(0.11, 0.16, 0.11, WARM, [0.55, 0.47, 1.2]))
+  },
+
+  /** Schilf am Ufer */
+  schilf: (k) => {
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.4
+      const r = 0.25 + (i % 5) * 0.28
+      const h = 1.3 + (i % 4) * 0.3
+      const x = Math.cos(a) * r
+      const z = Math.sin(a) * r * 0.7
+      k.solid.push(C(0.022, 0.03, h, '#7fae5a', [x, h / 2 - 0.2, z], 4, [0, 0, (i % 3 - 1) * 0.07]))
+      if (i % 2 === 0) k.solid.push(C(0.05, 0.05, 0.3, '#7a4a2c', [x - (i % 3 - 1) * 0.05, h - 0.3, z], 5))
+    }
+  },
+
+  /** Kleines Ruderboot auf dem Wasser */
+  ruderboot: (k) => {
+    const y = -0.42
+    const shape = new THREE.Shape()
+    shape.moveTo(-1.3, 0)
+    shape.quadraticCurveTo(-0.8, 0.55, 0.3, 0.52)
+    shape.quadraticCurveTo(1.1, 0.4, 1.5, 0)
+    shape.quadraticCurveTo(1.1, -0.4, 0.3, -0.52)
+    shape.quadraticCurveTo(-0.8, -0.55, -1.3, 0)
+    k.solid.push(tint(place(new THREE.ExtrudeGeometry(shape, { depth: 0.42, bevelEnabled: false, curveSegments: 5 }), { p: [0, y, 0], r: [-Math.PI / 2, 0, 0] }), '#3f8f8a'))
+    k.solid.push(tint(place(new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: false, curveSegments: 5 }), { p: [0, y + 0.4, 0], r: [-Math.PI / 2, 0, 0], s: [1.04, 1.06, 1] }), '#fff8e4'))
+    k.solid.push(B(0.24, 0.05, 0.9, WOOD, [-0.3, y + 0.38, 0]), B(0.24, 0.05, 0.8, WOOD, [0.6, y + 0.38, 0]))
+    for (const s of [-1, 1]) k.solid.push(B(0.06, 0.04, 1.5, '#e0a85e', [0.1, y + 0.52, s * 0.8], [s * 0.25, 0, 0]), B(0.16, 0.03, 0.4, '#e0a85e', [0.1, y + 0.34, s * 1.6], [s * 0.25, 0, 0]))
+  },
+
+  // ------------------------------------------------------------ Botanischer Garten
+
+  /** Rosenbogen über dem Weg */
+  rosenbogen: (k) => {
+    const R = 1.7
+    const H = 2.1
+    for (const sx of [-1, 1]) {
+      for (const z of [-0.3, 0.3]) k.solid.push(B(0.08, H, 0.08, '#fffaf0', [sx * R, H / 2, z]))
+      k.solid.push(S(0.5, '#5fa05c', [sx * R, 0.4, 0], [1, 0.9, 1]))
+    }
+    for (const z of [-0.3, 0.3]) k.solid.push(tint(place(new THREE.TorusGeometry(R, 0.045, 4, 14, Math.PI), { p: [0, H, z] }), '#fffaf0'))
+    for (let i = 0; i <= 12; i++) {
+      const a = (i / 12) * Math.PI
+      const x = Math.cos(a) * R
+      const y = H + Math.sin(a) * R
+      k.solid.push(S(0.26, i % 2 ? '#5fa05c' : '#4f9a5a', [x, y, 0], [1, 0.8, 1.6], 0))
+      k.solid.push(S(0.1, ['#ff8fa8', '#ffffff', '#ff4f6d'][i % 3], [x * 1.02, y + 0.08, (i % 2 ? 1 : -1) * 0.3], 1, 0))
+    }
+    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) k.solid.push(S(0.09, ['#ff8fa8', '#ff4f6d', '#ffffff'][i % 3], [sx * (R + 0.04), 0.5 + i * 0.36, (i % 2 ? 1 : -1) * 0.34], 1, 0))
+  },
+
+  /** Koi-Teich: Steinrand, Wasser, Seerosen, kleine Brücke am Rand */
+  koiteich: (k) => {
+    k.solid.push(C(2.5, 2.6, 0.16, '#3f8fb8', [0, 0.05, 0], 20))
+    k.solid.push(C(2.1, 2.1, 0.165, '#5fb1d6', [0.2, 0.052, -0.1], 18))
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2
+      k.solid.push(S(0.34 + (i % 3) * 0.06, i % 2 ? '#cfc8b8' : '#b9b2a4', [Math.cos(a) * 2.6, 0.12, Math.sin(a) * 2.6], [1, 0.55, 1], 0))
+    }
+    // Seerosen
+    for (const [x, z, c] of [
+      [-1.2, 0.8, '#ff9fbf'],
+      [0.9, 1.3, '#ffffff'],
+      [1.4, -0.8, '#ff9fbf'],
+      [-0.5, -1.4, '#ffffff'],
+      [-1.6, -0.5, '#ffd23f'],
+    ] as [number, number, string][]) {
+      k.solid.push(C(0.3, 0.3, 0.03, '#4f9a5a', [x, 0.15, z], 8))
+      k.solid.push(K(0.1, 0.16, c, [x + 0.06, 0.24, z - 0.04], 6), S(0.045, '#ffd23f', [x + 0.06, 0.3, z - 0.04], 1, 0))
+    }
+    // Schild
+    k.solid.push(B(0.05, 0.7, 0.05, DARKWOOD, [-2.5, 0.35, 1.7]), B(0.6, 0.34, 0.04, '#fff8e4', [-2.5, 0.8, 1.7], [-0.2, 0.6, 0]))
+  },
+
+  /** Hibiskus: runder Busch mit großen roten Blüten */
+  hibiskus: (k) => {
+    k.solid.push(S(0.85, '#4f9a5a', [0, 0.8, 0], [1, 0.95, 1]), S(0.55, '#5fa05c', [0.5, 1.3, 0.2], 1), S(0.5, '#5fa05c', [-0.45, 1.25, -0.25], 1))
+    ;[
+      [0.2, 1.5, 0.7],
+      [-0.6, 1.0, 0.55],
+      [0.8, 0.95, 0.35],
+      [-0.2, 1.75, 0.1],
+      [0.75, 1.6, -0.1],
+      [-0.85, 1.4, -0.1],
+      [0.1, 0.8, 0.88],
+    ].forEach(([x, y, z]) => {
+      k.solid.push(K(0.2, 0.2, '#e8334a', [x, y, z], 6, [Math.PI / 2 - 0.3, 0, 0]), C(0.02, 0.02, 0.22, '#ffd23f', [x, y + 0.03, z + 0.12], 4, [Math.PI / 2 - 0.3, 0, 0]))
+    })
+    nameSign(k, 1.05, 0.8)
+  },
+
+  /** Bananenstaude im Freien */
+  banane: (k) => {
+    k.solid.push(C(0.16, 0.24, 2.2, '#8fae5a', [0, 1.1, 0], 7))
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9
+      k.solid.push(B(1.8, 0.04, 0.55, i % 2 ? '#4fa05c' : '#5fb06a', [Math.cos(a) * 0.82, 2.55 - (i % 3) * 0.18, Math.sin(a) * 0.82], [0, -a, -0.5]))
+    }
+    k.solid.push(S(0.16, '#ffd23f', [0.2, 1.9, 0.2], [0.8, 1.6, 0.8], 0), S(0.5, '#5fa05c', [0.5, 0.35, 0.4], [1, 0.7, 1]))
+    nameSign(k, 0.95, 0.9)
+  },
+
+  /** Farnbeet mit Holzrand */
+  farnbeet: (k) => {
+    k.solid.push(C(1.0, 1.05, 0.22, '#8a6a4a', [0, 0.11, 0], 10), C(0.9, 0.9, 0.24, '#5a4030', [0, 0.12, 0], 10))
+    for (let i = 0; i < 12; i++) {
+      const a = i * 0.52
+      const r = 0.3 + (i % 3) * 0.2
+      k.solid.push(B(0.75, 0.03, 0.2, i % 2 ? '#4f9a5a' : '#6fbf5a', [Math.cos(a) * r, 0.5 + (i % 4) * 0.08, Math.sin(a) * r], [0, -a, 0.55]))
+    }
+    nameSign(k, 1.0, 0.75)
+  },
+
+  /** Lavendel in drei Reihen */
+  lavendelbeet: (k) => {
+    k.solid.push(B(2.0, 0.2, 1.5, '#8a6a4a', [0, 0.1, 0]), B(1.85, 0.22, 1.35, '#5a4030', [0, 0.11, 0]))
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++) {
+        const x = -0.7 + i * 0.46
+        const z = -0.45 + j * 0.45
+        k.solid.push(S(0.22, '#7fae7a', [x, 0.36, z], [1, 0.8, 1], 0))
+        for (let s = 0; s < 3; s++) k.solid.push(C(0.035, 0.03, 0.4, (i + j + s) % 2 ? '#9b7fe0' : '#b79cff', [x + (s - 1) * 0.1, 0.72, z + ((s * 7) % 3 - 1) * 0.07], 4, [0, 0, (s - 1) * 0.2]))
+      }
+    nameSign(k, 1.2, 0.85)
+  },
+
+  // ------------------------------------------------------------ Mannheim
+
+  /** Tisch draußen beim Peruaner: Teller, Gläser, Windlicht, Lichterkette */
+  lokaltisch: (k) => {
+    k.solid.push(B(1.5, 0.07, 0.9, '#f2b8c6', [0, 0.82, 0]))
+    for (const [x, z] of [
+      [-0.65, -0.35],
+      [0.65, -0.35],
+      [-0.65, 0.35],
+      [0.65, 0.35],
+    ])
+      k.solid.push(B(0.06, 0.8, 0.06, IRON, [x, 0.4, z]))
+    for (const s of [-1, 1]) {
+      k.solid.push(B(0.5, 0.06, 0.5, '#5f8f6a', [s * 1.15, 0.5, 0]), B(0.06, 0.6, 0.5, '#5f8f6a', [s * 1.4, 0.8, 0]))
+      for (const z of [-0.2, 0.2]) k.solid.push(B(0.05, 0.5, 0.05, IRON, [s * 0.95, 0.25, z]), B(0.05, 0.5, 0.05, IRON, [s * 1.38, 0.25, z]))
+    }
+    // Tacos auf Tellern, zwei Gläser
+    for (const s of [-1, 1]) {
+      k.solid.push(C(0.24, 0.2, 0.035, '#8fbf9f', [s * 0.38, 0.875, 0.05], 10))
+      for (const dz of [-0.09, 0.09]) k.solid.push(S(0.1, '#e9c46a', [s * 0.38, 0.93, 0.05 + dz], [1.2, 0.6, 0.5], 0), S(0.045, dz > 0 ? '#e8564a' : '#8fd16a', [s * 0.38, 0.98, 0.05 + dz], 1, 0))
+      k.solid.push(C(0.06, 0.045, 0.17, '#fff3b8', [s * 0.12, 0.94, -0.28], 7))
+    }
+    k.solid.push(C(0.07, 0.07, 0.12, '#4a6355', [0, 0.91, 0.25], 7))
+    k.glow.push(K(0.03, 0.09, '#ffb84d', [0, 1.0, 0.25], 5))
+    // zwei Masten mit Lichterkette
+    const a: P3 = [-2.0, 2.7, -0.9]
+    const b: P3 = [2.0, 2.7, -0.9]
+    for (const [x, y, z] of [a, b]) k.solid.push(C(0.05, 0.07, y, DARKWOOD, [x, y / 2, z], 6))
+    lights(k, a, b, 9, 0.5)
+    // Kübel mit Pflanze
+    k.solid.push(C(0.3, 0.24, 0.45, '#e08a5b', [2.0, 0.22, 0.7], 9), S(0.42, '#5fa05c', [2.0, 0.78, 0.7], [1, 1.1, 1]))
+  },
+
+  // ------------------------------------------------------------ München
+
+  /** Kakaozeremonie: Kissen im Kreis, niedriger Tisch mit Kanne, Tassen, Kerzen und Blüten */
+  zeremonie: (k) => {
+    k.solid.push(C(2.3, 2.3, 0.04, '#e9c9a0', [0, 0.04, 0], 20), C(1.5, 1.5, 0.045, '#b5483f', [0, 0.045, 0], 18), C(0.95, 0.95, 0.05, '#e9c46a', [0, 0.05, 0], 16))
+    ;['#d9534a', '#ffb13d', '#7a5a8a', '#3f8f8a', '#ffd23f', '#f2b8c6'].forEach((c, i) => {
+      const a = (i / 6) * Math.PI * 2 + 0.5
+      k.solid.push(C(0.38, 0.4, 0.16, c, [Math.cos(a) * 1.85, 0.13, Math.sin(a) * 1.85], 10))
+    })
+    // Tischchen mit Kanne und Tassen
+    k.solid.push(C(0.55, 0.55, 0.06, DARKWOOD, [0, 0.33, 0], 12), C(0.1, 0.14, 0.3, DARKWOOD, [0, 0.17, 0], 7))
+    k.solid.push(C(0.15, 0.19, 0.3, '#7a4a2c', [0, 0.51, 0], 9), K(0.15, 0.12, '#7a4a2c', [0, 0.72, 0], 9), S(0.035, '#e9c46a', [0, 0.8, 0], 1, 0), C(0.03, 0.04, 0.2, '#7a4a2c', [0.2, 0.56, 0], 5, [0, 0, -0.9]))
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + 0.6
+      k.solid.push(C(0.07, 0.055, 0.1, '#fff8e4', [Math.cos(a) * 0.38, 0.41, Math.sin(a) * 0.38], 7), C(0.055, 0.055, 0.02, '#5a3420', [Math.cos(a) * 0.38, 0.455, Math.sin(a) * 0.38], 7))
+    }
+    // Kerzen und Blüten im Kreis
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2
+      const x = Math.cos(a) * 1.15
+      const z = Math.sin(a) * 1.15
+      if (i % 2) {
+        k.solid.push(C(0.06, 0.06, 0.16, '#fff3d6', [x, 0.14, z], 7))
+        k.glow.push(K(0.03, 0.09, '#ffb84d', [x, 0.27, z], 5))
+      } else k.solid.push(S(0.09, ['#ff9fbf', '#ffd23f'][(i / 2) % 2], [x, 0.11, z], [1, 0.5, 1], 0))
+    }
+  },
+
+  /** Tanzfläche: Holzboden, vier Masten mit Lichtern, Lautsprecher */
+  tanzboden: (k) => {
+    for (let i = 0; i < 8; i++) k.solid.push(B(0.7, 0.1, 5.4, i % 2 ? '#c2925c' : '#b98552', [-2.45 + i * 0.7, 0.05, 0]))
+    const poles: P3[] = [
+      [-2.9, 3.2, -2.9],
+      [2.9, 3.2, -2.9],
+      [2.9, 3.2, 2.9],
+      [-2.9, 3.2, 2.9],
+    ]
+    for (const [x, y, z] of poles) k.solid.push(C(0.06, 0.08, y, DARKWOOD, [x, y / 2, z], 6))
+    lights(k, poles[0], poles[1], 9, 0.5)
+    lights(k, poles[1], poles[2], 9, 0.5, 2)
+    lights(k, poles[2], poles[3], 9, 0.5, 4)
+    lights(k, poles[3], poles[0], 9, 0.5, 1)
+    lights(k, poles[0], poles[2], 12, 0.8, 3)
+    // Lautsprecher
+    k.solid.push(B(0.7, 1.1, 0.6, '#3f3a36', [2.3, 0.65, -2.5], [0, -0.6, 0]), C(0.22, 0.22, 0.04, '#6b6560', [2.06, 0.5, -2.28], 10, [Math.PI / 2, 0, -0.6]), C(0.12, 0.12, 0.04, '#6b6560', [2.06, 0.95, -2.28], 8, [Math.PI / 2, 0, -0.6]))
+  },
+
+  /** Bahnsteig: Uhr am Mast, Schild und zwei Koffer */
+  bahnhof: (k) => {
+    k.solid.push(C(0.07, 0.09, 3.2, IRON, [0, 1.6, 0], 7), C(0.45, 0.45, 0.22, IRON, [0, 3.45, 0], 14, [Math.PI / 2, 0, 0]))
+    for (const z of [0.115, -0.115]) k.glow.push(C(0.38, 0.38, 0.01, '#fffaf0', [0, 3.45, z], 14, [Math.PI / 2, 0, 0]))
+    for (const z of [0.125, -0.125]) k.solid.push(B(0.04, 0.26, 0.01, IRON, [0, 3.56, z]), B(0.2, 0.04, 0.01, IRON, [0.08, 3.45, z]))
+    k.solid.push(B(1.5, 0.36, 0.06, '#3b6f9c', [0, 2.5, 0]), B(1.3, 0.1, 0.07, '#ffffff', [0, 2.5, 0]))
+    k.solid.push(B(0.55, 0.75, 0.3, '#d9a441', [0.75, 0.42, 0.3], [0, 0.3, 0]), B(0.2, 0.05, 0.05, IRON, [0.75, 0.84, 0.3], [0, 0.3, 0]), B(0.42, 0.5, 0.26, '#b5483f', [1.25, 0.28, -0.05], [0, -0.2, 0]))
+    // Bank
+    k.solid.push(B(1.5, 0.08, 0.45, WOOD, [-1.3, 0.5, 0]), B(1.5, 0.4, 0.06, WOOD, [-1.3, 0.82, -0.22], [-0.15, 0, 0]))
+    for (const x of [-1.95, -0.65]) k.solid.push(B(0.08, 0.5, 0.4, IRON, [x, 0.25, 0]))
+  },
+
+  /** Parkbank am Spazierweg mit Kinderwagen */
+  parkbank: (k) => {
+    k.solid.push(B(1.8, 0.09, 0.5, WOOD, [0, 0.5, 0]), B(1.8, 0.46, 0.07, WOOD, [0, 0.86, -0.26], [-0.18, 0, 0]))
+    for (const x of [-0.78, 0.78]) k.solid.push(B(0.1, 0.5, 0.45, IRON, [x, 0.25, 0]))
+    // Kinderwagen
+    const x = 1.7
+    k.solid.push(B(0.8, 0.4, 0.5, '#3f4a5e', [x, 0.75, 0.3]), tint(place(new THREE.SphereGeometry(0.4, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), { p: [x - 0.2, 0.92, 0.3], s: [1, 1, 0.62] }), '#3f4a5e'))
+    k.solid.push(B(0.05, 0.6, 0.05, IRON, [x + 0.5, 1.05, 0.3], [0, 0, -0.5]), B(0.05, 0.05, 0.5, IRON, [x + 0.65, 1.3, 0.3]))
+    for (const [dx, dz] of [
+      [-0.3, 0.05],
+      [0.3, 0.05],
+      [-0.3, 0.55],
+      [0.3, 0.55],
+    ])
+      k.solid.push(C(0.16, 0.16, 0.05, '#2f2c2a', [x + dx, 0.16, 0.3 - 0.25 + dz - 0.05], 10, [Math.PI / 2, 0, 0]))
+    k.solid.push(B(0.5, 0.06, 0.4, '#fff8e4', [x + 0.05, 0.96, 0.3]))
+    k.solid.push(C(0.06, 0.08, 2.6, IRON, [-1.6, 1.3, -0.4], 7))
+    k.glow.push(S(0.2, WARM, [-1.6, 2.7, -0.4], 1, 1))
+  },
+}
+
+/** Kleines Namensschild für Pflanzen */
+function nameSign(k: Kit, x: number, z: number) {
+  k.solid.push(B(0.04, 0.5, 0.04, DARKWOOD, [x, 0.25, z]), B(0.44, 0.26, 0.04, '#fff8e4', [x, 0.56, z], [-0.3, 0, 0]), B(0.3, 0.03, 0.045, '#8a6a4a', [x, 0.58, z + 0.005], [-0.3, 0, 0]))
+}
+
+/** Fahrrad: zwei Räder, Rahmen, Lenker, Sattel */
+function bike(k: Kit, x: number, z: number, lean: number, color: string) {
+  const part: Geo[] = []
+  for (const wx of [-0.55, 0.55]) part.push(tint(place(new THREE.TorusGeometry(0.34, 0.03, 4, 12), { p: [wx, 0.37, 0] }), '#2f2c2a'), C(0.04, 0.04, 0.06, '#c9ced6', [wx, 0.37, 0], 6, [Math.PI / 2, 0, 0]))
+  part.push(B(0.75, 0.05, 0.05, color, [-0.1, 0.78, 0], [0, 0, 0.05]), B(0.62, 0.05, 0.05, color, [-0.24, 0.57, 0], [0, 0, 0.72]), B(0.6, 0.05, 0.05, color, [0.18, 0.56, 0], [0, 0, -0.85]))
+  part.push(B(0.05, 0.62, 0.05, color, [0.47, 0.7, 0], [0, 0, 0.28]), B(0.05, 0.5, 0.05, color, [-0.42, 0.62, 0], [0, 0, -0.5]))
+  part.push(B(0.06, 0.06, 0.5, '#2f2c2a', [0.38, 1.03, 0]), B(0.26, 0.06, 0.14, '#5a4636', [-0.48, 0.9, 0]))
+  for (const g of part) k.solid.push(place(g, { p: [x, 0, z], r: [lean, 0, 0] }))
 }
 
 /** Marktbude: Theke, Rückwand, gestreiftes Dach, Lichter an der Dachkante, Ware auf der Theke */

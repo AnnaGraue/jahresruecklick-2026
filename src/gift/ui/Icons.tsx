@@ -89,6 +89,15 @@ const DRAW: Record<string, ReactNode> = {
       <path d="M24 27c-5 0-7-2-7-5 4-1 7 1 7 5ZM24 25c5 0 7-2 7-5-4-1-7 1-7 5Z" fill="#62b344" />
     </>
   ),
+  bagel: (
+    <>
+      <path d="M6 30c0-9 8-14 18-14s18 5 18 14c0 6-8 9-18 9S6 36 6 30Z" fill="#c98b4a" />
+      <path d="M8 26c0-10 7-16 16-16s16 6 16 16c-3 4-9 5-16 5s-13-1-16-5Z" fill="#e0a85e" />
+      <path d="M7 28c4 4 10 5 17 5s13-1 17-5" stroke="#fffaf0" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <ellipse cx="24" cy="17" rx="4.5" ry="2.2" fill="#b9783f" />
+      <path d="M15 17l1.6-1M31 15l1.6 1M19 12.5l1.4.8M28 21l1.6-.6M14 22l1.4.6" stroke="#fff3d6" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
   stiefel: (
     <>
       <path d="M15 6h13v21c5 1 13 4 13 10v3H15Z" fill="#8a6a4a" />

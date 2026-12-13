@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { applyCurve } from '../materials/curve'
 import { softGradient, toon } from '../materials/toon'
 import { facePatch, faceSet, type EyeState, type MouthState } from './face'
-import { ball, box, fuse, lathe, place, ring, tint, tube, type Geo } from './geo'
+import { ball, box, fuse, lathe, place, ring, tint, tube, withDetail, type Geo } from './geo'
 import { hairGeometry } from './hair'
 import { emoteTexture } from './shapes'
 import type { Emote, Look } from './story'
@@ -71,6 +71,11 @@ function buildHead(look: Look): Geo {
     for (const sd of [-1, 1]) parts.push(tint(place(ring(0.1, 0.014, 20), { p: onHead(sd * 20.5, 11.5, R + 0.03), r: [-0.2, sd * 0.36, 0] }), frame))
     parts.push(tint(place(tube(0.012, 0.012, 0.1, 6), { p: onHead(0, 12.5, R + 0.045), r: [0, 0, Math.PI / 2] }), frame))
   }
+  if (look.muetze) {
+    // Strickmütze: Kuppel, umgeschlagener Rand
+    parts.push(tint(place(new THREE.SphereGeometry(R * 1.09, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.4), { p: [0, 0.03, -0.02], r: [-0.22, 0, 0] }), look.muetze, 0.1))
+    parts.push(tint(place(ring(R * 0.99, 0.06, 20), { p: [0, 0.16, -0.045], r: [Math.PI / 2 - 0.22, 0, 0] }), shadeHex(look.muetze, 0.82)))
+  }
   return fuse(parts)
 }
 
@@ -132,6 +137,25 @@ function buildTorso(look: Look): Geo {
   }
   // Hüfte: verbindet Jacke und Beine
   parts.push(tint(place(ball(0.25, 16, 10), { p: [0, 0.56, 0], s: [1, 0.55, 0.8] }), look.hose ?? '#4c5a78'))
+  if (look.breite && look.breite !== 1) for (const g of parts) place(g, { s: [look.breite, 1, 1 + (look.breite - 1) * 0.4] })
+  if (look.tasche) {
+    // Umhängetasche: Riemen quer über die Brust, Tasche an der Hüfte
+    const strap = shadeHex(look.tasche, 0.75)
+    parts.push(tint(place(box(0.04, 0.78, 0.02, 0.008), { p: [0.02, 0.86, 0.225], r: [0.06, 0, 0.72] }), strap))
+    parts.push(tint(place(box(0.04, 0.78, 0.02, 0.008), { p: [0.02, 0.86, -0.2], r: [-0.06, 0, 0.72] }), strap))
+    parts.push(tint(place(box(0.25, 0.2, 0.1, 0.03), { p: [0.34, 0.6, 0.06], r: [0, 0.2, 0.08] }), look.tasche))
+    parts.push(tint(place(box(0.25, 0.09, 0.105, 0.02), { p: [0.342, 0.66, 0.062], r: [0, 0.2, 0.08] }), strap))
+    parts.push(tint(place(ball(0.018, 8, 6), { p: [0.35, 0.61, 0.125] }), '#e9c46a'))
+  }
+  if (look.baby) {
+    // Baby im Tragetuch vor der Brust: Tuch, Köpfchen mit Mütze, Füßchen
+    const wrap = '#8fa5b8'
+    parts.push(tint(place(ball(0.2, 14, 10), { p: [0, 0.8, 0.2], s: [1.0, 1.15, 0.7] }), wrap, 0.1))
+    for (const sd of [-1, 1]) parts.push(tint(place(box(0.07, 0.5, 0.02, 0.01), { p: [sd * 0.13, 1.0, 0.16], r: [0.25, 0, sd * 0.32] }), shadeHex(wrap, 0.85)))
+    parts.push(tint(place(ball(0.105, 14, 10), { p: [0.01, 1.0, 0.27] }), look.haut))
+    parts.push(tint(place(new THREE.SphereGeometry(0.112, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), { p: [0.01, 1.01, 0.265], r: [-0.3, 0, 0] }), '#fff6e6'))
+    for (const sd of [-1, 1]) parts.push(tint(place(ball(0.045, 8, 6), { p: [sd * 0.12, 0.66, 0.27], s: [1, 0.8, 1.3] }), '#fff6e6'))
+  }
   return fuse(parts)
 }
 
@@ -241,7 +265,7 @@ const MOUTH_FOR: Partial<Record<Emote, MouthState>> = { herz: 'grinsen', lachen:
  * Eine Figur mit großem Kopf, gezeichnetem Gesicht und geformten Haaren.
  * Aussehen kommt aus den Spieldaten (`look`), Bewegung aus der `pose`.
  */
-export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?: () => void }) {
+export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose: Pose; onStep?: () => void; lite?: boolean }) {
   const root = useRef<THREE.Group>(null)
   const body = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
@@ -277,21 +301,25 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
   })
   const emoteMat = useMemo(() => applyCurve(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })), [])
 
+  // Figuren im Hintergrund (`lite`): gröbere Netze, kein Schatten
   const geo = useMemo(
-    () => ({
-      head: buildHead(look),
-      hair: hairGeometry(look.frisur, R, look.haare),
-      face: facePatch(R * 1.004),
-      face2: facePatch(R * 1.008),
-      face3: facePatch(R * 1.012),
-      torso: buildTorso(look),
-      armL: buildArm(look, -1),
-      armR: buildArm(look, 1),
-      leg: buildLeg(look),
-      scarf: look.schal ? buildScarf() : null,
-    }),
-    [look],
+    () =>
+      withDetail(lite ? 0.5 : 1, () => ({
+        head: buildHead(look),
+        hair: hairGeometry(look.frisur, R, look.haare, lite),
+        face: facePatch(R * 1.004, lite ? 22 : 40, lite ? 16 : 28),
+        face2: facePatch(R * 1.008, lite ? 22 : 40, lite ? 16 : 28),
+        face3: facePatch(R * 1.012, lite ? 22 : 40, lite ? 16 : 28),
+        torso: buildTorso(look),
+        armL: buildArm(look, -1),
+        armR: buildArm(look, 1),
+        leg: buildLeg(look),
+        scarf: look.schal ? buildScarf() : null,
+      })),
+    [look, lite],
   )
+  const shadow = !lite
+  const wide = look.breite ?? 1
   const mats = useMemo(() => {
     const faces = faceSet(look)
     const layer = (map: THREE.Texture, order: number) => {
@@ -548,22 +576,22 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
       <group ref={root} scale={look.groesse}>
         <group ref={body}>
          <group position-y={LEG}>
-          <mesh geometry={geo.torso} material={mats.solid} castShadow />
-          {geo.scarf && mats.scarf && <mesh geometry={geo.scarf} material={mats.scarf} castShadow />}
+          <mesh geometry={geo.torso} material={mats.solid} castShadow={shadow} />
+          {geo.scarf && mats.scarf && <mesh geometry={geo.scarf} material={mats.scarf} castShadow={shadow} />}
           <group ref={head} position-y={NECK}>
             <group position-y={HEAD_Y - 0.02} scale={[0.95, 0.98, 0.93]}>
-              <mesh geometry={geo.head} material={mats.solid} castShadow />
+              <mesh geometry={geo.head} material={mats.solid} castShadow={shadow} />
               <mesh geometry={geo.hair} material={mats.hair} />
               <mesh geometry={geo.face} material={mats.base} renderOrder={1} />
               <mesh geometry={geo.face2} material={mats.eyes} renderOrder={2} />
               <mesh geometry={geo.face3} material={mats.mouth} renderOrder={3} />
             </group>
           </group>
-          <group ref={armL} position={[-0.3, SHOULDER, 0]}>
-            <mesh geometry={geo.armL} material={mats.solid} castShadow />
+          <group ref={armL} position={[-0.3 * wide, SHOULDER, 0]}>
+            <mesh geometry={geo.armL} material={mats.solid} castShadow={shadow} />
           </group>
-          <group ref={armR} position={[0.3, SHOULDER, 0]}>
-            <mesh geometry={geo.armR} material={mats.solid} castShadow />
+          <group ref={armR} position={[0.3 * wide, SHOULDER, 0]}>
+            <mesh geometry={geo.armR} material={mats.solid} castShadow={shadow} />
             <group ref={toolRef} position={[0, -0.47, 0.02]} visible={false}>
               <mesh ref={toolMesh} material={mats.solid} castShadow />
               <object3D ref={tipRef} />
@@ -572,10 +600,10 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
          </group>
         </group>
         <group ref={legL} position={[-0.13, HIP, 0]}>
-          <mesh geometry={geo.leg} material={mats.solid} castShadow />
+          <mesh geometry={geo.leg} material={mats.solid} castShadow={shadow} />
         </group>
         <group ref={legR} position={[0.13, HIP, 0]}>
-          <mesh geometry={geo.leg} material={mats.solid} castShadow />
+          <mesh geometry={geo.leg} material={mats.solid} castShadow={shadow} />
         </group>
       </group>
       <mesh ref={emote} material={emoteMat} visible={false} renderOrder={5}>

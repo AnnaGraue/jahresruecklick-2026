@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from '../lib/storage'
-import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type Photo, type Who } from './story'
+import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type GameKind, type Photo, type Who } from './story'
 import { STAMPS } from './things'
 import type { ToolId } from './tools3d'
 import { heartSpots } from './world'
@@ -94,6 +94,8 @@ interface GiftState {
   letter: Chapter | null
   photos: { list: Photo[]; index: number; onEnd?: () => void } | null
   reward: { levelUp: string | null; text: string; sub?: string } | null
+  /** kleines Spiel (Gitarre, Bagel, Kakao …), das gerade läuft */
+  game: { kind: GameKind; onDone: (result?: string[]) => void } | null
   /** Häuschen, das gerade aufploppt */
   unlock: { id: string; at: number } | null
   mapOpen: boolean
@@ -146,6 +148,7 @@ export const useGift = create<GiftState>()(
       letter: null,
       photos: null,
       reward: null,
+      game: null,
       unlock: null,
       mapOpen: false,
       missionOpen: false,
@@ -242,7 +245,7 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || !!s.card || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3

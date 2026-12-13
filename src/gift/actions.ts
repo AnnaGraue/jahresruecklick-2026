@@ -1,13 +1,14 @@
 import { chime, pop, sparkle } from '../audio/sound'
 import { HOME } from './config'
 import { canFish, cast, line, pull } from './fishing'
+import { groveKey } from './Garden'
 import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
 import { pour, rustle, thud } from './sounds'
-import { chapterById, chapters, datumText, memKey, memoriesOf, spiel, splitText, type Chapter, type Line, type Photo } from './story'
+import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
 import { busy, currentChapter, foundIn, levelInfo, searchChapter, useGift, type Page } from './store'
 import { THINGS } from './things'
-import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, memorySpots, plots, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type Site, type Tree, type Vec } from './world'
+import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, holeSpots, memorySpots, plantSpots, plots, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -49,9 +50,9 @@ export function interactables(): Interactable[] {
       list.push({ id: 'foto:' + fr.id, label: 'Fotos anschauen', x: f.x, z: f.z, h: f.y + 0.5, r: 1.35, stand: { x: f.x, z: f.z + 2.4 } })
     })
     for (const m of memorySpots) {
-      if (!m.inside || m.site.id !== s.room) continue
+      if (!m.inside || roomOfMemory(m) !== s.room || !s.done.includes(m.site.id)) continue
       const at = roomSpot(m)
-      list.push({ id: m.key, label: s.hearts.includes(m.key) ? 'Anschauen' : 'Was ist das?', x: at.x, z: at.z, h: 1.3, r: 0.75, stand: towards(at, runtime.player, 1.45) })
+      list.push({ id: m.key, label: memoryLabel(m, s.hearts, 'Was ist das?'), x: at.x, z: at.z, h: 1.3, r: 0.75, stand: towards(at, runtime.player, 1.45) })
     }
     return list
   }
@@ -69,7 +70,20 @@ export function interactables(): Interactable[] {
   }
   for (const m of memorySpots) {
     if (m.inside || !s.done.includes(m.site.id)) continue
-    list.push({ id: m.key, label: s.hearts.includes(m.key) ? 'Anschauen' : 'Erinnerung', x: m.x, z: m.z, h: 1.7, r: 0.5, stand: towards(m, p, 1.5) })
+    list.push({ id: m.key, label: memoryLabel(m, s.hearts, 'Erinnerung'), x: m.x, z: m.z, h: 1.7, r: 0.5, stand: towards(m, p, 1.5) })
+  }
+  // die anderen Leute auf der Insel
+  for (const [id, n] of Object.entries(runtime.npcs)) {
+    if (n.shown) list.push({ id: 'npc:' + id, label: 'Reden', x: n.x, z: n.z, h: 2.1, r: 0.55, stand: towards(n, p, 1.55) })
+  }
+  // botanischer Garten: Pflanzen anschauen, Bäume pflanzen und gießen
+  for (const pl of plantSpots) {
+    if (s.done.includes(pl.site.id) && Math.abs(pl.x - p.x) < 9 && Math.abs(pl.z - p.z) < 9) list.push({ id: 'pflanze:' + pl.id, label: 'Was wächst hier?', x: pl.x, z: pl.z, h: 1.4, r: 0.8, stand: towards(pl, p, pl.id === 'seerose' ? 3.3 : 1.7) })
+  }
+  for (const h of holeSpots) {
+    if (!s.done.includes(h.site.id)) continue
+    const stage = plotStage(s.plots[groveKey(h.id)])
+    if (stage < 2) list.push({ id: 'loch:' + h.id, label: stage === 0 ? 'Baum pflanzen' : 'Gießen', x: h.x, z: h.z, h: 0.8, r: 0.6, stand: towards(h, p, 1.25) })
   }
   // Fundstücke nur in der Nähe
   for (const f of findsLeft()) {
@@ -112,6 +126,15 @@ export function interact(id: string) {
   if (id === 'angeln') return line.phase === 'aus' ? cast() : pull()
   if (runtime.act) return
   if (id === 'anna') return talkToAnna()
+  if (id.startsWith('npc:')) return talkToPerson(id.slice(4))
+  if (id.startsWith('pflanze:')) {
+    const pl = plantSpots.find((x) => x.id === id.slice(8))
+    return pl && lookAtPlant(pl)
+  }
+  if (id.startsWith('loch:')) {
+    const h = holeSpots.find((x) => x.id === id.slice(5))
+    return h && plantTree(h)
+  }
   if (id.startsWith('beet:')) {
     const b = beds.find((x) => x.id === id.slice(5))
     return b && waterBed(b)
@@ -172,7 +195,8 @@ function talkToAnna() {
   if (s.stage === 'suche' && search) {
     const left = memorySpots.filter((m) => m.site.id === search.id && !s.hearts.includes(m.key))
     const onlyInside = left.length > 0 && left.every((m) => m.inside)
-    const text = onlyInside ? spiel.suche.drinnen : spiel.suche.draussen[Math.floor(Math.random() * spiel.suche.draussen.length)]
+    const onlyHome = left.length > 0 && left.every((m) => m.home)
+    const text = onlyHome ? spiel.suche.zuhause : onlyInside ? spiel.suche.drinnen : spiel.suche.draussen[Math.floor(Math.random() * spiel.suche.draussen.length)]
     return say(toPages([{ wer: 'anna', text, gefuehl: 'note' }]), annaFocus())
   }
   // freies Gespräch: jeden Tag ein neuer Satz
@@ -214,18 +238,121 @@ const NUMBERS = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sie
 
 // ---------------------------------------------------------------- Erinnerungen finden
 
-/** Eine Erinnerung im Viertel oder im Haus: erst Annas Sätze, dann die Fotos */
+const GAME_LABEL: Record<GameKind, string> = { gitarre: 'Gitarre spielen', bagel: 'Bagel machen', kakao: 'Kakao trinken', mahlen: 'Pfeffer mahlen', tanzen: 'Tanzen' }
+function memoryLabel(m: MemorySpot, hearts: string[], fresh: string) {
+  if (!hearts.includes(m.key)) return fresh
+  return m.mem.spiel ? GAME_LABEL[m.mem.spiel] : 'Anschauen'
+}
+
+/** Ein kleines Spiel starten; danach sagt Anna etwas dazu */
+function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | null, onEnd?: () => void) {
+  useGift.setState({
+    game: {
+      kind,
+      onDone: (result) => {
+        useGift.setState({ game: null })
+        let text = spiel[kind].fertig as string | string[]
+        if (kind === 'bagel') {
+          const b = spiel.bagel
+          const likeThen = !!result && ['Frischkäse', 'Lachs', 'Granatapfel'].every((x) => result.includes(x))
+          text = likeThen ? b.wieDamals : b.fertig[Math.floor(Math.random() * b.fertig.length)]
+          addItem('bagel')
+          bump('bagel')
+        } else bump(kind)
+        chime([659.3, 880, 1174.7], 0.1, 0.1)
+        say(toPages([{ wer: 'anna', text: text as string, gefuehl: kind === 'tanzen' || kind === 'mahlen' ? 'lachen' : 'herz' }]), focus, onEnd)
+      },
+    },
+  })
+}
+
+/** Eine Erinnerung im Viertel oder im Haus: erst Annas Sätze, dann (falls dabei) ein kleines Spiel, dann die Fotos */
 function openMemory(m: MemorySpot) {
   const s = useGift.getState()
   const first = !s.hearts.includes(m.key)
   const at = m.inside ? roomSpot(m) : m
+  const focus = { x: at.x, z: at.z, h: 1.5 }
+  const kind = m.mem.spiel
+  // schon gefunden: das Spiel geht jederzeit wieder (Bagels machen, Gitarre spielen …)
+  if (!first && kind) return playGame(kind, focus)
   const pages = toPages(m.mem.text)
   if (pages[0]) pages[0].tag = `${m.site.chapter.ort} · ${m.mem.titel}`
   if (first) {
     sparkle()
     runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.2, z: at.z, n: 12 })
   }
-  say(pages, { x: at.x, z: at.z, h: 1.5 }, () => showPhotos(m.mem.fotos, () => first && foundMemory(m)))
+  const photos = () => showPhotos(m.mem.fotos, () => first && foundMemory(m))
+  say(pages, focus, () => (kind ? playGame(kind, focus, photos) : photos()))
+}
+
+// ---------------------------------------------------------------- Leute, Pflanzen, Bäume
+
+function talkToPerson(id: string) {
+  const p = personById.get(id)
+  const at = runtime.npcs[id]
+  if (!p || !at) return
+  const s = useGift.getState()
+  const n = s.counts['rede:' + id] ?? 0
+  const text = p.saetze[n % p.saetze.length]
+  useGift.setState({ counts: { ...s.counts, ['rede:' + id]: n + 1 } })
+  say(toPages([{ wer: id, text, gefuehl: n % 3 === 0 ? 'lachen' : undefined }]), { x: at.x, z: at.z, h: 2 }, () => {
+    if (n === 0) bump('leute')
+  })
+}
+
+function lookAtPlant(pl: PlantSpot) {
+  const info = spiel.pflanzen.find((x) => x.id === pl.id)
+  if (!info) return
+  const s = useGift.getState()
+  const key = 'p:' + pl.id
+  const fresh = !s.notes.includes(key)
+  const pages = toPages([{ wer: 'anna', text: info.text, gefuehl: 'note' }])
+  if (pages[0]) pages[0].tag = `${pl.site.chapter.ort} · ${info.name}`
+  if (fresh) runtime.fx.push({ kind: 'funkeln', x: pl.x, y: 1.3, z: pl.z, n: 8 })
+  say(pages, { x: pl.x, z: pl.z, h: 1.4 }, () => {
+    if (!fresh) return
+    const notes = [...useGift.getState().notes, key]
+    useGift.setState({ notes })
+    const seen = notes.filter((x) => x.startsWith('p:')).length
+    bump('pflanzenschau')
+    if (seen >= spiel.pflanzen.length) say(toPages([{ wer: 'anna', text: spiel.garten.alle, gefuehl: 'herz' }]), null)
+    else toast(`${info.name} entdeckt (${seen}/${spiel.pflanzen.length})`, 'blume')
+  })
+}
+
+function plantTree(h: PlantSpot) {
+  const s = useGift.getState()
+  const key = groveKey(h.id)
+  const stage = plotStage(s.plots[key])
+  if (stage === 0) {
+    startAct('graben', 1300, h)
+    thud()
+    window.setTimeout(() => thud(1.2), 450)
+    runtime.fx.push({ kind: 'erde', x: h.x, y: 0.1, z: h.z, n: 8 })
+    window.setTimeout(() => {
+      const st = useGift.getState()
+      useGift.setState({ plots: { ...st.plots, [key]: { art: 0, t: Date.now(), w: 0 } } })
+      pop(1.5)
+      bump('baumpflanzen')
+      say(toPages([{ wer: 'anna', text: spiel.garten.gepflanzt, gefuehl: 'herz' }]), { x: h.x, z: h.z, h: 1.2 }, () => toast('Jetzt braucht der Setzling Wasser.', 'giesskanne'))
+    }, 1000)
+    return
+  }
+  if (stage === 1) {
+    if (s.tools.includes('giesskanne')) equip('giesskanne')
+    startAct('giessen', 1500, h)
+    pour()
+    runtime.fx.push({ kind: 'wasser', x: h.x, y: 0, z: h.z, n: 12 })
+    window.setTimeout(() => {
+      const st = useGift.getState()
+      const cur = st.plots[key]
+      if (!cur) return
+      useGift.setState({ plots: { ...st.plots, [key]: { ...cur, w: Date.now() } } })
+      sparkle()
+      runtime.fx.push({ kind: 'funkeln', x: h.x, y: 0.8, z: h.z, n: 10 })
+      toast('Gegossen. Schau zu, wie er wächst!', 'giesskanne')
+    }, 1150)
+  }
 }
 
 function foundMemory(m: MemorySpot) {
@@ -267,10 +394,15 @@ export function roomFrames(room: string, done: string[], hearts: string[]): { id
       .map((id) => chapterById.get(id))
       .filter((c): c is Chapter => !!c)
       .slice(0, FRAME_SLOTS)
-      .map((c) => ({ id: c.id, fotos: c.fotos }))
+      .map((c) => {
+        // je Ort ein Rahmen: das Bild des Ortes und alles, was in der Wohnung dazu gefunden wurde
+        const mine = memoriesOf(c).filter((m) => m.fotos.length && hearts.includes(memKey(m.id)))
+        const here = [...c.fotos, ...mine.filter((m) => m.zuhause).flatMap((m) => m.fotos)]
+        return { id: c.id, fotos: here.length ? here : mine.flatMap((m) => m.fotos).slice(0, 1) }
+      })
   const ch = chapterById.get(room)
   if (!ch) return []
-  const found = memoriesOf(ch).filter((m) => m.fotos.length && hearts.includes(memKey(m.id)))
+  const found = memoriesOf(ch).filter((m) => !m.zuhause && m.fotos.length && hearts.includes(memKey(m.id)))
   // sind alle gefunden, hängen auch die übrigen Bilder des Ortes an der Wand
   const extra = found.length && foundIn(ch, hearts) >= memoriesOf(ch).length ? (ch.wand ?? []).map((p, i) => ({ id: 'wand' + i, fotos: [p] })) : []
   return [...found.map((m) => ({ id: m.id, fotos: m.fotos })), ...extra].slice(0, FRAME_SLOTS)
@@ -540,8 +672,8 @@ export function missionTarget(): Vec | null {
     let bestD = Infinity
     for (const m of memorySpots) {
       if (m.site.id !== search.id || s.hearts.includes(m.key)) continue
-      const at = m.inside ? m.site.stand : m
-      const d = dist(at, runtime.player) + (m.inside ? 1000 : 0)
+      const at = m.home ? DOOR_STAND : m.inside ? m.site.stand : m
+      const d = dist(at, runtime.player) + (m.home ? 2000 : m.inside ? 1000 : 0)
       if (d < bestD) {
         bestD = d
         best = at
@@ -555,7 +687,7 @@ export function missionTarget(): Vec | null {
 export function missionText(s = useGift.getState()): string {
   const search = searchChapter(s)
   if (s.scene === 'home') {
-    if (s.stage === 'suche' && search && search.id === s.room && memoriesOf(search).some((m) => m.innen && !s.hearts.includes(memKey(m.id)))) return 'Hier drin wartet eine Erinnerung'
+    if (s.stage === 'suche' && search && leftHere(search, s).length) return leftHere(search, s).length > 1 ? 'Hier drin warten Erinnerungen' : 'Hier drin wartet eine Erinnerung'
     if (s.stage === 'weg') return `Geh hinaus: ${spiel.anna.name} wartet draußen`
     if (s.stage === 'brief') return 'Gleich kommt Post …'
     return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
@@ -567,13 +699,19 @@ export function missionText(s = useGift.getState()): string {
   return 'Lauf herum, wie du magst'
 }
 
+/** Erinnerungen der laufenden Suche, die in dem Raum liegen, in dem er gerade steht */
+function leftHere(search: Chapter, s = useGift.getState()) {
+  return memoriesOf(search).filter((m) => !s.hearts.includes(memKey(m.id)) && (m.zuhause ? s.room === 'home' : !!m.innen && s.room === search.id))
+}
+
 /** kurzer Hinweis unter dem Ziel: was genau ist als Nächstes zu tun? */
 export function missionHint(s = useGift.getState()): string {
   const search = searchChapter(s)
   if (s.stage === 'suche' && search) {
     const left = memoriesOf(search).filter((m) => !s.hearts.includes(memKey(m.id)))
-    if (s.scene === 'home') return s.room === search.id && left.some((m) => m.innen) ? 'Schau dich um, was funkelt' : 'Draußen geht es weiter'
-    if (left.length && left.every((m) => m.innen)) return left.length === 1 ? 'Die letzte ist im Haus: geh durch die Tür' : 'Im Haus wartet noch etwas: geh durch die Tür'
+    if (s.scene === 'home') return leftHere(search, s).length ? 'Schau dich um, was funkelt' : 'Draußen geht es weiter'
+    if (left.length && left.every((m) => m.zuhause)) return left.length === 1 ? 'Die letzte wartet bei uns zu Hause' : 'Der Rest wartet bei uns zu Hause'
+    if (left.length && left.every((m) => m.innen || m.zuhause)) return left.every((m) => m.innen) && left.length === 1 ? 'Die letzte ist im Haus: geh durch die Tür' : 'Im Haus wartet noch etwas: geh durch die Tür'
     if (left.length === 1) return `Es fehlt noch: ${left[0].titel}`
     return 'Folge den Herzen zum nächsten Funkeln'
   }
@@ -608,7 +746,7 @@ export function missionSteps(s = useGift.getState()): { title: string; steps: Mi
       text: `Erinnerungen finden (${foundIn(ch, s.hearts)} von ${mems.length})`,
       done: foundIn(ch, s.hearts) >= mems.length,
       now: s.stage === 'suche',
-      items: mems.map((m) => ({ text: m.titel, done: s.hearts.includes(memKey(m.id)), tag: m.innen ? 'im Haus' : undefined })),
+      items: mems.map((m) => ({ text: m.titel, done: s.hearts.includes(memKey(m.id)), tag: m.zuhause ? 'zu Hause' : m.innen ? 'im Haus' : undefined })),
     })
   if (mems.length) steps.push({ text: `${ch.ort} abschließen: dann kommt der nächste Brief`, done: false, now: false })
   return { title: ch.ort, steps, finished }

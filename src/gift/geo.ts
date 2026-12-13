@@ -61,17 +61,30 @@ export function place(g: Geo, { p = [0, 0, 0], r = [0, 0, 0], s = 1 }: Place): G
   return g.applyMatrix4(m)
 }
 
-export const ball = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h)
-export const tube = (r0: number, r1: number, h: number, seg = 10) => new THREE.CylinderGeometry(r0, r1, h, seg)
+/** Feinheit runder Formen: 1 = voll, kleiner = weniger Dreiecke (für Figuren im Hintergrund) */
+let detail = 1
+export function withDetail<T>(q: number, fn: () => T): T {
+  const before = detail
+  detail = q
+  try {
+    return fn()
+  } finally {
+    detail = before
+  }
+}
+const seg = (n: number, min = 5) => (detail === 1 ? n : Math.max(min, Math.round(n * detail)))
+
+export const ball = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, seg(w, 6), seg(h, 4))
+export const tube = (r0: number, r1: number, h: number, n = 10) => new THREE.CylinderGeometry(r0, r1, h, seg(n))
 export const pill = (r: number, len: number, seg = 10) => new THREE.CapsuleGeometry(r, len, 5, seg)
-export const ring = (r: number, t: number, seg = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 8, seg, arc)
+export const ring = (r: number, t: number, n = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, seg(8, 4), seg(n, 8), arc)
 export const box = (w: number, h: number, d: number, r = 0.03) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01))
 export const cone = (r: number, h: number, seg = 10) => new THREE.ConeGeometry(r, h, seg)
 /** Drehkörper aus [Radius, Höhe]-Punkten */
-export const lathe = (pts: [number, number][], seg = 24) =>
+export const lathe = (pts: [number, number][], n = 24) =>
   new THREE.LatheGeometry(
     pts.map(([r, y]) => new THREE.Vector2(r, y)),
-    seg,
+    seg(n, 8),
   )
 
 /** Textur-Koordinaten strecken (wie oft das Bild über die Form läuft) */

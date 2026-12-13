@@ -93,7 +93,8 @@
       "Hier im Viertel ist noch was versteckt. Die Herzen zeigen dir den Weg."
     ],
     "drinnen": "Eine fehlt noch. Warst du schon im Haus?",
-    "geschafft": "Geschafft! {ort} gehört jetzt für immer zu unserer Insel."
+    "geschafft": "Geschafft! {ort} gehört jetzt für immer zu unserer Insel.",
+    "zuhause": "Eine wartet noch bei uns zu Hause. Geh durch unsere Haustür!"
   },
   "zuhause": {
     "tuer": "Unser Zuhause",
@@ -122,7 +123,8 @@
     "perle": "Eine echte Perle? Die heb ich für immer auf.",
     "kleeblatt": "Vier Blätter! Jetzt haben wir doppelt Glück.",
     "seestern": "Ein Seestern! Der bekommt einen Ehrenplatz.",
-    "sonst": "Für mich? Danke dir!"
+    "sonst": "Für mich? Danke dir!",
+    "bagel": "Ein Bagel von dir? Der beste Start in den Tag."
   },
   "zettel": [
     "Platzhalter Zettel 1: Hier steht ein kleiner Satz von Anna, den er im Baum findet.",
@@ -135,5 +137,237 @@
     "Platzhalter Flaschenpost 1: Hier steht eine kleine Nachricht von Anna.",
     "Platzhalter Flaschenpost 2",
     "Platzhalter Flaschenpost 3"
-  ]
+  ],
+  "bagel": {
+    "fertig": [
+      "Der sieht ja aus wie vom Lieblingscafé!",
+      "Mmh. Den teilen wir uns, oder?",
+      "Du wirst noch Bagel-Meister.",
+      "Fancy! Genau mein Geschmack."
+    ],
+    "wieDamals": "Lachs, Frischkäse, Granatapfel: genau wie bei unserem Bagelfrühstück!"
+  },
+  "personen": [
+    {
+      "id": "anni",
+      "name": "Anni",
+      "ab": "er:bagel",
+      "look": {
+        "haut": "#f3c9a5",
+        "haare": "#6b4a35",
+        "frisur": "schulterlang",
+        "oberteil": "#b9a28a",
+        "hose": "#3f3f4a",
+        "schuhe": "#5a4636",
+        "groesse": 0.98,
+        "brille": true,
+        "jacke": "mantel",
+        "shirt": "#fff6e6",
+        "tasche": "#d9453f",
+        "augen": "#6b4a2f",
+        "brauen": "#5a3d2c"
+      },
+      "saetze": [
+        "Hallo Clemens! Die Bagels waren ein Traum.",
+        "Schöne Insel habt ihr. Ich drehe noch eine Runde.",
+        "Sag Anna liebe Grüße, falls ich sie nicht treffe."
+      ]
+    },
+    {
+      "id": "nick",
+      "name": "Nick",
+      "ab": "er:bagel",
+      "look": {
+        "haut": "#f3c9a5",
+        "haare": "#2f2622",
+        "frisur": "lang",
+        "oberteil": "#4a5a4f",
+        "hose": "#2f3440",
+        "schuhe": "#5a4636",
+        "groesse": 1.05,
+        "kapuze": true,
+        "bart": true,
+        "bartFarbe": "#2f2622",
+        "brauen": "#2a211d"
+      },
+      "saetze": [
+        "Na, alles entspannt?",
+        "Leipzig grüßt die Insel.",
+        "Bagels und gute Leute. Mehr braucht es nicht."
+      ]
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel",
+      "ort": "muenchen",
+      "platz": "daniel",
+      "ab": "muenchen",
+      "look": {
+        "haut": "#f2c9a0",
+        "haare": "#e9c66b",
+        "frisur": "locken",
+        "oberteil": "#ffb13d",
+        "hose": "#7a5a8a",
+        "schuhe": "#5a4636",
+        "groesse": 1.04,
+        "brauen": "#b3925f",
+        "augen": "#5f8aa8"
+      },
+      "saetze": [
+        "Schön, dass du da bist! Der Kakao wirkt, oder?",
+        "Tanz, als würde keiner zuschauen!",
+        "Ich hab da noch eine verrückte Idee …"
+      ]
+    },
+    {
+      "id": "richard",
+      "name": "Richard",
+      "ort": "muenchen",
+      "platz": "richard",
+      "ab": "muenchen",
+      "look": {
+        "haut": "#f3c9a5",
+        "haare": "#3a2c25",
+        "frisur": "kurz",
+        "oberteil": "#3f4a5e",
+        "hose": "#2f2f36",
+        "schuhe": "#5a4636",
+        "groesse": 1.1,
+        "breite": 1.22,
+        "brauen": "#2f241f"
+      },
+      "saetze": [
+        "Gut, dass du dabei warst.",
+        "Beim nächsten Tanzen bist du wieder dabei, ja?",
+        "Pass gut auf Anna auf."
+      ]
+    },
+    {
+      "id": "lara",
+      "name": "Lara",
+      "ort": "muenchen",
+      "platz": "lara",
+      "ab": "muenchen",
+      "look": {
+        "haut": "#f6d2b4",
+        "haare": "#6b4a35",
+        "frisur": "lang",
+        "oberteil": "#7fbfae",
+        "hose": "#3f3a4a",
+        "schuhe": "#5a4636",
+        "groesse": 0.99,
+        "brauen": "#5a3d2c",
+        "augen": "#6b4a2f"
+      },
+      "saetze": [
+        "Einatmen. Ausatmen. Schön, dich zu sehen.",
+        "Ihr zwei passt gut zusammen.",
+        "Kommst du mal mit zum Yoga?"
+      ]
+    },
+    {
+      "id": "joscha",
+      "name": "Joscha",
+      "ort": "muenchen",
+      "platz": "beijoscha",
+      "ab": "muenchen",
+      "look": {
+        "haut": "#f3c9a5",
+        "haare": "#2f2622",
+        "frisur": "kurz",
+        "oberteil": "#2f3a5a",
+        "hose": "#4a6a9a",
+        "schuhe": "#5a4636",
+        "groesse": 1.06,
+        "muetze": "#22283a",
+        "brille": true,
+        "bart": true,
+        "bartFarbe": "#3a2c25",
+        "kapuze": true,
+        "jacke": "steppjacke",
+        "baby": true,
+        "brauen": "#2a211d"
+      },
+      "saetze": [
+        "Pst, das Baby schläft gerade.",
+        "Schön, dass ihr da wart!",
+        "Willst du noch mal halten?"
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "Valle",
+      "ort": "zuerich",
+      "platz": "valle",
+      "ab": "zuerich",
+      "look": {
+        "haut": "#f3c9a5",
+        "haare": "#4a372b",
+        "frisur": "kurz",
+        "oberteil": "#5a4a3f",
+        "hose": "#3a3f4a",
+        "schuhe": "#5a4636",
+        "groesse": 1.05,
+        "jacke": "steppjacke",
+        "kapuze": true,
+        "schal": [
+          "#3f6f8f",
+          "#efd9ae"
+        ]
+      },
+      "saetze": [
+        "Grüezi! Noch einen Glühwein?",
+        "Schön, dass ihr in Zürich wart.",
+        "Kommt bald wieder, ja?"
+      ]
+    }
+  ],
+  "pflanzen": [
+    {
+      "id": "hibiskus",
+      "name": "Hibiskus",
+      "text": "Hibiskus! Die Blüten sind größer als meine Hand."
+    },
+    {
+      "id": "banane",
+      "name": "Bananenstaude",
+      "text": "Eine Bananenstaude. Die Blätter sind so groß wie du."
+    },
+    {
+      "id": "farn",
+      "name": "Straußenfarn",
+      "text": "Straußenfarn. Rollt sich im Frühling auf wie eine kleine Schnecke."
+    },
+    {
+      "id": "lavendel",
+      "name": "Lavendel",
+      "text": "Lavendel. Mach die Augen zu und riech mal."
+    },
+    {
+      "id": "seerose",
+      "name": "Seerose",
+      "text": "Seerosen. Darunter verstecken sich die Kois."
+    }
+  ],
+  "gitarre": {
+    "fertig": "Später hast du mir gesagt: Genau da hast du dich in mich verliebt."
+  },
+  "kakao": {
+    "wuensche": [
+      "Liebe",
+      "Mut",
+      "Leichtigkeit"
+    ],
+    "fertig": "Auf uns. Und auf alles, was noch kommt."
+  },
+  "tanzen": {
+    "fertig": "Du tanzt ja, als würde keiner zuschauen. Genau richtig!"
+  },
+  "mahlen": {
+    "fertig": "Perfekt gepfeffert, Chef!"
+  },
+  "garten": {
+    "gepflanzt": "Der wächst jetzt mit uns mit.",
+    "alle": "Jetzt kennst du alle. Ich bin stolz auf dich!"
+  }
 }

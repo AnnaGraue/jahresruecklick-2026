@@ -1,5 +1,5 @@
 /**
- * Die Stadtviertel der Insel. Jedes Kapitel (ein Ort) bekommt ein Viertel mit eigenem Haus,
+ * Die Viertel der Insel. Jedes Kapitel (eine Station) bekommt ein Viertel mit eigenem Haus,
  * Wahrzeichen und Plätzen, an denen Erinnerungen liegen können.
  *
  * Koordinaten sind „vor Ort“: Ursprung = Haus, +z zeigt zur Inselmitte (dort ist die Tür),
@@ -39,6 +39,10 @@ export interface QuarterDef {
   phi?: number
   /** Form der Halbinsel: Kreise [x, z, Radius] in Viertel-Koordinaten */
   land?: [number, number, number][]
+  /** Pflanzen zum Anschauen: Kennung (siehe spiel.json) → [x, z] */
+  plants?: Record<string, [number, number]>
+  /** Stellen, an denen er einen Baum pflanzen kann */
+  holes?: [number, number][]
 }
 
 /** Halbinsel für Orte ohne eigene Form */
@@ -86,6 +90,7 @@ export const QUARTERS: Record<string, QuarterDef> = {
     spots: {
       markt: [-7.4, 3.9],
       freunde: [-6.9, 7.6],
+      valle: [-5.4, 8.6],
       gasse: [7.2, 2.6],
       aussicht: [15.0, -2.9],
       see: [0.6, -5.2],
@@ -97,21 +102,77 @@ export const QUARTERS: Record<string, QuarterDef> = {
       { x: 0.6, z: -5.4, rx: 4.6, rz: 1.5 },
     ],
   },
-  berlin: {
+  /** Kollersee: Ufer mit Badesteg, Fahrrädern, Picknickdecke und Gitarre */
+  see: {
     phi: 204,
     land: [
       [0, 10.2, 16.5],
-      [9, 3, 9],
+      [-9.5, 3, 9.2],
+      [9.5, 3.5, 8.8],
     ],
-    hut: 'altbau',
-    wall: '#efe3c0',
-    roof: '#5b6470',
-    accent: '#d9534a',
-    height: 7,
-    room: 'loft',
-    pieces: [SIGN, { kind: 'fernsehturm', x: 5.6, z: 1.8, r: 1.1, h: 13, clear: 2.2 }],
-    spots: {},
+    hut: 'cottage',
+    wall: '#c98b4a',
+    roof: '#3f8f8a',
+    accent: '#ffd23f',
+    height: 4.4,
+    room: 'bootshaus',
+    pieces: [
+      SIGN,
+      { kind: 'fahrraeder', x: -4.6, z: 5.2, rot: 0.4, r: 1.0, clear: 2 },
+      { kind: 'picknick', x: 5.4, z: -2.8, rot: -0.3, r: 0, clear: 2.6 },
+      { kind: 'badesteg', x: -3.2, z: -8.6, r: 0, clear: 2.4 },
+      { kind: 'schilf', x: -9.5, z: -5.6, r: 0, clear: 1.6 },
+      { kind: 'schilf', x: 10.5, z: -4.6, rot: 1.3, r: 0, clear: 1.6 },
+      { kind: 'ruderboot', x: 4.2, z: -13.2, rot: 0.7, r: 1.2, h: 1 },
+    ],
+    spots: {
+      rad: [-4.4, 7.0],
+      gitarre: [4.4, -1.8],
+    },
     paving: [],
+  },
+  /** Botanischer Garten: Tropenhaus, Koi-Teich, Beete mit Schildern, Rosenbogen */
+  garten: {
+    phi: 264,
+    land: [
+      [0, 10.2, 17],
+      [9.5, 4, 9.6],
+      [-9.5, 4, 9.2],
+    ],
+    hut: 'glashaus',
+    wall: '#e3f1ea',
+    roof: '#8fcfc0',
+    accent: '#ffffff',
+    height: 5.4,
+    room: 'tropenhaus',
+    pieces: [
+      SIGN,
+      { kind: 'rosenbogen', x: 0, z: 8.4, r: 0, clear: 3 },
+      { kind: 'koiteich', x: 8.2, z: 3.4, r: 2.5, h: 1, clear: 3.6 },
+      { kind: 'hibiskus', x: -6.8, z: 2.0, r: 0.8, clear: 1.6 },
+      { kind: 'banane', x: -10.4, z: 5.6, r: 0.6, h: 3, clear: 1.6 },
+      { kind: 'farnbeet', x: -4.8, z: 8.2, r: 0.7, clear: 1.5 },
+      { kind: 'lavendelbeet', x: 4.6, z: 9.0, r: 0.7, clear: 1.5 },
+      { kind: 'pavillon', x: 13.2, z: -2.6, r: 2.1, h: 4.2, clear: 3.2 },
+    ],
+    spots: {
+      bluete: [-6.2, 3.9],
+      koi: [6.4, 6.4],
+      tropen: [-1.6, -0.9],
+    },
+    plants: {
+      hibiskus: [-6.8, 2.0],
+      banane: [-10.4, 5.6],
+      farn: [-4.8, 8.2],
+      lavendel: [4.6, 9.0],
+      seerose: [8.2, 3.4],
+    },
+    holes: [
+      [11.6, 7.6],
+      [-13.2, -0.8],
+      [3.4, -3.8],
+    ],
+    paving: [{ x: 7.6, z: 4.4, rx: 4.4, rz: 3.6 }],
   },
   mannheim: {
     phi: 104,
@@ -124,27 +185,16 @@ export const QUARTERS: Record<string, QuarterDef> = {
     roof: '#5f4a43',
     accent: '#fff3da',
     height: 5.8,
-    room: 'kueche',
-    pieces: [SIGN, { kind: 'wasserturm', x: -6.3, z: 1.6, r: 1.9, h: 9, clear: 3 }],
-    spots: {},
-    paving: [],
-  },
-  leipzig: {
-    phi: 264,
-    land: [
-      [0, 10.2, 16.5],
-      [8.5, 5, 9.5],
-      [-7, 2, 8],
+    room: 'lokal',
+    pieces: [
+      SIGN,
+      { kind: 'wasserturm', x: -6.3, z: 1.6, r: 1.9, h: 9, clear: 3 },
+      // der Tisch draußen beim Peruaner
+      { kind: 'lokaltisch', x: 6.2, z: 3.2, rot: -0.2, r: 1.1, clear: 2.4 },
+      { kind: 'laterne', x: 8.6, z: 5.2, r: 0.3, clear: 1 },
     ],
-    hut: 'gruenderzeit',
-    wall: '#f2d9a0',
-    roof: '#7a4b3a',
-    accent: '#6c5bd6',
-    height: 7.4,
-    room: 'musik',
-    pieces: [SIGN, { kind: 'pavillon', x: 6.4, z: 2.2, r: 2.1, h: 4.2, clear: 3.2 }],
-    spots: {},
-    paving: [],
+    spots: { peru: [5.2, 5.0] },
+    paving: [{ x: 6.0, z: 3.8, rx: 3.6, rz: 2.6 }],
   },
   muenchen: {
     phi: 322,
@@ -153,15 +203,36 @@ export const QUARTERS: Record<string, QuarterDef> = {
       [-9, 3, 9.5],
       [7.5, 5, 8.5],
     ],
-    hut: 'chalet',
-    wall: '#fffaf0',
-    roof: '#8a5a3a',
-    accent: '#4d8fd1',
-    height: 5.6,
-    room: 'stube',
-    pieces: [SIGN, { kind: 'maibaum', x: -4.9, z: 3.3, r: 0.4, h: 9, clear: 1.4 }, { kind: 'biertisch', x: 5.6, z: 2.6, rot: 0.3, r: 1.2, clear: 2 }],
-    spots: {},
-    paving: [],
+    hut: 'gruenderzeit',
+    wall: '#f3e4c8',
+    roof: '#6b5a7a',
+    accent: '#b5483f',
+    height: 7.4,
+    room: 'hotel',
+    pieces: [
+      SIGN,
+      { kind: 'maibaum', x: -4.4, z: 8.6, r: 0.4, h: 9, clear: 1.4 },
+      // Kakaozeremonie: Kissen im Kreis, Kanne und Kerzen
+      { kind: 'zeremonie', x: 6.8, z: 3.6, r: 0, clear: 3.2 },
+      // Tanzfläche mit Lichtern
+      { kind: 'tanzboden', x: -7.8, z: 3.6, r: 0, clear: 3.4 },
+      // Bahnhofsuhr mit Koffer
+      { kind: 'bahnhof', x: 3.6, z: 10.6, r: 0.4, h: 4, clear: 1.6 },
+      // Spazierweg: Bank und Kinderwagen
+      { kind: 'parkbank', x: -15.4, z: -0.4, rot: 1.0, r: 0.9, clear: 1.8 },
+    ],
+    spots: {
+      zug: [2.6, 9.4],
+      kakao: [6.8, 3.6],
+      tanz: [-7.8, 3.6],
+      joscha: [-13.2, 1.2],
+      beijoscha: [-14.4, 0.5],
+      hotel: [-1.9, -0.3],
+      daniel: [8.3, 2.5],
+      richard: [-9.4, 2.6],
+      lara: [-6.4, 2.2],
+    },
+    paving: [{ x: -7.8, z: 3.6, rx: 3.2, rz: 3.2 }],
   },
   default: {
     hut: 'cottage',

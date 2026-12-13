@@ -382,10 +382,10 @@ export function faceSet(look: Look): FaceSet {
  * Kugelausschnitt für die Gesichts-Lagen: liegt hauchdünn über dem Kopf.
  * u läuft von links nach rechts, v von unten nach oben – passend zu den Zeichnungen.
  */
-export function facePatch(radius: number) {
+export function facePatch(radius: number, w = 40, h = 28) {
   const d = Math.PI / 180
   // three: phi 0 liegt bei -x, vorn (+z) ist phi = 90°
-  const g = new THREE.SphereGeometry(radius, 40, 28, (90 - FACE.az) * d, FACE.az * 2 * d, (90 - FACE.top) * d, (FACE.top - FACE.bottom) * d)
+  const g = new THREE.SphereGeometry(radius, w, h, (90 - FACE.az) * d, FACE.az * 2 * d, (90 - FACE.top) * d, (FACE.top - FACE.bottom) * d)
   // u spiegeln: in der Zeichnung soll +az (von vorn gesehen rechts = +x) rechts sein
   const uv = g.getAttribute('uv')
   const pos = g.getAttribute('position')

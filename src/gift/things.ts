@@ -59,6 +59,7 @@ export const THINGS: Record<string, Thing> = {
   kleeblatt: { name: 'Kleeblatt', plural: 'Kleeblätter', text: 'Vier Blätter. Das bringt Glück.', gift: true },
   zapfen: { name: 'Tannenzapfen', plural: 'Tannenzapfen', text: 'Riecht nach Wald.', gift: true },
   samen: { name: 'Samentütchen', plural: 'Samentütchen', text: 'Mit der Schaufel im Garten neben dem Haus einpflanzen.' },
+  bagel: { name: 'Bagel', plural: 'Bagels', text: 'Selbst belegt in unserer Küche.', gift: true },
   stiefel: { name: 'Alter Stiefel', plural: 'Alte Stiefel', text: 'Geangelt. Immerhin kein Loch im Wasser.', gift: true },
   ...Object.fromEntries(FISH.map((f) => ['fisch:' + f.id, { name: f.name, plural: f.name, text: f.text, gift: true }])),
 }
@@ -114,5 +115,9 @@ export const STAMPS: Stamp[] = [
   { id: 'pflanz1', name: 'Gärtner', text: 'Etwas im Garten gepflanzt', icon: 'samen', ok: (s) => c(s, 'pflanzen') >= 1 },
   { id: 'strauss', name: 'Blumenstrauß', text: 'Drei eigene Blumen gepflückt', icon: 'blume', ok: (s) => c(s, 'pfluecken') >= 3 },
   { id: 'schenk1', name: 'Von Herzen', text: '{anna} etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 1 },
+  { id: 'bagel1', name: 'Bagel-Meister', text: 'Den ersten Bagel belegt', icon: 'bagel', ok: (s) => c(s, 'bagel') >= 1 },
+  { id: 'pflanzen5', name: 'Pflanzenkenner', text: 'Alle Pflanzen im botanischen Garten angeschaut', icon: 'blume', ok: (s) => c(s, 'pflanzenschau') >= 5 },
+  { id: 'baumpate', name: 'Baumpate', text: 'Einen Baum im botanischen Garten gepflanzt', icon: 'baum', ok: (s) => c(s, 'baumpflanzen') >= 1 },
+  { id: 'leute4', name: 'Gute Gesellschaft', text: 'Mit vier Freunden auf der Insel geredet', icon: 'geschenk', ok: (s) => c(s, 'leute') >= 4 },
   { id: 'schenk5', name: 'Aufmerksam', text: '{anna} fünfmal etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 5 },
 ]

@@ -6,6 +6,8 @@ import { SKY } from '../scene/Sky'
 import { StaticMerge } from '../scene/StaticMerge'
 import { interact, interactables } from './actions'
 import { Anna } from './Anna'
+import { Garden } from './Garden'
+import { Residents } from './Residents'
 import { AtmosphereDriver, SkyDome, WeatherParticles } from './Atmosphere'
 import { CameraRig } from './CameraRig'
 import { Clouds } from './Clouds'
@@ -15,7 +17,6 @@ import { Fishing } from './Fishing'
 import { Landmarks, Sea } from './Landmarks'
 import { Life } from './Life'
 import { Ground } from './Ground'
-import { HomeInterior } from './HomeInterior'
 import { Rooms } from './Rooms'
 import { Hut } from './Hut'
 import { Lights } from './Lights'
@@ -81,12 +82,13 @@ export function Scene() {
         <Life />
         <Fishing />
         <Sites />
+        <Garden />
         <HeartTrail />
         <HiddenHearts />
         <WeatherParticles />
       </group>
       <Anna />
-      <HomeInterior />
+      <Residents />
       <Rooms />
       <Player />
       <CameraRig />

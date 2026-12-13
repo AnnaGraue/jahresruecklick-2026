@@ -3,7 +3,14 @@ import { blip, pop } from '../../audio/sound'
 import { nameOf } from '../story'
 import { useGift } from '../store'
 
-const PITCH = { anna: 1.22, clemens: 0.82, erzaehler: 0 } as const
+const PITCH: Record<string, number> = { anna: 1.22, clemens: 0.82, erzaehler: 0 }
+/** jede Person hat ihre eigene Stimmlage */
+function pitchOf(wer: string) {
+  if (wer in PITCH) return PITCH[wer]
+  let h = 0
+  for (const c of wer) h = (h * 31 + c.charCodeAt(0)) % 997
+  return 0.74 + (h % 50) / 100
+}
 
 /**
  * Sprechblase mit Namensschild. Tippen: Text sofort ganz zeigen – nochmal tippen: weiter.
@@ -22,7 +29,7 @@ export function DialogBubble() {
   useEffect(() => {
     setShown(0)
     if (!page) return
-    const pitch = PITCH[page.wer]
+    const pitch = pitchOf(page.wer)
     let raf = 0
     let start = 0
     let last = 0

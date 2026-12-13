@@ -352,7 +352,7 @@ zuhause an der Wand. Bilder unter `wand` hängen nur im Haus des Ortes, sobald a
 
 ## 18. Annas Erzählungen zu den Stationen (Rohmaterial, Stand 13.12.2026)
 
-Noch nicht ins Spiel eingebaut. Reihenfolge wie von Anna bestätigt; Fotos liegen in
+Inzwischen eingebaut, siehe Abschnitt 19. Reihenfolge wie von Anna bestätigt; Fotos liegen in
 `public/unsere-insel/fotos/`. Texte im Spiel dazu sind Entwürfe, bis Anna sie bestätigt.
 
 | # | Station | Ort | Zeit | Fotos | Was war |
@@ -374,3 +374,52 @@ Noch nicht zugeordnet: `zug-1` (Selfie im Zug, vermutlich München-Reise).
 - München: eine kleine **Kakaozeremonie**, bei der Kakao getrunken wird (das Wort soll vorkommen).
 - **Neue Personen als Figuren**: Anni und Nick (ausdrücklich gewünscht), dazu genannt: Joscha (mit Baby), Richard, Lara, Daniel.
   Sobald eine Person freigeschaltet ist, erscheint sie, läuft danach frei über die Insel und man kann mit ihr reden.
+
+## 19. Fünf Stationen, die Wohnung als Basis, Minispiele und Leute (Stand 13.12.2026)
+
+Aus Annas Erzählungen (Abschnitt 18) sind fünf Missionen in zeitlicher Reihenfolge geworden. Die Platzhalter
+Berlin und Leipzig sind entfernt, bis es dazu Inhalte gibt. **Alle Texte sind Entwürfe in Annas Stimme und
+müssen von ihr bestätigt werden.**
+
+| # | Station (`haus`) | Datum im Spiel | Viertel | Haus innen | Erinnerungen |
+|---|---|---|---|---|---|
+| 1 | Kollersee (`see`) | Juni 2026 | Fahrräder, Picknickdecke mit Gitarre, Badesteg, Schilf, Ruderboot | Bootshaus | Unsere Fahrräder · Gitarre am See (**Spiel**) · Dein Balkon (zu Hause) |
+| 2 | Mannheim (`mannheim`) | August 2026 | Wasserturm, Tisch beim Peruaner mit Lichterkette | Lokal | Peruanisch essen · Bagelfrühstück (zu Hause, **Spiel**) · Tomate-Mozzarella (zu Hause, **Spiel**) |
+| 3 | Botanischer Garten (`garten`) | 5. September 2026 | Rosenbogen, Koi-Teich, Hibiskus, Bananenstaude, Farn, Lavendel, Pavillon | Tropenhaus | Die rote Blüte · Die Kois · Im Tropenhaus (im Haus) |
+| 4 | München (`muenchen`) | 5. November 2026 | Maibaum, Bahnsteig, Kakaokreis, Tanzfläche, Parkbank mit Kinderwagen | Hotelzimmer | Im Zug · Kakaozeremonie (**Spiel**) · Ecstatic Dance (**Spiel**) · Spaziergang mit Joscha · Unser Hotel (im Haus) · Wieder daheim (zu Hause) |
+| 5 | Zürich (`zuerich`) | Dezember 2026 | wie bisher | Café | wie bisher, dazu: Advent bei uns (zu Hause) |
+
+**Die Wohnung in Mannheim** ist das Haus in der Inselmitte und die Basis des Spiels. Erinnerungen mit
+`"zuhause": true` liegen dort (Plätze in `HOME_SPOTS`, `world.ts`): Esstisch mit Adventskerzen und Pasta,
+Küchenzeile mit Pfeffermühle und Bagel-Brett, Balkontür mit Gitarre. Die Fotowand zeigt je Ort das Bild des
+Ortes und alles, was in der Wohnung dazu gefunden wurde. Die Mission führt klar dorthin
+(„Die letzte wartet bei uns zu Hause“, Eintrag „zu Hause“ in der Schrittliste).
+
+**Minispiele** (`ui/Games.tsx`, Feld `"spiel"` an einer Erinnerung; keins kann man verlieren):
+- `gitarre`: eine gezupfte Melodie in drei Runden nachspielen.
+- `bagel`: Bagel in vier Schritten belegen; ergibt einen Bagel für die Tasche (lässt sich Anna schenken).
+- `kakao`: einschenken, Hände wärmen, einen Wunsch wählen (`spiel.kakao.wuensche`), drei Schlucke.
+- `mahlen`: die große Pfeffermühle über Tomate-Mozzarella drehen.
+- `tanzen`: acht Bewegungen mittanzen.
+Nach dem ersten Mal startet das Spiel direkt, wenn er die Stelle wieder antippt (Bagels gehen also jederzeit).
+
+**Botanischer Garten**: fünf Pflanzen zum Anschauen (`spiel.pflanzen`, Anna sagt den Namen), drei Stellen
+zum Bäumepflanzen (`holes` in `quarters.ts`; pflanzen, gießen, wächst in gut einer Minute; Spielstand unter
+`plots["hain:<id>"]`), Kois ziehen im Teich ihre Kreise (`Garden.tsx`).
+
+**Leute** (`spiel.personen`, `Residents.tsx`): Anni und Nick erscheinen nach dem Bagelfrühstück vor der
+Haustür; Daniel, Richard, Lara und Joscha (mit Baby im Tragetuch) stehen in München an ihrem Platz, Valle in
+Zürich am Markt. Ist im Viertel alles gefunden, laufen sie frei über die Insel. Man kann mit allen reden
+(`saetze`). Sie sind sparsam gebaut (gröbere Netze, kein Schatten, nur in der Nähe sichtbar).
+Aussehen nach Annas Beschreibung; **Valles Aussehen ist geraten**.
+
+**Neue Stempel**: Bagel-Meister, Pflanzenkenner, Baumpate, Gute Gesellschaft.
+
+**Geprüft** (Playwright, 390×844): alle fünf Missionen von Anfang bis Ende inklusive aller Minispiele,
+Personen, Pflanzen, Bäume, Wohnung; Konsole leer; höchstens 116 Zeichenaufrufe und 285k Dreiecke.
+
+**Offen**
+- Texte, Sätze der Leute und Daten der Stationen bestätigen (z. B. „Pisco Sour“ im Peru-Text ist erfunden).
+- Valle: Haare, Bart, Brille, Kleidung?
+- Kommen Berlin und Leipzig noch dazu?
+

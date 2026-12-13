@@ -158,14 +158,14 @@ const cache = new Map<string, THREE.BufferGeometry>()
  * Baut die Haar-Schale. Kopfmitte im Ursprung, Kopfradius `R`.
  * Die Farbe steckt in den Eckpunkten (Ansatz dunkler, Spitzen heller, Rillen zwischen den Strähnen).
  */
-export function hairGeometry(frisur: Frisur, R: number, hex: string): THREE.BufferGeometry {
-  const key = `${frisur}-${R}-${hex}`
+export function hairGeometry(frisur: Frisur, R: number, hex: string, lite = false): THREE.BufferGeometry {
+  const key = `${frisur}-${R}-${hex}-${lite}`
   const hit = cache.get(key)
   if (hit) return hit
   const st = STYLES[frisur] ?? STYLES.kurz
-  const NA = 132
-  const NK = 14 // Ringe am Kopf
-  const NF = 12 // Ringe im freien Fall
+  const NA = lite ? 66 : 132
+  const NK = lite ? 8 : 14 // Ringe am Kopf
+  const NF = lite ? 7 : 12 // Ringe im freien Fall
   const pos: number[] = []
   const col: number[] = []
   const base = new THREE.Color(hex)
