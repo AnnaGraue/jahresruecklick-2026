@@ -1,0 +1,105 @@
+import type { ToolId } from './tools3d'
+
+/**
+ * Alles, was man auf der Insel finden, fangen und benutzen kann.
+ * Texte hier sind neutrale Spieltexte. Alles, was Anna sagt oder schreibt, steht in `spiel.json`.
+ */
+
+export const TOOLS: Record<ToolId, { name: string; artikel: string; text: string }> = {
+  giesskanne: { name: 'Gießkanne', artikel: 'eine', text: 'Nimm sie in die Hand und gieße Blumen, die den Kopf hängen lassen.' },
+  angel: { name: 'Angel', artikel: 'eine', text: 'Stell dich an den Strand oder auf den Steg und wirf sie aus. Wenn der Schwimmer untertaucht: schnell einholen!' },
+  schaufel: { name: 'Schaufel', artikel: 'eine', text: 'Damit pflanzt du Samen im Garten neben dem Haus.' },
+}
+export const TOOL_ORDER: ToolId[] = ['giesskanne', 'angel', 'schaufel']
+
+export interface Thing {
+  name: string
+  plural: string
+  text: string
+  /** kann man Anna schenken */
+  gift?: boolean
+}
+
+export interface Fish {
+  id: string
+  name: string
+  artikel: string
+  /** Satz beim Fangen */
+  text: string
+  /** Größe in cm (von, bis) */
+  size: [number, number]
+  /** wie oft er vorkommt */
+  weight: number
+  /** Schatten-Größe im Wasser */
+  shadow: number
+}
+
+export const FISH: Fish[] = [
+  { id: 'rotfeder', name: 'Rotfeder', artikel: 'eine', text: 'Klein, aber mit Stil.', size: [12, 22], weight: 30, shadow: 0.7 },
+  { id: 'barsch', name: 'Barsch', artikel: 'einen', text: 'Guckt etwas barsch, ist aber ganz lieb.', size: [18, 34], weight: 25, shadow: 0.9 },
+  { id: 'forelle', name: 'Forelle', artikel: 'eine', text: 'Die hat es faustdick hinter den Kiemen.', size: [25, 48], weight: 20, shadow: 1.05 },
+  { id: 'karpfen', name: 'Karpfen', artikel: 'einen', text: 'Was für ein Brocken!', size: [40, 72], weight: 12, shadow: 1.35 },
+  { id: 'hecht', name: 'Hecht', artikel: 'einen', text: 'Du toller Hecht, du.', size: [55, 98], weight: 8, shadow: 1.6 },
+  { id: 'goldfisch', name: 'Goldfisch', artikel: 'einen', text: 'Wer hat den denn hier ausgesetzt?', size: [8, 15], weight: 4, shadow: 0.55 },
+  { id: 'herzfisch', name: 'Herzfisch', artikel: 'einen', text: 'Den gibt es nur vor dieser Insel.', size: [14, 14], weight: 2, shadow: 0.8 },
+]
+export const fishById = new Map(FISH.map((f) => [f.id, f]))
+
+export const THINGS: Record<string, Thing> = {
+  apfel: { name: 'Apfel', plural: 'Äpfel', text: 'Frisch vom Baum geschüttelt.', gift: true },
+  muschel: { name: 'Muschel', plural: 'Muscheln', text: 'Am Strand gefunden. Wenn du sie ans Ohr hältst, rauscht das Meer.', gift: true },
+  blume: { name: 'Blume', plural: 'Blumen', text: 'Selbst gepflanzt, gegossen und gepflückt.', gift: true },
+  samen: { name: 'Samentütchen', plural: 'Samentütchen', text: 'Mit der Schaufel im Garten neben dem Haus einpflanzen.' },
+  stiefel: { name: 'Alter Stiefel', plural: 'Alte Stiefel', text: 'Geangelt. Immerhin kein Loch im Wasser.', gift: true },
+  ...Object.fromEntries(FISH.map((f) => ['fisch:' + f.id, { name: f.name, plural: f.name, text: f.text, gift: true }])),
+}
+
+/** Bild-Kennung für ein Ding (siehe ui/Icons.tsx) */
+export const iconOf = (id: string) => (id.startsWith('fisch:') ? id : id)
+
+export const thingName = (id: string, n = 1) => {
+  const t = THINGS[id]
+  return t ? (n === 1 ? t.name : t.plural) : id
+}
+
+// ---------------------------------------------------------------- Stempel
+
+export interface StampCheck {
+  counts: Record<string, number>
+  beds: number
+  bedsMax: number
+  kinds: number
+  notes: number
+  notesMax: number
+  herzfisch: boolean
+}
+
+export interface Stamp {
+  id: string
+  name: string
+  text: string
+  icon: string
+  ok: (s: StampCheck) => boolean
+}
+
+const c = (s: StampCheck, k: string) => s.counts[k] ?? 0
+
+/** Kleine Ziele nebenbei. Jeder Stempel bringt ein Herz. */
+export const STAMPS: Stamp[] = [
+  { id: 'giess1', name: 'Erster Schluck', text: 'Ein Beet gegossen', icon: 'giesskanne', ok: (s) => s.beds >= 1 },
+  { id: 'giess6', name: 'Grüner Daumen', text: 'Sechs Beete gegossen', icon: 'giesskanne', ok: (s) => s.beds >= 6 },
+  { id: 'giessAlle', name: 'Alles blüht', text: 'Alle Beete der Insel gegossen', icon: 'blume', ok: (s) => s.beds >= s.bedsMax },
+  { id: 'baum1', name: 'Rüttler', text: 'Einen Baum geschüttelt', icon: 'baum', ok: (s) => c(s, 'schuetteln') >= 1 },
+  { id: 'baum15', name: 'Baumflüsterer', text: '15 Bäume geschüttelt', icon: 'baum', ok: (s) => c(s, 'schuetteln') >= 15 },
+  { id: 'apfel6', name: 'Apfelernte', text: 'Sechs Äpfel gesammelt', icon: 'apfel', ok: (s) => c(s, 'apfel') >= 6 },
+  { id: 'zettel', name: 'Zettelwirtschaft', text: 'Alle Zettel in den Bäumen gefunden', icon: 'zettel', ok: (s) => s.notes >= s.notesMax },
+  { id: 'fisch1', name: 'Petri Heil', text: 'Den ersten Fisch gefangen', icon: 'angel', ok: (s) => c(s, 'fisch') >= 1 },
+  { id: 'fisch4', name: 'Fischkenner', text: 'Vier verschiedene Fische gefangen', icon: 'fisch:forelle', ok: (s) => s.kinds >= 4 },
+  { id: 'herzfisch', name: 'Großer Fang', text: 'Den Herzfisch gefangen', icon: 'fisch:herzfisch', ok: (s) => s.herzfisch },
+  { id: 'flasche', name: 'Flaschenpost', text: 'Eine Flaschenpost herausgefischt', icon: 'flasche', ok: (s) => c(s, 'flasche') >= 1 },
+  { id: 'muschel5', name: 'Strandläufer', text: 'Fünf Muscheln gesammelt', icon: 'muschel', ok: (s) => c(s, 'muschel') >= 5 },
+  { id: 'pflanz1', name: 'Gärtner', text: 'Etwas im Garten gepflanzt', icon: 'samen', ok: (s) => c(s, 'pflanzen') >= 1 },
+  { id: 'strauss', name: 'Blumenstrauß', text: 'Drei eigene Blumen gepflückt', icon: 'blume', ok: (s) => c(s, 'pfluecken') >= 3 },
+  { id: 'schenk1', name: 'Von Herzen', text: '{anna} etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 1 },
+  { id: 'schenk5', name: 'Aufmerksam', text: '{anna} fünfmal etwas geschenkt', icon: 'geschenk', ok: (s) => c(s, 'schenken') >= 5 },
+]

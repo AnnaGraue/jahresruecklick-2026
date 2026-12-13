@@ -10,6 +10,8 @@ import { Anna } from './Anna'
 import { CameraRig } from './CameraRig'
 import { CAM, G } from './config'
 import { Controls } from './Controls'
+import { Fishing } from './Fishing'
+import { Life } from './Life'
 import { Ground } from './Ground'
 import { HomeInterior } from './HomeInterior'
 import { Lights } from './Lights'
@@ -27,7 +29,9 @@ if (debug) (window as unknown as Record<string, unknown>).__gift = { runtime, us
 /** Mit ?debug: fps, Draw Calls, Dreiecke */
 function DebugStats() {
   const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
   useEffect(() => {
+    ;(window as unknown as { __gift: Record<string, unknown> }).__gift.scene = scene
     const d = document.createElement('div')
     d.id = 'debug-stats'
     d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:12px/1.3 monospace;background:rgba(0,0,0,.55);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'
@@ -57,7 +61,7 @@ export function Scene() {
       <Lights />
       <group visible={island}>
         <Sky />
-        <Water shore={G.radius} />
+        <Water shore={G.radius} inner={G.radius + 1.5} />
         <Ground />
         <StaticMerge>
           <Harbor radius={G.radius} />
@@ -66,6 +70,8 @@ export function Scene() {
           <House />
         </StaticMerge>
         <Nature />
+        <Life />
+        <Fishing />
         <Sites />
         <HeartTrail />
         <HiddenHearts />

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { pop } from '../audio/sound'
 import { flat } from '../materials/toon'
 import { interact } from './actions'
+import { line, pull } from './fishing'
 import { PLAYER } from './config'
 import { groundHit, pickInteractable } from './pick'
 import { runtime } from './runtime'
@@ -70,6 +71,9 @@ export function Controls() {
       const quick = performance.now() - down.t < 600
       release()
       if (wasJoy || moved > 14 || !quick || busy()) return
+      // beim Angeln zählt jeder Tipp als „Einholen“
+      if (line.phase !== 'aus') return pull()
+      if (runtime.act) return
       const rect = el.getBoundingClientRect()
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
       const hit = pickInteractable(camera, ndc, rect.width, rect.height)

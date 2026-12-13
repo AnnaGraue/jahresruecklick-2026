@@ -11,11 +11,12 @@ import '../index.css'
 import { App } from './App'
 import './gift.css'
 import { useGift } from './store'
+import { Studio } from './Studio'
 
 setSoundGate(() => useGift.getState().settings.sound)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {location.search.includes('studio') ? <Studio /> : <App />}
   </StrictMode>,
 )

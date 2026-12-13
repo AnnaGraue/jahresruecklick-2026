@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { pop } from '../../audio/sound'
 import { interact, interactables } from '../actions'
 import { CAM } from '../config'
+import { cycleTool } from '../inventory'
+import { Icon } from './Icons'
 import { runtime } from '../runtime'
 import { busy, useGift } from '../store'
 
@@ -42,6 +44,12 @@ export function Pad() {
   const near = useGift((s) => s.near)
   const hintCam = useGift((s) => s.stage !== 'intro' && !s.hints.includes('kamera'))
   const hintWalk = useGift((s) => !s.hints.includes('laufen'))
+  const tool = useGift((s) => s.tool)
+  const hasTools = useGift((s) => s.tools.length > 0)
+  const fishing = useGift((s) => s.fishing)
+  const hintRod = useGift((s) => s.tool === 'angel' && !s.hints.includes('angeln'))
+  useGift((s) => s.bag)
+  useGift((s) => s.plots)
   if (!show) return null
   const item = near ? interactables().find((i) => i.id === near) : null
   const zoom = (d: number) => {
@@ -53,8 +61,8 @@ export function Pad() {
     <>
       {item && (
         <button
-          className="action-btn g-action"
-          key={item.id}
+          className={`action-btn g-action ${item.id === 'angeln' && fishing === 'biss' ? 'now' : ''}`}
+          key={item.id + item.label}
           onClick={() => {
             pop(1.2)
             interact(item.id)
@@ -64,6 +72,26 @@ export function Pad() {
         </button>
       )}
       {!item && hintWalk && <div className="hint g-hint">Tippe, wohin du laufen willst – oder zieh mit dem Daumen</div>}
+      {!item && !hintWalk && hintRod && !home && <div className="hint g-hint">Geh ans Wasser: am Strand oder auf dem Steg kannst du angeln</div>}
+      {!home && (
+        <div className="side-btns">
+          {hasTools && (
+            <button className="round-btn tool-btn" aria-label="Werkzeug wechseln" onClick={cycleTool}>
+              <Icon id={tool ?? 'hand'} size={36} />
+            </button>
+          )}
+          <button
+            className="round-btn bag-btn"
+            aria-label="Tasche"
+            onClick={() => {
+              pop(1.2)
+              useGift.setState({ bagOpen: true })
+            }}
+          >
+            <Icon id="tasche" size={36} />
+          </button>
+        </div>
+      )}
       {!item && !hintWalk && hintCam && !home && <div className="hint g-hint">Mit den Pfeilen drehst du die Kamera</div>}
       {!home && (
         <div className="pad" role="group" aria-label="Kamera">

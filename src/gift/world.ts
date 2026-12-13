@@ -101,12 +101,44 @@ export function pathDistance(x: number, z: number) {
   return d
 }
 
+/** Strandprofil außerhalb der Wiese (passt zur Form in Ground.tsx) */
+export const BEACH: [number, number][] = [
+  [G.radius - 0.05, 0],
+  [G.radius + 1.2, -0.06],
+  [G.radius + 3.5, -0.28],
+  [G.radius + 5.5, -0.75],
+  [G.radius + 9, -2.4],
+]
+function beachY(r: number) {
+  for (let i = 1; i < BEACH.length; i++) {
+    if (r <= BEACH[i][0]) {
+      const [r0, y0] = BEACH[i - 1]
+      const [r1, y1] = BEACH[i]
+      return y0 + ((y1 - y0) * (r - r0)) / (r1 - r0)
+    }
+  }
+  return BEACH[BEACH.length - 1][1]
+}
+
+/** Garten neben dem Haus: sechs Pflanzplätze */
+export const GARDEN: Vec = { x: -11.2, z: 1.2 }
+export const plots: { id: string; x: number; z: number }[] = []
+for (let i = 0; i < 6; i++) plots.push({ id: 'a' + i, x: GARDEN.x + ((i % 2) - 0.5) * 1.7, z: GARDEN.z + (Math.floor(i / 2) - 1) * 1.55 })
+
+/** Steht man auf dem Steg? */
+export const onDock = (x: number, z: number) => Math.abs(x) < 1.45 && z > G.radius - 1.6 && z < G.radius + G.dockLen + 0.2
+/** Ist dort Wasser (für die Angel)? */
+export const isWater = (x: number, z: number) => Math.hypot(x, z) > G.water && !(Math.abs(x) < 1.7 && z > 0 && z < G.radius + G.dockLen + 0.4)
+
 export function heightAt(x: number, z: number) {
   if (worldState.interior) return 0
   const r = Math.hypot(x, z)
+  if (onDock(x, z)) return Math.max(r > G.radius ? beachY(r) : 0, 0.2 * smooth(z, G.radius - 1.6, G.radius - 0.7))
+  if (r > G.radius - 0.05) return beachY(r)
   if (r > G.radius - 1.5 || r < 10) return 0
   let w = smooth(pathDistance(x, z), 0.8, 5.5) * (1 - smooth(r, 33.5, 38.5)) * smooth(r, 10, 14)
   if (w <= 0) return 0
+  w *= smooth(Math.hypot(GARDEN.x - x, GARDEN.z - z), 3.4, 6.5)
   for (const s of sites) {
     const d = Math.hypot(s.x - x, s.z - z) - 5
     if (d < 4) w *= smooth(d, 0, 4)
@@ -126,6 +158,22 @@ export interface Prop {
   s: number
   rot: number
   color: number
+}
+/** Ein Baum zum Schütteln */
+export interface Tree extends Prop {
+  id: string
+  /** Apfelbaum */
+  fruit: boolean
+  pine: boolean
+  /** Zettel von Anna, der in diesem Baum steckt (Index) */
+  note: number
+}
+/** Blumenbeet, das Wasser braucht */
+export interface Bed {
+  id: string
+  x: number
+  z: number
+  flowers: Prop[]
 }
 export interface NatureSet {
   trees: Prop[]
@@ -149,13 +197,21 @@ const FLOWERS = [0xff4f6d, 0xffd23f, 0xff9fbf, 0xffffff, 0xb79cff, 0xff8a3d]
 const TUFTS = [0x79c257, 0x6dba52, 0x8ad062]
 
 export const nature: NatureSet = { trees: [], pines: [], rocks: [], bushes: [], flowers: [], tufts: [] }
+export const trees: Tree[] = []
+export const beds: Bed[] = []
+export const shellSpots: { id: string; x: number; z: number; rot: number; kind: number }[] = []
+/** so viele Zettel von Anna stecken in Bäumen */
+export const TREE_NOTES = 5
 const natureColliders: Collider[] = []
 /** kleine versteckte Herzen */
 export const heartSpots: { id: string; x: number; z: number }[] = []
 
 ;(() => {
   const rnd = mulberry32(20261102)
-  const occupied: Collider[] = [{ x: 0, z: 0, r: 8.5 }]
+  const occupied: Collider[] = [
+    { x: 0, z: 0, r: 8.5 },
+    { x: GARDEN.x, z: GARDEN.z, r: 3.9 },
+  ]
   for (const s of sites) occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
   const free = (x: number, z: number, r: number, pathGap: number) => {
     if (pathDistance(x, z) < pathGap) return false
@@ -167,15 +223,38 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
   }
   const put = (list: Prop[], p: Vec, s: number, color: number) => list.push({ x: p.x, y: heightAt(p.x, p.z) - 0.04, z: p.z, s, rot: rnd() * TAU, color })
 
+  // Blumenbeete: nah am Weg, gut verteilt
+  for (let tries = 0; tries < 900 && beds.length < 12; tries++) {
+    const p = polar(((beds.length + 0.15 + rnd() * 0.7) / 12) * TAU, 9.5 + rnd() * 27)
+    const pd = pathDistance(p.x, p.z)
+    if (pd < 1.3 || pd > 4.2 || !free(p.x, p.z, 1.5, 1.3)) continue
+    if (beds.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 8)) continue
+    const col = FLOWERS[beds.length % FLOWERS.length]
+    const flowers: Prop[] = []
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + rnd() * 0.5
+      const d = i === 0 ? 0 : 0.55 + rnd() * 0.35
+      const fx = p.x + Math.cos(a) * d
+      const fz = p.z + Math.sin(a) * d
+      flowers.push({ x: fx, y: heightAt(fx, fz) - 0.02, z: fz, s: 1.25 + rnd() * 0.35, rot: rnd() * TAU, color: i % 3 === 2 ? 0xffffff : col })
+    }
+    occupied.push({ ...p, r: 1.5 })
+    beds.push({ id: 'b' + beds.length, x: p.x, z: p.z, flowers })
+  }
+
   let n = 0
-  for (let tries = 0; tries < 900 && n < 64; tries++) {
+  for (let tries = 0; tries < 900 && n < 60; tries++) {
     const p = pick(9.5, 38)
     const s = 0.85 + rnd() * 0.5
     if (!free(p.x, p.z, 1.4 * s, 1.5)) continue
     occupied.push({ ...p, r: 1.4 * s })
     natureColliders.push({ ...p, r: 0.5 * s })
-    if (rnd() < 0.22) put(nature.pines, p, s, 0)
-    else put(nature.trees, p, s, CROWNS[Math.floor(rnd() * CROWNS.length)])
+    const pine = rnd() < 0.22
+    const ci = Math.floor(rnd() * CROWNS.length)
+    const list = pine ? nature.pines : nature.trees
+    put(list, p, s, pine ? 0 : CROWNS[ci])
+    const fruit = !pine && ci < 4 && rnd() < 0.34
+    trees.push({ ...list[list.length - 1], id: (pine ? 'p' : 't') + (list.length - 1), fruit, pine, note: -1 })
     n++
   }
   for (let i = 0; i < 26; i++) {
@@ -193,12 +272,12 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     occupied.push({ ...p, r: 0.7 * s })
     put(nature.bushes, p, s, CROWNS[Math.floor(rnd() * 4)])
   }
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 230; i++) {
     const p = pick(7.6, 39.3)
     if (!free(p.x, p.z, 0.15, 0.15)) continue
     put(nature.flowers, p, 0.8 + rnd() * 0.7, FLOWERS[Math.floor(rnd() * FLOWERS.length)])
   }
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 950; i++) {
     const p = pick(7.4, 39.5)
     if (!free(p.x, p.z, 0.05, 0.25)) continue
     put(nature.tufts, p, 0.7 + rnd() * 0.9, TUFTS[Math.floor(rnd() * TUFTS.length)])
@@ -212,12 +291,39 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     heartSpots.push({ id: 'h' + h, x: p.x, z: p.z })
     h++
   }
+  // Zettel in Bäumen: weit auseinander, nicht in Apfelbäumen
+  let notes = 0
+  for (let tries = 0; tries < 400 && notes < TREE_NOTES; tries++) {
+    const t = trees[Math.floor(rnd() * trees.length)]
+    if (t.fruit || t.note >= 0) continue
+    if (trees.some((o) => o.note >= 0 && Math.hypot(o.x - t.x, o.z - t.z) < 14)) continue
+    t.note = notes++
+  }
+  // Muscheln am Strand
+  for (let i = 0; i < 10; i++) {
+    const p = polar(0.35 + ((i + rnd() * 0.6) / 10) * (TAU - 0.7), G.radius + 1.3 + rnd() * 1.4)
+    shellSpots.push({ id: 'm' + i, x: p.x, z: p.z, rot: rnd() * TAU, kind: i % 3 })
+  }
 })()
+
+/** Zaunpfosten um den Garten (auch als Hindernis) */
+export const fencePosts: Vec[] = []
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * TAU
+  // Öffnung zum Haus hin (Osten)
+  if (Math.abs(a) < 0.5 || Math.abs(a - TAU) < 0.5) continue
+  fencePosts.push({ x: GARDEN.x + Math.cos(a) * 3.1, z: GARDEN.z + Math.sin(a) * 2.9 })
+}
 
 export const islandColliders: Collider[] = [
   { x: 0, z: 0, r: 3.5, h: 5.8 },
   ...sites.map((s) => ({ x: s.x, z: s.z, r: s.radius, h: s.height, site: s.id })),
   ...natureColliders,
+  ...fencePosts.map((f) => ({ x: f.x, z: f.z, r: 0.42 })),
+  // Briefkasten neben dem Platz
+  { x: 3.3, z: 6.4, r: 0.35 },
+  // Bank
+  { x: -3.6, z: 6.6, r: 0.8 },
 ]
 
 /** Möbel im Haus (Koordinaten relativ zur Raum-Mitte) */
@@ -248,8 +354,8 @@ export function resolvePosition(p: { x: number; z: number }, radius: number, unl
   }
   const r = Math.hypot(p.x, p.z)
   if (r > G.walk) {
-    const onDock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
-    if (onDock) p.x = Math.min(1.15, Math.max(-1.15, p.x))
+    const dock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
+    if (dock) p.x = Math.min(1.15, Math.max(-1.15, p.x))
     else if (p.z > 0 && Math.abs(p.x) < 1.6 && p.z < G.radius + G.dockLen) {
       // am Stegrand: nicht ins Wasser rutschen
       p.x = Math.min(1.15, Math.max(-1.15, p.x))
@@ -287,8 +393,9 @@ export function route(from: Vec, to: Vec): Vec[] {
   let a = bearing(from.x, from.z)
   let b = bearing(to.x, to.z)
   // innen (Platz, Haustür) und auf dem Steg führt der Weg über die Südachse
-  const viaSouthFrom = rf > G.radius - 2 || rf < G.plaza + 3
-  const viaSouthTo = rt > G.radius - 2 || rt < G.plaza + 3
+  const southAxis = (p: Vec, r: number) => r < G.plaza + 3 || (p.z > G.radius - 2 && Math.abs(p.x) < 3)
+  const viaSouthFrom = southAxis(from, rf)
+  const viaSouthTo = southAxis(to, rt)
   if (viaSouthFrom && viaSouthTo) return [to]
   if (viaSouthFrom) a = 0
   if (viaSouthTo) b = 0

@@ -209,3 +209,48 @@ Umfang hängt vom Termin ab. Faustregel: lieber 5 bis 7 liebevolle Kapitel als
 4. **Insider**: Sprüche, Spitznamen, Running Gags, Lieblingsessen.
 5. **Andere Personen**: siehe Abschnitt 4 (beantwortet).
 6. **Übergabe**: Spielt er auf seinem Handy (welches?) oder zusammen mit ihr?
+
+## 14. Inselleben: was man zwischen den Kapiteln tut
+
+Abgeleitet aus dem, was gemütliche Insel-Spiele auf Dauer tragen – als eigene
+Umsetzung, ohne fremde Inhalte.
+
+**Was dort funktioniert (Analyse)**
+
+- *Figuren*: großer Kopf, Gesicht als gezeichnete Fläche mit wechselnden Augen
+  und Mündern (blinzeln, lachen, staunen), Haare als ein geformtes Stück, weiche
+  Stoff-Optik statt harter Kanten, jede Aktion mit eigener Bewegung.
+- *Werkzeuge in der Tasche*: wenige Werkzeuge, die man nach und nach bekommt.
+  Jedes öffnet eine neue Art, die Insel anzufassen.
+- *Angeln*: Schatten im Wasser, auswerfen, warten, erst Zupfer, dann der Biss –
+  im richtigen Moment ziehen. Spannung aus Geduld, nicht aus Tempo.
+- *Gießen und Pflanzen*: Dinge, die Zeit brauchen und beim Wiederkommen
+  gewachsen sind.
+- *Bäume schütteln*: kleine Überraschungen (Obst, Fundstücke), die nachwachsen.
+- *Sammeln und Stempel*: eine Sammlung, die sich füllt, und kleine Ziele mit
+  Stempeln als Anerkennung.
+- *Tagesrhythmus*: jeden Tag liegt etwas Neues da.
+- *Schenken*: Bewohnern etwas mitbringen und eine Reaktion bekommen.
+
+**Was daraus in „Unsere Insel" wurde**
+
+| Idee | Bei uns |
+|---|---|
+| Werkzeuge | Anna schenkt nach Kapitel 1, 2 und 3 je eins: Gießkanne, Angel, Schaufel (mit drei Samentütchen). Wechseln über den runden Knopf oder in der Tasche. |
+| Gießen | 12 Blumenbeete lassen den Kopf hängen und blühen nach dem Gießen auf. |
+| Pflanzen | Garten neben dem Haus mit sechs Plätzen: einpflanzen, gießen, in gut einer Minute wächst eine Blume, die man pflücken kann. |
+| Schütteln | Jeder Baum wackelt und lässt Blätter fallen. Obstbäume geben Äpfel (wachsen nach 8 Minuten nach), fünf Bäume verstecken einen Zettel von Anna, einmal am Tag fällt ein Samentütchen. |
+| Strand | Der Strand ist begehbar. Jeden Tag liegen neue Muscheln da. |
+| Angeln | Am Strand und am Steg: sieben eigene Fischarten (der seltene Herzfisch), dazu Flaschenpost von Anna und ein alter Stiefel. |
+| Schenken | Alles Gesammelte kann er Anna geben – sie reagiert je nach Geschenk. |
+| Tasche | Drei Reiter: Tasche (Werkzeuge, Gesammeltes), Sammlung (Fische, Zettel, Flaschenpost zum Nachlesen), Stempel. |
+| Stempel | 16 kleine Ziele. Jeder Stempel ist ein Herz und zählt für die Level. |
+
+**Texte, die Anna noch schreibt oder freigibt** (`data/unsere-insel/spiel.json`):
+fünf Zettel (`zettel`), drei Flaschenpost-Nachrichten (`flaschenpost`), ihre
+Sätze beim Überreichen der Werkzeuge (`geschenke`) und ihre Reaktionen auf
+Geschenke (`danke`). Bis dahin stehen dort Entwürfe und Platzhalter.
+
+**Figuren-Werkstatt**: `/unsere-insel.html?studio` zeigt beide Figuren groß
+(Parameter `dreh`, `zoom`, `act`, `tool`, `emote`).
+

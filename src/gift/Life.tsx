@@ -1,0 +1,470 @@
+import { useFrame } from '@react-three/fiber'
+import { useLayoutEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { PALETTE } from '../config'
+import { flat, toon } from '../materials/toon'
+import { StaticMerge } from '../scene/StaticMerge'
+import { TagBoard } from '../scene/TagBoard'
+import { hasApples } from './actions'
+import { G } from './config'
+import { appleGeo, flowerBaseGeo, petalsGeo, shellGeo, sproutGeo } from './flora'
+import { ball, box, cone, fuse, place, tint, tube } from './geo'
+import { plotStage, shellsLeft } from './inventory'
+import { runtime } from './runtime'
+import { useGift } from './store'
+import { GARDEN, beds, fencePosts, heightAt, plots, polar, sites, trees } from './world'
+
+const dummy = new THREE.Object3D()
+const col = new THREE.Color()
+const WILT = new THREE.Color('#b9a47a')
+const BLOOMS = [0xff4f6d, 0xffd23f, 0xff9fbf, 0xb79cff, 0xff8a3d]
+const solid = () => toon('#ffffff', { vertexColors: true })
+
+// ---------------------------------------------------------------- Blumenbeete
+
+/** Beete lassen den Kopf hängen, bis sie gegossen werden */
+function Beds() {
+  const petals = useRef<THREE.InstancedMesh>(null)
+  const bases = useRef<THREE.InstancedMesh>(null)
+  const drops = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(
+    () => ({
+      petals: petalsGeo('kelch'),
+      base: flowerBaseGeo(false),
+      soil: place(new THREE.CylinderGeometry(1.25, 1.35, 0.1, 18), { p: [0, 0.02, 0] }),
+      drop: fuse([tint(place(ball(0.13, 10, 8), {}), '#59b7ee'), tint(place(cone(0.105, 0.2, 10), { p: [0, 0.15, 0] }), '#59b7ee')]),
+    }),
+    [],
+  )
+  const flowers = useMemo(() => beds.flatMap((b) => b.flowers.map((f) => ({ f, bed: b.id }))), [])
+  const k = useMemo(() => beds.map(() => -1), [])
+  const soils = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const m = soils.current
+    if (!m) return
+    beds.forEach((b, i) => {
+      dummy.position.set(b.x, heightAt(b.x, b.z), b.z)
+      dummy.rotation.set(0, 0, 0)
+      dummy.scale.setScalar(1)
+      dummy.updateMatrix()
+      m.setMatrixAt(i, dummy.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }, [])
+  useFrame(({ clock }, dt) => {
+    const s = useGift.getState()
+    const t = clock.elapsedTime
+    const P = petals.current
+    const B = bases.current
+    if (!P || !B) return
+    let dirty = false
+    beds.forEach((b, bi) => {
+      const target = s.beds.includes(b.id) ? 1 : 0
+      if (k[bi] === target) return
+      k[bi] = k[bi] < 0 ? target : THREE.MathUtils.damp(k[bi], target, 5, dt)
+      if (Math.abs(k[bi] - target) < 0.004) k[bi] = target
+      dirty = true
+      flowers.forEach(({ f, bed }, i) => {
+        if (bed !== b.id) return
+        const kk = k[bi]
+        // durstig: nach außen geknickt und fahl
+        const droop = (1 - kk) * 1.05
+        dummy.position.set(f.x, f.y, f.z)
+        dummy.rotation.set(droop, f.rot, 0)
+        dummy.scale.setScalar(f.s * (0.82 + 0.18 * kk) * (1 + Math.sin(kk * Math.PI) * 0.25))
+        dummy.updateMatrix()
+        P.setMatrixAt(i, dummy.matrix)
+        B.setMatrixAt(i, dummy.matrix)
+        P.setColorAt(i, col.setHex(f.color).lerp(WILT, (1 - kk) * 0.6))
+      })
+    })
+    if (dirty) {
+      P.instanceMatrix.needsUpdate = true
+      B.instanceMatrix.needsUpdate = true
+      if (P.instanceColor) P.instanceColor.needsUpdate = true
+    }
+    // Tropfen über durstigen Beeten, sobald er die Gießkanne hat
+    const D = drops.current
+    if (D) {
+      const show = s.tools.includes('giesskanne')
+      beds.forEach((b, i) => {
+        const thirsty = show && !s.beds.includes(b.id)
+        dummy.position.set(b.x, heightAt(b.x, b.z) + 1.45 + Math.sin(t * 2.4 + i) * 0.12, b.z)
+        dummy.rotation.set(0, t * 1.2 + i, 0)
+        dummy.scale.setScalar(thirsty ? 1 : 0)
+        dummy.updateMatrix()
+        D.setMatrixAt(i, dummy.matrix)
+      })
+      D.instanceMatrix.needsUpdate = true
+    }
+  })
+  return (
+    <>
+      <instancedMesh ref={soils} args={[geo.soil, toon('#b98a5a'), beds.length]} frustumCulled={false} receiveShadow />
+      <instancedMesh ref={petals} args={[geo.petals, solid(), flowers.length]} frustumCulled={false} />
+      <instancedMesh ref={bases} args={[geo.base, solid(), flowers.length]} frustumCulled={false} />
+      <instancedMesh ref={drops} args={[geo.drop, toon('#ffffff', { vertexColors: true, emissive: '#3b8fe3', emissiveIntensity: 0.35 }), beds.length]} frustumCulled={false} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Garten
+
+function Garden() {
+  const sprouts = useRef<THREE.InstancedMesh>(null)
+  const bases = useRef<THREE.InstancedMesh>(null)
+  const petals = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(() => ({ sprout: sproutGeo(), base: flowerBaseGeo(true), petals: petalsGeo('stern') }), [])
+  const st = useRef({ next: 0, grow: plots.map(() => 0) })
+  useFrame(({ clock }, dt) => {
+    const S = sprouts.current
+    const B = bases.current
+    const P = petals.current
+    if (!S || !B || !P) return
+    const s = useGift.getState()
+    const now = Date.now()
+    plots.forEach((pl, i) => {
+      const data = s.plots[pl.id]
+      const stage = plotStage(data, now)
+      // weiches Wachsen
+      const size = [0, 0.9, 1.5, 1.15, 1.75][stage]
+      st.current.grow[i] = THREE.MathUtils.damp(st.current.grow[i], size, 4, dt)
+      const g = st.current.grow[i]
+      const sway = Math.sin(clock.elapsedTime * 1.7 + i) * 0.05
+      dummy.position.set(pl.x, 0.14, pl.z)
+      dummy.rotation.set(sway, i * 1.3, sway * 0.6)
+      dummy.scale.setScalar(stage === 1 || stage === 2 ? g : 0)
+      dummy.updateMatrix()
+      S.setMatrixAt(i, dummy.matrix)
+      dummy.scale.setScalar(stage >= 3 ? g : 0)
+      dummy.updateMatrix()
+      B.setMatrixAt(i, dummy.matrix)
+      // Knospe: Blüte noch klein und grün
+      dummy.scale.setScalar(stage === 4 ? g : stage === 3 ? g * 0.45 : 0)
+      if (stage === 3) dummy.position.y += 0.22 * g
+      dummy.updateMatrix()
+      P.setMatrixAt(i, dummy.matrix)
+      P.setColorAt(i, col.setHex(stage === 4 ? BLOOMS[(data?.art ?? 0) % BLOOMS.length] : 0x9fd36f))
+    })
+    S.instanceMatrix.needsUpdate = true
+    B.instanceMatrix.needsUpdate = true
+    P.instanceMatrix.needsUpdate = true
+    if (P.instanceColor) P.instanceColor.needsUpdate = true
+  })
+  const wood = toon(PALETTE.holz)
+  const soil = toon('#8a5f3c')
+  return (
+    <group>
+      <StaticMerge>
+        {plots.map((pl) => (
+          <group key={pl.id} position={[pl.x, 0, pl.z]}>
+            <mesh material={soil} position-y={0.06} scale={[1, 0.34, 1]} receiveShadow>
+              <sphereGeometry args={[0.56, 12, 8]} />
+            </mesh>
+          </group>
+        ))}
+        {fencePosts.map((f, i) => {
+          const n = fencePosts[i + 1]
+          const len = n ? Math.hypot(n.x - f.x, n.z - f.z) : 0
+          return (
+            <group key={i}>
+              <mesh material={wood} position={[f.x, 0.42, f.z]} castShadow>
+                <cylinderGeometry args={[0.075, 0.09, 0.84, 7]} />
+              </mesh>
+              <mesh material={toon('#fff8e4')} position={[f.x, 0.87, f.z]}>
+                <sphereGeometry args={[0.09, 8, 6]} />
+              </mesh>
+              {n && len < 2 && (
+                <group position={[(f.x + n.x) / 2, 0, (f.z + n.z) / 2]} rotation-y={Math.atan2(n.x - f.x, n.z - f.z)}>
+                  <mesh material={wood} position-y={0.62}>
+                    <boxGeometry args={[0.06, 0.09, len]} />
+                  </mesh>
+                  <mesh material={wood} position-y={0.32}>
+                    <boxGeometry args={[0.06, 0.09, len]} />
+                  </mesh>
+                </group>
+              )}
+            </group>
+          )
+        })}
+      </StaticMerge>
+      <group position={[GARDEN.x + 3.3, 0, GARDEN.z + 1.5]} rotation-y={Math.PI / 2}>
+        <mesh material={toon('#a8713f')} position-y={0.5}>
+          <cylinderGeometry args={[0.06, 0.07, 1, 6]} />
+        </mesh>
+        <TagBoard text="Garten" y={1.2} color={PALETTE.holz} />
+      </group>
+      <instancedMesh ref={sprouts} args={[geo.sprout, solid(), plots.length]} frustumCulled={false} />
+      <instancedMesh ref={bases} args={[geo.base, solid(), plots.length]} frustumCulled={false} />
+      <instancedMesh ref={petals} args={[geo.petals, solid(), plots.length]} frustumCulled={false} />
+    </group>
+  )
+}
+
+// ---------------------------------------------------------------- Muscheln und Äpfel
+
+function Shells() {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(shellGeo, [])
+  const all = useMemo(() => shellsLeft().length + 20, [])
+  const st = useRef({ next: 0 })
+  useFrame(({ clock }) => {
+    const m = ref.current
+    if (!m || clock.elapsedTime < st.current.next) return
+    st.current.next = clock.elapsedTime + 0.3
+    const left = shellsLeft()
+    for (let i = 0; i < m.count; i++) {
+      const sh = left[i]
+      if (sh) {
+        dummy.position.set(sh.x, heightAt(sh.x, sh.z) + 0.02, sh.z)
+        dummy.rotation.set(0.1, sh.rot, 0)
+        dummy.scale.setScalar(1.5 + sh.kind * 0.25)
+      } else dummy.scale.setScalar(0)
+      dummy.updateMatrix()
+      m.setMatrixAt(i, dummy.matrix)
+    }
+    m.instanceMatrix.needsUpdate = true
+  })
+  void all
+  return <instancedMesh ref={ref} args={[geo, solid(), 10]} frustumCulled={false} castShadow />
+}
+
+const APPLE_AT: [number, number, number][] = [
+  [0.78, 1.72, 0.55],
+  [-0.7, 1.95, 0.35],
+  [0.15, 1.6, -0.92],
+]
+
+function Apples() {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(appleGeo, [])
+  const fruit = useMemo(() => trees.filter((t) => t.fruit), [])
+  const st = useRef({ next: 0 })
+  useFrame(({ clock }) => {
+    const m = ref.current
+    if (!m || clock.elapsedTime < st.current.next) return
+    st.current.next = clock.elapsedTime + 0.4
+    const shaken = useGift.getState().shaken
+    const now = Date.now()
+    fruit.forEach((t, ti) => {
+      const on = hasApples(t, shaken, now)
+      APPLE_AT.forEach(([x, y, z], j) => {
+        const c = Math.cos(t.rot)
+        const sn = Math.sin(t.rot)
+        dummy.position.set(t.x + (x * c + z * sn) * t.s, t.y + y * t.s, t.z + (-x * sn + z * c) * t.s)
+        dummy.rotation.set(0, j, 0)
+        dummy.scale.setScalar(on ? 1.15 : 0)
+        dummy.updateMatrix()
+        m.setMatrixAt(ti * 3 + j, dummy.matrix)
+      })
+    })
+    m.instanceMatrix.needsUpdate = true
+  })
+  if (!fruit.length) return null
+  return <instancedMesh ref={ref} args={[geo, solid(), fruit.length * 3]} frustumCulled={false} castShadow />
+}
+
+// ---------------------------------------------------------------- Effekte
+
+const MAX = 90
+interface Bit {
+  x: number
+  y: number
+  z: number
+  vx: number
+  vy: number
+  vz: number
+  age: number
+  life: number
+  size: number
+  g: number
+  floor: number
+  spin: number
+  apple: boolean
+}
+
+/** Blätter, Wassertropfen, Funkeln, Erde, Spritzer – ein gemeinsamer Vorrat kleiner Teilchen */
+function Particles() {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const apples = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(() => new THREE.IcosahedronGeometry(0.09, 0), [])
+  const apple = useMemo(appleGeo, [])
+  const bits = useMemo(() => Array.from({ length: MAX }, () => ({ age: 9, life: 1 }) as Bit), [])
+  const st = useRef({ i: 0 })
+  useLayoutEffect(() => {
+    for (let i = 0; i < MAX; i++) ref.current?.setColorAt(i, col.setHex(0xffffff))
+  }, [])
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 1 / 20)
+    const m = ref.current
+    const A = apples.current
+    if (!m || !A) return
+    while (runtime.fx.length) {
+      const f = runtime.fx.shift()!
+      for (let n = 0; n < f.n; n++) {
+        const idx = st.current.i++ % MAX
+        const b = bits[idx]
+        const a = Math.random() * Math.PI * 2
+        const r = Math.random()
+        b.age = 0
+        b.apple = false
+        b.spin = Math.random() * 6
+        b.floor = heightAt(f.x, f.z)
+        if (f.kind === 'blatt') {
+          Object.assign(b, { x: f.x + Math.cos(a) * r * 1.1, y: f.y + (Math.random() - 0.3) * 0.9, z: f.z + Math.sin(a) * r * 1.1, vx: Math.cos(a) * 0.7, vy: 0.4, vz: Math.sin(a) * 0.7, life: 1.5 + r * 0.6, size: 1.1, g: 2.2 })
+          m.setColorAt(idx, col.setHex(f.color ?? 0x6fbf5a))
+        } else if (f.kind === 'wasser') {
+          const tip = runtime.tip
+          Object.assign(b, { x: tip.x, y: tip.y, z: tip.z, vx: (f.x - tip.x) * 1.6 + Math.cos(a) * 0.35, vy: 0.6, vz: (f.z - tip.z) * 1.6 + Math.sin(a) * 0.35, life: 0.75, size: 0.55, g: 7 })
+          b.age = -n * 0.075
+          m.setColorAt(idx, col.setHex(0x8fd6f7))
+        } else if (f.kind === 'funkeln') {
+          Object.assign(b, { x: f.x + Math.cos(a) * r * 0.9, y: f.y + r * 0.4, z: f.z + Math.sin(a) * r * 0.9, vx: 0, vy: 1.1 + r, vz: 0, life: 0.9, size: 0.7, g: 0 })
+          m.setColorAt(idx, col.setHex(0xffe27a))
+        } else if (f.kind === 'erde') {
+          Object.assign(b, { x: f.x, y: f.y, z: f.z, vx: Math.cos(a) * 1.3, vy: 2.2 + r, vz: Math.sin(a) * 1.3, life: 0.7, size: 0.8, g: 9 })
+          m.setColorAt(idx, col.setHex(0x8a5f3c))
+        } else if (f.kind === 'spritzer') {
+          Object.assign(b, { x: f.x, y: f.y, z: f.z, vx: Math.cos(a) * 1.4, vy: 2.4 + r * 1.6, vz: Math.sin(a) * 1.4, life: 0.6, size: 0.6, g: 9, floor: -9 })
+          m.setColorAt(idx, col.setHex(0xffffff))
+        } else {
+          const [ax, ay, az] = APPLE_AT[n % 3]
+          Object.assign(b, { x: f.x + ax, y: f.y - 0.3 + (ay - 1.7), z: f.z + az, vx: ax * 0.5, vy: 0.5, vz: az * 0.5, life: 1.05, size: 1.15, g: 12, apple: true })
+        }
+      }
+      if (m.instanceColor) m.instanceColor.needsUpdate = true
+    }
+    let ai = 0
+    bits.forEach((b, i) => {
+      let scale = 0
+      if (b.age < b.life) {
+        b.age += dt
+        if (b.age > 0) {
+          b.vy -= b.g * dt
+          b.x += b.vx * dt
+          b.y += b.vy * dt
+          b.z += b.vz * dt
+          if (b.y < b.floor + 0.1) {
+            b.y = b.floor + 0.1
+            b.vy = b.apple ? Math.abs(b.vy) * 0.35 : 0
+            b.vx *= 0.6
+            b.vz *= 0.6
+          }
+          const k = b.age / b.life
+          scale = b.size * (b.g === 0 ? Math.sin(k * Math.PI) : Math.min(1, (1 - k) * 4))
+        }
+      }
+      dummy.position.set(b.x ?? 0, b.y ?? 0, b.z ?? 0)
+      dummy.rotation.set(b.spin + b.age * 4, b.spin, b.age * 3)
+      if (b.apple) {
+        dummy.rotation.set(0, b.spin, 0)
+        dummy.scale.setScalar(scale > 0 ? Math.min(1.15, scale * 3) : 0)
+        dummy.updateMatrix()
+        if (ai < 6) A.setMatrixAt(ai++, dummy.matrix)
+        dummy.scale.setScalar(0)
+      } else dummy.scale.set(scale, scale * (b.g === 2.2 ? 0.25 : 1), scale)
+      dummy.updateMatrix()
+      m.setMatrixAt(i, dummy.matrix)
+    })
+    for (; ai < 6; ai++) {
+      dummy.scale.setScalar(0)
+      dummy.updateMatrix()
+      A.setMatrixAt(ai, dummy.matrix)
+    }
+    m.instanceMatrix.needsUpdate = true
+    A.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <>
+      <instancedMesh ref={ref} args={[geo, toon('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.12 }), MAX]} frustumCulled={false} />
+      <instancedMesh ref={apples} args={[apple, solid(), 6]} frustumCulled={false} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Kleinigkeiten am Weg
+
+/** Briefkasten, Laternen an den Abzweigungen, Bank mit Blick aufs Meer */
+function Props() {
+  const lamp = useMemo(
+    () =>
+      fuse([
+        tint(place(tube(0.07, 0.1, 2.3, 8), { p: [0, 1.15, 0] }), '#6b5434'),
+        tint(place(tube(0.16, 0.12, 0.08, 8), { p: [0, 0.04, 0] }), '#5a4630'),
+        tint(place(box(0.34, 0.06, 0.34, 0.02), { p: [0, 2.32, 0] }), '#5a4630'),
+        tint(place(cone(0.26, 0.2, 4), { p: [0, 2.78, 0], r: [0, Math.PI / 4, 0] }), '#5a4630'),
+      ]),
+    [],
+  )
+  const glow = useMemo(() => place(box(0.26, 0.36, 0.26, 0.05), { p: [0, 2.52, 0] }), [])
+  const spots = useMemo(() => sites.map((s) => polar(s.phi + 0.105, G.ring + 2.3)), [])
+  const lamps = useRef<THREE.InstancedMesh>(null)
+  const glows = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    spots.forEach((p, i) => {
+      dummy.position.set(p.x, heightAt(p.x, p.z), p.z)
+      dummy.rotation.set(0, i, 0)
+      dummy.scale.setScalar(1)
+      dummy.updateMatrix()
+      lamps.current?.setMatrixAt(i, dummy.matrix)
+      glows.current?.setMatrixAt(i, dummy.matrix)
+    })
+    if (lamps.current) lamps.current.instanceMatrix.needsUpdate = true
+    if (glows.current) glows.current.instanceMatrix.needsUpdate = true
+  }, [spots])
+  const wood = toon(PALETTE.holz)
+  return (
+    <group>
+      <instancedMesh ref={lamps} args={[lamp, solid(), spots.length]} frustumCulled={false} castShadow />
+      <instancedMesh ref={glows} args={[glow, flat('#ffe9a8'), spots.length]} frustumCulled={false} />
+      {/* Briefkasten: hier kommt Annas Post an */}
+      <StaticMerge>
+        <group position={[3.3, 0, 6.4]} rotation-y={-0.5}>
+          <mesh material={toon('#a8713f')} position-y={0.55} castShadow>
+            <cylinderGeometry args={[0.07, 0.09, 1.1, 7]} />
+          </mesh>
+          <mesh material={toon(PALETTE.koralle)} position-y={1.26} rotation-x={Math.PI / 2} castShadow>
+            <capsuleGeometry args={[0.24, 0.36, 4, 12]} />
+          </mesh>
+          <mesh material={toon('#d93f5c')} position={[0, 1.26, 0.36]}>
+            <cylinderGeometry args={[0.2, 0.2, 0.04, 14]} />
+          </mesh>
+          <mesh material={toon(PALETTE.gold)} position={[0.27, 1.42, 0.1]}>
+            <boxGeometry args={[0.03, 0.3, 0.12]} />
+          </mesh>
+          <mesh material={toon('#fff8e4')} position={[0, 1.27, 0.39]}>
+            <boxGeometry args={[0.2, 0.03, 0.02]} />
+          </mesh>
+        </group>
+        {/* Bank am Platz */}
+        <group position={[-3.6, 0, 6.6]} rotation-y={0.45}>
+          <mesh material={wood} position-y={0.45} castShadow>
+            <boxGeometry args={[1.7, 0.09, 0.5]} />
+          </mesh>
+          <mesh material={wood} position={[0, 0.82, -0.24]} rotation-x={-0.18} castShadow>
+            <boxGeometry args={[1.7, 0.45, 0.07]} />
+          </mesh>
+          {[-0.7, 0.7].map((x) => (
+            <mesh key={x} material={toon('#a8713f')} position={[x, 0.22, 0]}>
+              <boxGeometry args={[0.1, 0.45, 0.45]} />
+            </mesh>
+          ))}
+        </group>
+      </StaticMerge>
+    </group>
+  )
+}
+
+/** Alles, was auf der Insel lebt und sich verändert */
+export function Life() {
+  return (
+    <>
+      <Beds />
+      <Garden />
+      <Shells />
+      <Apples />
+      <Particles />
+      <Props />
+    </>
+  )
+}

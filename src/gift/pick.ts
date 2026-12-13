@@ -39,6 +39,7 @@ export function pickInteractable(camera: THREE.Camera, ndc: THREE.Vector2, width
   let best: Interactable | null = null
   let bestScore = Infinity
   for (const s of interactables()) {
+    if (s.noPick) continue
     const y0 = heightAt(s.x, s.z) - curveDrop(s.x, s.z)
     v.set(s.x, y0 + s.h * 0.5, s.z).project(camera)
     if (v.z > 1) continue

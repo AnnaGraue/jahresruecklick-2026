@@ -1,37 +1,50 @@
 {
-  "hinweis": "Grunddaten für das Geschenk-Spiel. Alle Texte sind Entwürfe, bis Anna sie freigegeben hat.",
+  "hinweis": "Grunddaten für das Geschenk-Spiel. Alle Texte sind Entwürfe, bis Anna sie freigegeben hat. Alles mit 'Platzhalter' muss Anna noch schreiben.",
   "titel": "Unsere Insel",
   "untertitel": "Für dich. Von mir.",
   "spieler": {
     "name": "Clemens",
     "look": {
-      "haut": "#f6cfae",
-      "haare": "#6a4a33",
+      "haut": "#f3c9a5",
+      "haare": "#5f4130",
       "frisur": "wuschel",
-      "oberteil": "#869a66",
-      "schuhe": "#4f4034",
+      "oberteil": "#6f7f6c",
+      "hose": "#3f4a5e",
+      "schuhe": "#5a4636",
       "groesse": 1.07,
       "bart": true,
-      "bartFarbe": "#b57f55",
-      "kapuze": true
+      "bartFarbe": "#9c6843",
+      "brauen": "#5a3d2c",
+      "augen": "#6b4a2f",
+      "kapuze": true,
+      "jacke": "steppjacke"
     }
   },
   "anna": {
     "name": "Anna",
     "look": {
-      "haut": "#fbd9c0",
-      "haare": "#f1d999",
+      "haut": "#fad7bd",
+      "haare": "#f2dca6",
       "frisur": "schulterlang",
-      "oberteil": "#7a5a3c",
+      "oberteil": "#6e4f38",
+      "shirt": "#fff6e6",
+      "hose": "#5d7396",
       "schuhe": "#5c4636",
       "groesse": 1,
+      "jacke": "mantel",
       "schal": [
-        "#e2574c",
-        "#f1d6a8",
-        "#5f8f86"
+        "#d9534a",
+        "#efd9ae",
+        "#4f8f86",
+        "#e0913f",
+        "#c97f9e"
       ],
+      "augen": "#7d9484",
+      "brauen": "#b3925f",
+      "sommersprossen": true,
       "ohrringe": true,
-      "nasenring": true
+      "nasenring": true,
+      "lippenring": true
     }
   },
   "levels": [
@@ -77,5 +90,39 @@
   "zuhause": {
     "tuer": "Unser Zuhause",
     "foto": "Weißt du noch?"
-  }
+  },
+  "geschenke": [
+    {
+      "werkzeug": "giesskanne",
+      "text": "Warte, ich hab noch was für dich! Manche Blumen hier lassen den Kopf hängen."
+    },
+    {
+      "werkzeug": "angel",
+      "text": "Schau mal, was ich gefunden hab! Am Strand und am Steg schwimmen Fische."
+    },
+    {
+      "werkzeug": "schaufel",
+      "text": "Für unseren Garten neben dem Haus. Samen hab ich dir auch eingepackt."
+    }
+  ],
+  "danke": {
+    "apfel": "Oh, ein Apfel! Den teilen wir uns.",
+    "muschel": "Die ist schön! Die kommt bei uns aufs Fensterbrett.",
+    "blume": "Für mich? Die hast du selbst gepflanzt, oder?",
+    "fisch": "Den hast du gefangen? Ich bin beeindruckt!",
+    "stiefel": "Ein … Stiefel. Du bist ein Romantiker.",
+    "sonst": "Für mich? Danke dir!"
+  },
+  "zettel": [
+    "Platzhalter Zettel 1: Hier steht ein kleiner Satz von Anna, den er im Baum findet.",
+    "Platzhalter Zettel 2",
+    "Platzhalter Zettel 3",
+    "Platzhalter Zettel 4",
+    "Platzhalter Zettel 5"
+  ],
+  "flaschenpost": [
+    "Platzhalter Flaschenpost 1: Hier steht eine kleine Nachricht von Anna.",
+    "Platzhalter Flaschenpost 2",
+    "Platzhalter Flaschenpost 3"
+  ]
 }

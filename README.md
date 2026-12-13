@@ -57,4 +57,4 @@ Eigene kleine App im selben Repo (Konzept: `docs/GESCHENK_KONZEPT.md`). Sie teil
 - Entwickeln: `npm run dev:geschenk`, dann `/unsere-insel.html` öffnen (`?debug` zeigt Draw Calls)
 - Bauen: `npm run build:geschenk` → `dist-geschenk/`
 
-Stand: Grundgerüst mit Platzhalter-Kapiteln (Ankunft, Anna treffen, Post, Herzspur, Karte, Kamera-Tasten, Gespräch mit Antworten, Häuschen freischalten, Foto, Herzen und Level, begehbares Zuhause). Noch offen: echte Kapitel und Fotos, Musik, Begleitfiguren, Finale.
+Stand: Grundgerüst mit Platzhalter-Kapiteln (Ankunft, Anna treffen, Post, Herzspur, Karte, Kamera-Tasten, Gespräch mit Antworten, Häuschen freischalten, Foto, Herzen und Level, begehbares Zuhause). Dazu das Inselleben: Figuren mit gezeichneten Gesichtern, Tasche mit drei Werkzeugen (Gießkanne, Angel, Schaufel), Beete gießen, Garten bepflanzen, Bäume schütteln, Muscheln am Strand, Angeln, Anna beschenken, Sammlung und 16 Stempel (siehe Konzept, Abschnitt 14). Noch offen: echte Kapitel und Fotos, Annas Zettel und Flaschenpost, Musik, Begleitfiguren, Finale.

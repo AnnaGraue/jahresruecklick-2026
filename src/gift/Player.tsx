@@ -6,6 +6,8 @@ import { toon } from '../materials/toon'
 import { collectHeart, interact, interactables } from './actions'
 import { PLAYER } from './config'
 import { Figure, makePose } from './Figure'
+import { cancelLine, line } from './fishing'
+import { collectShell, shellsLeft } from './inventory'
 import { runtime } from './runtime'
 import { spiel } from './story'
 import { busy, isUnlocked, useGift } from './store'
@@ -24,7 +26,7 @@ export function angleDamp(from: number, to: number, lambda: number, dt: number) 
 export function Player() {
   const pose = useMemo(makePose, [])
   const puffs = useRef<THREE.InstancedMesh>(null)
-  const st = useRef({ stuck: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
+  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, shellAt: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
   const puffGeo = useMemo(() => new THREE.IcosahedronGeometry(0.18, 0), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
@@ -34,12 +36,22 @@ export function Player() {
     const game = useGift.getState()
     const p = runtime.player
     const blocked = busy(game)
+    const now = performance.now()
+    if (runtime.act && now > runtime.act.until) runtime.act = null
+    const acting = !!runtime.act || line.phase === 'wurf' || line.phase === 'zug'
 
     // ---------------------------------------------------- Bewegung
     let desiredYaw = runtime.playerYaw
     let speedTarget = 0
     const joy = runtime.joy
-    if (blocked) {
+    // wer losläuft, holt die Angel ein
+    if (line.phase !== 'aus' && !acting && ((joy.active && Math.hypot(joy.x, joy.y) > 0.18) || runtime.target)) cancelLine()
+    if (acting || line.phase !== 'aus') {
+      runtime.target = null
+      runtime.pending = null
+      const f = line.phase !== 'aus' ? line : runtime.faceTo
+      if (f) desiredYaw = Math.atan2(f.x - p.x, f.z - p.z)
+    } else if (blocked) {
       runtime.target = null
       runtime.pending = null
       if (game.dialog && runtime.focus) desiredYaw = Math.atan2(runtime.focus.x - p.x, runtime.focus.z - p.z)
@@ -112,6 +124,11 @@ export function Player() {
         for (const h of heartSpots) {
           if (!game.hearts.includes(h.id) && Math.hypot(h.x - p.x, h.z - p.z) < 1.25) collectHeart(h.id)
         }
+        // Muscheln am Strand (nur prüfen, wenn er dort ist)
+        if (Math.hypot(p.x, p.z) > 40.5 && now > s.shellAt) {
+          s.shellAt = now + 150
+          for (const m of shellsLeft()) if (Math.hypot(m.x - p.x, m.z - p.z) < 0.95) collectShell(m.id)
+        }
       }
     }
     if (nearest !== s.lastNear) {
@@ -126,7 +143,19 @@ export function Player() {
     pose.z = p.z
     pose.yaw = runtime.playerYaw
     pose.speed = runtime.speed
-    pose.emote = game.dialog && game.dialog.pages[game.dialog.index].wer === 'clemens' ? (game.dialog.pages[game.dialog.index].gefuehl ?? null) : null
+    const page = game.dialog?.pages[game.dialog.index]
+    const key = page ? game.dialog!.index + page.text : ''
+    if (key !== s.pageKey) {
+      s.pageKey = key
+      s.pageAt = now
+    }
+    pose.emote = page && page.wer === 'clemens' ? (page.gefuehl ?? null) : null
+    pose.talk = !!page && page.wer === 'clemens' && now - s.pageAt < page.text.length * 25 + 200
+    pose.tool = game.scene === 'island' ? game.tool : null
+    pose.act = runtime.act?.kind ?? (line.phase === 'zug' ? 'ziehen' : line.phase === 'warten' || line.phase === 'biss' || line.phase === 'wurf' ? 'halten' : null)
+    const a = runtime.anna
+    pose.lookAt = game.scene === 'island' && Math.hypot(a.x - p.x, a.z - p.z) < 7 ? a : null
+    runtime.tip.copy(pose.tip)
     if (puffs.current) {
       s.puff.forEach((pf, i) => {
         pf.age += dt

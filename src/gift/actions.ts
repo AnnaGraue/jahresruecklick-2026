@@ -1,9 +1,13 @@
 import { chime, pop, sparkle } from '../audio/sound'
 import { HOME } from './config'
+import { canFish, cast, line, pull } from './fishing'
+import { addItem, bump, checkStamps, equip, giveTool, pendingToolGift, plotStage, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
+import { pour, rustle, thud } from './sounds'
 import { chapters, datumText, spiel, splitText, type Chapter, type Line, type Photo } from './story'
 import { busy, currentChapter, levelInfo, useGift, type Page } from './store'
-import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, dist, siteById, sites, worldState, type Site, type Vec } from './world'
+import { THINGS } from './things'
+import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, plots, siteById, sites, trees, worldState, type Bed, type Site, type Tree, type Vec } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -22,6 +26,8 @@ export interface Interactable {
   r: number
   /** hier stellt sich die Figur hin */
   stand: Vec
+  /** lässt sich nicht antippen, nur über den Knopf auslösen (z. B. Bäume) */
+  noPick?: boolean
 }
 
 /** Plätze für Bilderrahmen an der Rückwand (drei Reihen, von oben nach unten) */
@@ -52,6 +58,25 @@ export function interactables(): Interactable[] {
     const open = s.done.includes(site.id)
     list.push({ id: site.id, label: open ? 'Anschauen' : 'Was ist hier?', x: site.x, z: site.z, h: open ? site.height : 1.6, r: open ? site.radius : 0.8, stand: site.stand })
   }
+  // Angeln geht vor allem anderen, solange die Schnur im Wasser ist
+  if (line.phase !== 'aus') return [{ id: 'angeln', label: s.fishing === 'biss' ? 'Jetzt einholen!' : 'Einholen', x: p.x, z: p.z, h: 0, r: 9, stand: p, noPick: true }]
+  if (s.tools.includes('giesskanne')) {
+    for (const b of beds) if (!s.beds.includes(b.id)) list.push({ id: 'beet:' + b.id, label: 'Gießen', x: b.x, z: b.z, h: 0.7, r: 0.9, stand: towards(b, p, 1.5) })
+  }
+  const now = Date.now()
+  for (const pl of plots) {
+    const stage = plotStage(s.plots[pl.id], now)
+    let label = ''
+    if (stage === 0 && s.tools.includes('schaufel')) label = 'Pflanzen'
+    else if (stage === 1 && s.tools.includes('giesskanne')) label = 'Gießen'
+    else if (stage === 4) label = 'Pflücken'
+    if (label) list.push({ id: 'acker:' + pl.id, label, x: pl.x, z: pl.z, h: 0.6, r: 0.45, stand: towards(pl, p, 1.05) })
+  }
+  // Bäume nur in der Nähe (per Knopf)
+  for (const t of trees) {
+    if (Math.abs(t.x - p.x) < 4 && Math.abs(t.z - p.z) < 4) list.push({ id: 'baum:' + t.id, label: 'Schütteln', x: t.x, z: t.z, h: 2, r: 0.5 * t.s, stand: towards(t, p, 0.5 * t.s + 0.75), noPick: true })
+  }
+  if (s.tool === 'angel' && canFish()) list.push({ id: 'angeln', label: 'Auswerfen', x: p.x, z: p.z, h: 0, r: -2.2, stand: p, noPick: true })
   return list
 }
 
@@ -67,7 +92,18 @@ export function interact(id: string) {
   if (busy(s)) return
   runtime.target = null
   runtime.pending = null
+  if (id === 'angeln') return line.phase === 'aus' ? cast() : pull()
+  if (runtime.act) return
   if (id === 'anna') return talkToAnna()
+  if (id.startsWith('beet:')) {
+    const b = beds.find((x) => x.id === id.slice(5))
+    return b && waterBed(b)
+  }
+  if (id.startsWith('acker:')) return workPlot(id.slice(6))
+  if (id.startsWith('baum:')) {
+    const t = trees.find((x) => x.id === id.slice(5))
+    return t && shakeTree(t)
+  }
   if (id === 'door') return enterHome()
   if (id === 'exit') return leaveHome()
   if (id.startsWith('foto:')) {
@@ -94,11 +130,6 @@ export function say(pages: Page[], focus: { x: number; z: number; h: number } | 
 
 const annaFocus = () => ({ x: runtime.anna.x, z: runtime.anna.z, h: 2 })
 
-function today() {
-  const d = new Date()
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
-}
-
 function talkToAnna() {
   const s = useGift.getState()
   if (s.stage === 'intro') {
@@ -108,9 +139,12 @@ function talkToAnna() {
   if (s.stage === 'weg' && ch) {
     const site = siteById.get(ch.id)!
     if (runtime.anna.arrived && dist(runtime.anna, site.wait) < 2.5) return chapterTalk(ch, site)
+    if (offerToolGift()) return
     const line = spiel.unterwegs[Math.floor(Math.random() * spiel.unterwegs.length)]
     return say(toPages([{ wer: 'anna', text: line, gefuehl: 'note' }]), annaFocus())
   }
+  // steht noch ein Geschenk aus?
+  if (offerToolGift()) return
   // freies Gespräch: jeden Tag ein neuer Satz
   let { date, idx } = s.daily
   if (date !== today()) {
@@ -183,6 +217,154 @@ export function closeReward() {
   pop(1.2)
   const s = useGift.getState()
   useGift.setState({ reward: null, heartBump: s.heartBump + 1 })
+  // nach einem Kapitel hat Anna manchmal noch etwas dabei
+  if (dist(runtime.anna, runtime.player) < 9) window.setTimeout(() => !busy() && offerToolGift(), 350)
+}
+
+/** Anna schenkt das nächste Werkzeug, wenn eins an der Reihe ist */
+function offerToolGift() {
+  const gift = pendingToolGift()
+  if (!gift) return false
+  say(toPages([{ wer: 'anna', text: gift.text, gefuehl: 'herz' }]), annaFocus(), () => giveTool(gift.werkzeug))
+  return true
+}
+
+// ---------------------------------------------------------------- Gießen, Pflanzen, Schütteln
+
+function waterBed(b: Bed) {
+  equip('giesskanne')
+  startAct('giessen', 1500, b)
+  pour()
+  runtime.fx.push({ kind: 'wasser', x: b.x, y: 0, z: b.z, n: 14 })
+  window.setTimeout(() => {
+    const s = useGift.getState()
+    if (s.beds.includes(b.id)) return
+    useGift.setState({ beds: [...s.beds, b.id] })
+    sparkle()
+    runtime.fx.push({ kind: 'funkeln', x: b.x, y: 0.5, z: b.z, n: 10 })
+    toast(`Das Beet blüht wieder (${s.beds.length + 1}/${beds.length})`, 'blume')
+    checkStamps()
+  }, 1150)
+}
+
+function workPlot(id: string) {
+  const s = useGift.getState()
+  const pl = plots.find((x) => x.id === id)
+  if (!pl) return
+  const stage = plotStage(s.plots[id])
+  if (stage === 0) {
+    if (!(s.bag.samen > 0)) return say([{ wer: 'erzaehler', text: 'Du hast keine Samen mehr. Schüttel ein paar Bäume!' }], null)
+    equip('schaufel')
+    startAct('graben', 1300, pl)
+    thud()
+    window.setTimeout(() => thud(1.2), 450)
+    runtime.fx.push({ kind: 'erde', x: pl.x, y: 0.1, z: pl.z, n: 8 })
+    window.setTimeout(() => {
+      const st = useGift.getState()
+      addItem('samen', -1, true)
+      useGift.setState({ plots: { ...st.plots, [id]: { art: Math.floor(Math.random() * 5), t: Date.now(), w: 0 } } })
+      pop(1.5)
+      toast('Gepflanzt! Jetzt braucht es Wasser.', 'samen')
+      bump('pflanzen')
+    }, 1000)
+    return
+  }
+  if (stage === 1) {
+    equip('giesskanne')
+    startAct('giessen', 1500, pl)
+    pour()
+    runtime.fx.push({ kind: 'wasser', x: pl.x, y: 0, z: pl.z, n: 12 })
+    window.setTimeout(() => {
+      const st = useGift.getState()
+      const cur = st.plots[id]
+      if (!cur) return
+      useGift.setState({ plots: { ...st.plots, [id]: { ...cur, w: Date.now() } } })
+      sparkle()
+      toast('Gegossen. Schau später wieder vorbei!', 'giesskanne')
+    }, 1150)
+    return
+  }
+  if (stage === 4) {
+    startAct('pfluecken', 700, pl)
+    window.setTimeout(() => {
+      const st = useGift.getState()
+      const rest = { ...st.plots }
+      delete rest[id]
+      useGift.setState({ plots: rest })
+      runtime.fx.push({ kind: 'funkeln', x: pl.x, y: 0.5, z: pl.z, n: 6 })
+      pop(1.6)
+      addItem('blume')
+      bump('pfluecken')
+    }, 450)
+  }
+}
+
+/** Äpfel wachsen nach (ms) */
+const APPLE_MS = 8 * 60_000
+export const hasApples = (t: Tree, shaken: Record<string, number>, now = Date.now()) => t.fruit && now - (shaken[t.id] ?? 0) > APPLE_MS
+
+function dayOf(ms: number) {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+}
+
+function shakeTree(t: Tree) {
+  const s = useGift.getState()
+  startAct('schuetteln', 950, t)
+  runtime.shake[t.id] = runtime.time
+  rustle()
+  runtime.fx.push({ kind: 'blatt', x: t.x, y: t.y + (t.pine ? 2.2 : 2.3) * t.s, z: t.z, n: 9, color: t.pine ? 0x4e9b6c : t.color })
+  const last = s.shaken[t.id] ?? 0
+  const mark = () => useGift.setState((st) => ({ shaken: { ...st.shaken, [t.id]: Date.now() } }))
+  window.setTimeout(() => {
+    bump('schuetteln')
+    if (hasApples(t, s.shaken)) {
+      mark()
+      runtime.fx.push({ kind: 'apfel', x: t.x, y: t.y + 2.1 * t.s, z: t.z, n: 3 })
+      window.setTimeout(() => thud(1.6), 380)
+      window.setTimeout(() => {
+        addItem('apfel', 3)
+        bump('apfel', 3)
+      }, 1100)
+      return
+    }
+    if (t.note >= 0 && !s.notes.includes('z' + t.note)) {
+      useGift.setState((st) => ({ notes: [...st.notes, 'z' + t.note] }))
+      sparkle()
+      startAct('freude', 1500)
+      useGift.setState({
+        card: { icon: 'zettel', kicker: 'Aus dem Baum gefallen', title: `Ein Zettel von ${spiel.anna.name}`, text: spiel.zettel[t.note] ?? '…', onEnd: checkStamps },
+      })
+      return
+    }
+    // sonst: einmal am Tag fällt vielleicht etwas herunter
+    if (t.fruit || dayOf(last) === today()) return
+    mark()
+    const r = Math.random()
+    if (r < 0.3) {
+      pop(1.4)
+      addItem('samen')
+    }
+  }, 480)
+}
+
+// ---------------------------------------------------------------- Schenken
+
+/** Kann er Anna gerade etwas geben? */
+export const annaNear = () => useGift.getState().scene === 'island' && dist(runtime.anna, runtime.player) < 4.2
+
+export function giveToAnna(item: string) {
+  const s = useGift.getState()
+  if (!(s.bag[item] > 0) || !THINGS[item]?.gift || !annaNear()) return
+  useGift.setState({ bagOpen: false })
+  addItem(item, -1, true)
+  startAct('geben', 1200, runtime.anna)
+  const key = item.startsWith('fisch:') ? 'fisch' : item
+  const text = spiel.danke[key] ?? spiel.danke.sonst
+  window.setTimeout(() => {
+    chime([659.3, 880, 1318.5], 0.1, 0.1)
+    say(toPages([{ wer: 'anna', text, gefuehl: item === 'stiefel' ? 'lachen' : 'herz' }]), annaFocus(), () => bump('schenken'))
+  }, 500)
 }
 
 export function closeLetter() {

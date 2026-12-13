@@ -28,7 +28,7 @@ const dir = new THREE.Vector2()
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera)
-  const st = useRef({ introK: 0, dist: 9, height: 3.6, lookH: 1.8, focusMix: 0, lift: 0, baseY: 0, wasHome: false, recenterTo: null as number | null })
+  const st = useRef({ introK: 0, dist: 9, height: 3.6, lookH: 1.8, focusMix: 0, lift: 0, pull: 1, baseY: 0, wasHome: false, recenterTo: null as number | null })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -112,6 +112,7 @@ export function CameraRig() {
 
     // ---------------- über Häuser heben, die zwischen Kamera und Figur stehen
     let needLift = 0
+    let pull = 1
     const cx = p.x - fx * s.dist
     const cz = p.z - fz * s.dist
     for (const c of islandColliders) {
@@ -121,6 +122,12 @@ export function CameraRig() {
       const off = Math.hypot(c.x - (p.x + (cx - p.x) * u), c.z - (p.z + (cz - p.z) * u))
       const reach = c.r + 0.9
       if (off > reach) continue
+      // Haus direkt an der Kamera (z. B. man steht am Strand davor): lieber näher ran als von oben aufs Dach
+      const free = u * s.dist - Math.sqrt(Math.max(0, reach * reach - off * off)) - 0.4
+      if (u > 0.5 && free >= 6.2) {
+        pull = Math.min(pull, free / s.dist)
+        continue
+      }
       const soft = 1 - Math.max(0, off - c.r * 0.6) / (reach - c.r * 0.6)
       const need = 1.2 + (c.h + 0.6 - 1.2) / Math.min(1, u + 0.08) - s.height
       needLift = Math.max(needLift, Math.min(13, need) * soft)
@@ -128,8 +135,10 @@ export function CameraRig() {
     s.lift = THREE.MathUtils.damp(s.lift, Math.max(0, needLift), needLift > s.lift ? 5 : 2, dt)
     if (snap) s.lift = Math.max(0, needLift)
 
+    s.pull = snap ? pull : THREE.MathUtils.damp(s.pull, pull, pull < s.pull ? 6 : 2.2, dt)
+
     s.baseY = snap ? p.y : THREE.MathUtils.damp(s.baseY, p.y, 3, dt)
-    pos.set(cx, s.baseY + s.height + s.lift, cz)
+    pos.set(p.x - fx * s.dist * s.pull, s.baseY + s.height * (0.6 + 0.4 * s.pull) + s.lift, p.z - fz * s.dist * s.pull)
     look.set(p.x + fx * CAM.lookAhead, s.baseY + s.lookH, p.z + fz * CAM.lookAhead)
     if (f) {
       focus.set((f.x + p.x) / 2, f.h * 0.5, (f.z + p.z) / 2)

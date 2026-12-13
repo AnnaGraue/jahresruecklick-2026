@@ -25,6 +25,16 @@ export interface Look {
   schal?: string[]
   ohrringe?: boolean
   nasenring?: boolean
+  lippenring?: boolean
+  sommersprossen?: boolean
+  /** Augenfarbe */
+  augen?: string
+  brauen?: string
+  hose?: string
+  /** Art der Jacke: Steppjacke oder längerer Mantel */
+  jacke?: 'steppjacke' | 'mantel'
+  /** was unter der Jacke hervorschaut */
+  shirt?: string
 }
 
 export interface Line {
@@ -80,6 +90,13 @@ export const spiel = spielJson as unknown as {
   tagessaetze: string[]
   ortGesperrt: string
   zuhause: { tuer: string; foto: string }
+  /** Werkzeuge, die Anna nach und nach schenkt */
+  geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
+  /** was Anna sagt, wenn er ihr etwas schenkt */
+  danke: Record<string, string>
+  /** Zettel in den Bäumen */
+  zettel: string[]
+  flaschenpost: string[]
 }
 
 export const nameOf = (wer: Who) => (wer === 'anna' ? spiel.anna.name : wer === 'clemens' ? spiel.spieler.name : '')

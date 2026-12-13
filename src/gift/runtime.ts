@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import type { Act } from './Figure'
 import { DOCK_START } from './world'
 
 /**
@@ -30,6 +31,16 @@ export const runtime = {
   tapAt: null as Vector3 | null,
   tapTime: 0,
   time: 0,
+  /** kurze Handlung (gießen, schütteln …): so lange steht er still */
+  act: null as { kind: Act; until: number } | null,
+  /** dorthin dreht er sich bei einer Handlung */
+  faceTo: null as { x: number; z: number } | null,
+  /** Spitze des Werkzeugs (Welt) */
+  tip: new Vector3(),
+  /** Bäume, die gerade wackeln: id → Startzeit (s) */
+  shake: {} as Record<string, number>,
+  /** Effekte, die auf die nächste Gelegenheit warten (Blätter, Tropfen, Funkeln) */
+  fx: [] as { kind: 'blatt' | 'wasser' | 'funkeln' | 'erde' | 'spritzer' | 'apfel'; x: number; y: number; z: number; n: number; color?: number }[],
   /** Platz auf der Insel, an den man nach dem Haus zurückkommt */
   returnTo: { x: 0, z: 4.4 },
 }

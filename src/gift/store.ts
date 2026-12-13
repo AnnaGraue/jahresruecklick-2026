@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from '../lib/storage'
 import { chapters, type Chapter, type Emote, type Photo, type Who } from './story'
+import { STAMPS } from './things'
+import type { ToolId } from './tools3d'
 import { heartSpots } from './world'
 
 const prefersReducedMotion = (() => {
@@ -37,6 +39,14 @@ export interface Dialog {
   onEnd?: () => void
 }
 
+export interface Card {
+  icon: string
+  kicker?: string
+  title: string
+  text: string
+  onEnd?: () => void
+}
+
 interface Settings {
   sound: boolean
   music: boolean
@@ -55,6 +65,25 @@ interface GiftState {
   settings: Settings
   hints: string[]
   daily: { date: string; idx: number }
+  /** Werkzeuge, die er schon bekommen hat */
+  tools: ToolId[]
+  /** Werkzeug in der Hand */
+  tool: ToolId | null
+  /** Tasche: Ding → Anzahl */
+  bag: Record<string, number>
+  /** gegossene Beete */
+  beds: string[]
+  /** Garten: was wo wächst (t = gepflanzt, w = gegossen; Zeit in ms) */
+  plots: Record<string, { art: number; t: number; w: number }>
+  /** Bäume: wann zuletzt geschüttelt (Tag) bzw. Äpfel geerntet (Zeit) */
+  shaken: Record<string, number>
+  shells: { date: string; taken: string[] }
+  /** Sammlung: gefangene Fische (Art → Anzahl) */
+  fish: Record<string, number>
+  /** gefundene Zettel und Flaschenpost */
+  notes: string[]
+  /** Zähler für Stempel */
+  counts: Record<string, number>
 
   near: string | null
   dialog: Dialog | null
@@ -67,6 +96,12 @@ interface GiftState {
   settingsOpen: boolean
   fade: boolean
   heartBump: number
+  bagOpen: boolean
+  /** Karte „Du hast … bekommen“ */
+  card: Card | null
+  toasts: { id: number; text: string; icon?: string }[]
+  /** Stand beim Angeln (für den Knopf) */
+  fishing: 'aus' | 'warten' | 'biss'
 
   set: (p: Partial<GiftState>) => void
   setNear: (id: string | null) => void
@@ -88,6 +123,16 @@ export const useGift = create<GiftState>()(
       settings: { sound: true, music: true, autoCam: true, reducedMotion: prefersReducedMotion },
       hints: [],
       daily: { date: '', idx: -1 },
+      tools: [],
+      tool: null,
+      bag: {},
+      beds: [],
+      plots: {},
+      shaken: {},
+      shells: { date: '', taken: [] },
+      fish: {},
+      notes: [],
+      counts: {},
 
       near: null,
       dialog: null,
@@ -99,6 +144,10 @@ export const useGift = create<GiftState>()(
       settingsOpen: false,
       fade: false,
       heartBump: 0,
+      bagOpen: false,
+      card: null,
+      toasts: [],
+      fishing: 'aus',
 
       set: (p) => set(p),
       setNear: (id) => {
@@ -125,19 +174,37 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 } }),
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {} }),
     }),
     {
       name: 'unsere-insel',
-      version: 1,
+      version: 2,
+      migrate: (saved) => saved as GiftState,
       storage: createJSONStorage(() => safeStorage),
-      partialize: (s) => ({ stage: s.stage, done: s.done, hearts: s.hearts, settings: s.settings, hints: s.hints, daily: s.daily }),
+      partialize: (s) => ({
+        stage: s.stage,
+        done: s.done,
+        hearts: s.hearts,
+        settings: s.settings,
+        hints: s.hints,
+        daily: s.daily,
+        tools: s.tools,
+        tool: s.tool,
+        bag: s.bag,
+        beds: s.beds,
+        plots: s.plots,
+        shaken: s.shaken,
+        shells: s.shells,
+        fish: s.fish,
+        notes: s.notes,
+        counts: s.counts,
+      }),
       // Spielstand aufräumen, falls sich die Kapitel geändert haben
       merge: (saved, current) => {
         const s = { ...current, ...(saved as Partial<GiftState>) }
         s.settings = { ...current.settings, ...((saved as Partial<GiftState>)?.settings ?? {}) }
         s.done = (s.done ?? []).filter((id) => chapters.some((c) => c.id === id))
-        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id))
+        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id) || STAMPS.some((st) => 'st:' + st.id === id))
         if (s.stage !== 'intro') s.stage = s.done.length >= chapters.length ? 'frei' : s.stage === 'frei' ? 'brief' : s.stage
         return s
       },
@@ -157,14 +224,14 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || s.mapOpen || s.settingsOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.unlock || !!s.card || s.mapOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3
 const LEVEL_AT = [0, 0.14, 0.38, 0.64, 0.9]
 
 export function levelInfo(done: number, hearts: number) {
-  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length
+  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length
   const points = done * POINTS_PER_CHAPTER + hearts
   const steps = LEVEL_AT.map((f) => Math.round(f * max))
   let level = 0

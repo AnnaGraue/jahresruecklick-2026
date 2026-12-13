@@ -9,7 +9,10 @@ export const G = {
   siteR: 33.2,
   pathHalf: 1.5,
   plaza: 7.2,
-  walk: 38.6,
+  /** begehbar bis ans Wasser */
+  walk: 42.9,
+  /** ab hier ist Wasser (zum Angeln) */
+  water: 44.9,
   dockLen: 9.5,
 } as const
 

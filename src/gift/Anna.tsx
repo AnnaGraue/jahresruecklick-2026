@@ -37,7 +37,7 @@ function wanderSpot(): Vec {
  */
 export function Anna() {
   const pose = useMemo(makePose, [])
-  const st = useRef({ init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false })
+  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -152,7 +152,16 @@ export function Anna() {
     pose.yaw = s.yaw
     pose.speed = s.speed
     pose.wave = t < s.waveUntil && !inDialog
-    pose.emote = page && page.wer === 'anna' && runtime.focus && dist(runtime.focus, here) < 1 ? (page.gefuehl ?? null) : null
+    const now = performance.now()
+    const key = page ? game.dialog!.index + page.text : ''
+    if (key !== s.pageKey) {
+      s.pageKey = key
+      s.pageAt = now
+    }
+    const mine = !!page && page.wer === 'anna' && !!runtime.focus && dist(runtime.focus, here) < 1
+    pose.emote = mine ? (page.gefuehl ?? null) : null
+    pose.talk = mine && now - s.pageAt < page.text.length * 25 + 200
+    pose.lookAt = playerDist < 9 ? runtime.player : null
   })
 
   return <Figure look={spiel.anna.look} pose={pose} />

@@ -15,6 +15,20 @@ export function toonGradient() {
   return gradient
 }
 
+let softGrad: THREE.DataTexture | null = null
+
+/** weicher Verlauf für Figuren: runde Formen wirken wie aus Filz statt wie aus Plastik */
+export function softGradient() {
+  if (!softGrad) {
+    softGrad = new THREE.DataTexture(new Uint8Array([138, 168, 214, 240, 255, 255]), 6, 1, THREE.RedFormat)
+    softGrad.minFilter = THREE.LinearFilter
+    softGrad.magFilter = THREE.LinearFilter
+    softGrad.generateMipmaps = false
+    softGrad.needsUpdate = true
+  }
+  return softGrad
+}
+
 const cache = new Map<string, THREE.Material>()
 
 interface ToonOpts {
@@ -26,17 +40,30 @@ interface ToonOpts {
   side?: THREE.Side
   /** Wind-Stärke (0 = still) */
   wind?: number
+  /** weicher Lichtverlauf (Figuren) */
+  soft?: boolean
+  map?: THREE.Texture
+  depthWrite?: boolean
+  polygonOffset?: number
+  alphaTest?: number
 }
 
 /** Geteiltes, gebogenes Toon-Material pro Farbe (spart Shader und Draw-Call-Wechsel). */
 export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToonMaterial {
-  const key = 't' + color + JSON.stringify(opts)
+  const { map, ...rest } = opts
+  const key = 't' + color + JSON.stringify(rest) + (map ? map.uuid : '')
   let m = cache.get(key) as THREE.MeshToonMaterial | undefined
   if (!m) {
     m = applyCurve(
       new THREE.MeshToonMaterial({
         color,
-        gradientMap: toonGradient(),
+        map: map ?? null,
+        gradientMap: opts.soft ? softGradient() : toonGradient(),
+        depthWrite: opts.depthWrite ?? true,
+        polygonOffset: opts.polygonOffset !== undefined,
+        polygonOffsetFactor: opts.polygonOffset ?? 0,
+        polygonOffsetUnits: opts.polygonOffset ?? 0,
+        alphaTest: opts.alphaTest ?? 0,
         emissive: opts.emissive ?? '#000000',
         emissiveIntensity: opts.emissiveIntensity ?? 1,
         vertexColors: opts.vertexColors ?? false,

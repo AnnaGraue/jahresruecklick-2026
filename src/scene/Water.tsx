@@ -5,7 +5,31 @@ import { CURVE_PARS, curveUniforms } from '../materials/curve'
 import { SKY } from './Sky'
 
 /** Toon-Meer: hell am Strand, tiefblau draußen, Glitzerstreifen und Schaumkante. */
-export function Water({ shore = 52 }: { shore?: number } = {}) {
+/** Ring, der zur Insel hin fein und zum Horizont hin grob unterteilt ist */
+function fineRing(inner: number, outer: number, seg = 128, rings = 46) {
+  const pos: number[] = []
+  const idx: number[] = []
+  for (let i = 0; i <= rings; i++) {
+    const r = inner + (outer - inner) * (i / rings) ** 2.2
+    for (let j = 0; j < seg; j++) {
+      const a = (j / seg) * Math.PI * 2
+      pos.push(Math.cos(a) * r, Math.sin(a) * r, 0)
+    }
+  }
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < seg; j++) {
+      const a = i * seg + j
+      const b = i * seg + ((j + 1) % seg)
+      idx.push(a, b, a + seg, b, b + seg, a + seg)
+    }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  return g
+}
+
+export function Water({ shore = 52, inner }: { shore?: number; inner?: number } = {}) {
+  const ring = useMemo(() => (inner ? fineRing(inner, 420) : null), [inner])
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -63,8 +87,8 @@ export function Water({ shore = 52 }: { shore?: number } = {}) {
     material.uniforms.uTime.value += dt
   })
   return (
-    <mesh material={material} rotation-x={-Math.PI / 2} position-y={-0.45} frustumCulled={false}>
-      <ringGeometry args={[0, 420, 160, 90]} />
+    <mesh material={material} geometry={ring ?? undefined} rotation-x={-Math.PI / 2} position-y={-0.45} frustumCulled={false}>
+      {!ring && <ringGeometry args={[0, 420, 160, 90]} />}
     </mesh>
   )
 }
