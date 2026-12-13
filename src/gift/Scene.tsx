@@ -1,19 +1,22 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { Harbor } from '../scene/Harbor'
-import { House } from '../scene/landmarks/House'
+import { PALETTE } from '../config'
 import { Sky, SKY } from '../scene/Sky'
 import { StaticMerge } from '../scene/StaticMerge'
 import { Water } from '../scene/Water'
 import { interact, interactables } from './actions'
 import { Anna } from './Anna'
 import { CameraRig } from './CameraRig'
+import { Clouds } from './Clouds'
 import { CAM, G } from './config'
 import { Controls } from './Controls'
 import { Fishing } from './Fishing'
 import { Life } from './Life'
 import { Ground } from './Ground'
 import { HomeInterior } from './HomeInterior'
+import { Rooms } from './Rooms'
+import { Hut } from './Hut'
 import { Lights } from './Lights'
 import { Nature } from './Nature'
 import { Player } from './Player'
@@ -30,8 +33,10 @@ if (debug) (window as unknown as Record<string, unknown>).__gift = { runtime, us
 function DebugStats() {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
   useEffect(() => {
     ;(window as unknown as { __gift: Record<string, unknown> }).__gift.scene = scene
+    ;(window as unknown as { __gift: Record<string, unknown> }).__gift.camera = camera
     const d = document.createElement('div')
     d.id = 'debug-stats'
     d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:12px/1.3 monospace;background:rgba(0,0,0,.55);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'
@@ -61,14 +66,13 @@ export function Scene() {
       <Lights />
       <group visible={island}>
         <Sky />
-        <Water shore={G.radius} inner={G.radius + 1.5} />
+        <Water shore={G.radius} inner={G.radius + 1.5} ripples />
+        <Clouds />
         <Ground />
         <StaticMerge>
           <Harbor radius={G.radius} />
         </StaticMerge>
-        <StaticMerge>
-          <House />
-        </StaticMerge>
+        <Hut kind="home" wall="#fbeed3" roof={PALETTE.dach} accent="#6fa8c9" />
         <Nature />
         <Life />
         <Fishing />
@@ -78,6 +82,7 @@ export function Scene() {
       </group>
       <Anna />
       <HomeInterior />
+      <Rooms />
       <Player />
       <CameraRig />
       <Controls />

@@ -10,7 +10,7 @@ import { emoteTexture } from './shapes'
 import type { Emote, Look } from './story'
 import { toolGeometry, type ToolId } from './tools3d'
 
-export type Act = 'giessen' | 'schuetteln' | 'graben' | 'werfen' | 'halten' | 'ziehen' | 'freude' | 'geben' | 'pfluecken'
+export type Act = 'giessen' | 'schuetteln' | 'graben' | 'werfen' | 'halten' | 'ziehen' | 'freude' | 'geben' | 'pfluecken' | 'schwimmen'
 
 /** Was eine Figur gerade tut. Wird von außen jedes Bild gesetzt (Spieler oder Bewohnerin). */
 export interface Pose {
@@ -273,6 +273,7 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
     eyes: '' as string,
     mouth: '' as string,
     ax: [0, 0, 0, 0] as number[],
+    swim: 0,
   })
   const emoteMat = useMemo(() => applyCurve(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })), [])
 
@@ -321,7 +322,9 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
     if (emote.current) emote.current.visible = false
     if (!pose.visible) return
     r.position.set(pose.x, pose.y, pose.z)
-    r.rotation.y = pose.yaw
+    // beim Schwimmen liegt die ganze Figur nach vorn im Wasser
+    s.swim = THREE.MathUtils.damp(s.swim, pose.act === 'schwimmen' ? 1 : 0, 7, dt)
+    r.rotation.set(s.swim * 1.18, pose.yaw, 0, 'YXZ')
 
     const speedNorm = Math.min(pose.speed / REF_SPEED, 1)
     const moving = pose.speed > 0.3
@@ -416,6 +419,13 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
       rz = -0.3
     } else if (act === 'pfluecken') {
       rx = -0.9
+    } else if (act === 'schwimmen') {
+      // Brustschwimmen: Arme nach vorn strecken, dann zur Seite ziehen
+      const ph = t * (2.6 + speedNorm * 2.4)
+      const pull = Math.max(0, Math.sin(ph))
+      lx = rx = -2.75 + pull * 1.1
+      lz = -0.15 - pull * 0.95
+      rz = 0.15 + pull * 0.95
     }
     if (s.wave > 0.01) {
       rx = rx * (1 - s.wave)
@@ -447,7 +457,7 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
     }
 
     // ---------------------------------------------------- Beine
-    const stride = Math.sin(s.phase) * 0.62 * speedNorm
+    const stride = act === 'schwimmen' ? Math.sin(t * 6) * 0.3 : Math.sin(s.phase) * 0.62 * speedNorm
     if (legL.current) {
       legL.current.rotation.x = -stride
       legL.current.position.y = HIP + Math.max(0, Math.cos(s.phase)) * 0.05 * speedNorm
@@ -477,6 +487,7 @@ export function Figure({ look, pose, onStep }: { look: Look; pose: Pose; onStep?
     }
     if (act === 'giessen' || act === 'graben' || act === 'pfluecken') headPitch = 0.3
     if (act === 'freude' || act === 'ziehen') headPitch = -0.18
+    if (act === 'schwimmen') headPitch = -0.95
     if (head.current) {
       head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, headYaw, 6, dt)
       head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, headPitch - lean * 0.6, 8, dt)

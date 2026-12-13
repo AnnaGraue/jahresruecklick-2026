@@ -1,63 +1,19 @@
 import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PALETTE } from '../config'
 import { flat, toon } from '../materials/toon'
-import { StaticMerge } from '../scene/StaticMerge'
 import { TagBoard } from '../scene/TagBoard'
+import { fuse, place, tint } from './geo'
+import { Hut } from './Hut'
+import { Quarter } from './Quarters'
+import { runtime } from './runtime'
 import { heartGeometry } from './shapes'
 import { currentChapter, useGift } from './store'
-import { sites, type Site } from './world'
-
-/** Farben je Häuschen-Art. Eigene Modelle pro Erinnerung kommen mit dem Storyboard dazu. */
-const STYLES: Record<string, { wall: string; roof: string; accent: string }> = {
-  cafe: { wall: '#fff1d6', roof: '#e8564a', accent: '#ffd23f' },
-  kino: { wall: '#ece6ff', roof: '#6c5bd6', accent: '#ff4f6d' },
-  zelt: { wall: '#ffe9c9', roof: '#3fae8f', accent: '#ffd23f' },
-  default: { wall: '#fbeed3', roof: '#3b8fe3', accent: '#ff4f6d' },
-}
+import { heightAt, memorySpots, sites, type Site } from './world'
 
 const easeOutBack = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2)
-
-function Cottage({ haus }: { haus: string }) {
-  const c = STYLES[haus] ?? STYLES.default
-  // etwas Eigenleuchten, damit die Wand auch im Schatten freundlich bleibt
-  const wall = toon(c.wall, { emissive: c.wall, emissiveIntensity: 0.2 })
-  return (
-    <StaticMerge>
-      <RoundedBox args={[4.5, 0.3, 3.9]} radius={0.12} smoothness={2} position-y={0.14} material={toon('#d9c7a5')} receiveShadow castShadow />
-      <RoundedBox args={[4, 2.4, 3.4]} radius={0.3} smoothness={3} position-y={1.45} material={wall} castShadow receiveShadow />
-      <mesh material={toon(c.roof)} position-y={3.5} rotation-y={Math.PI / 4} scale={[1, 1, 1]} castShadow>
-        <coneGeometry args={[3.35, 1.9, 4]} />
-      </mesh>
-      <RoundedBox args={[0.55, 1.1, 0.55]} radius={0.1} smoothness={2} position={[1.2, 3.7, -0.6]} material={toon('#d9c7a5')} castShadow />
-      {/* Tür mit Vordach */}
-      <RoundedBox args={[1.05, 1.75, 0.22]} radius={0.12} smoothness={3} position={[0.7, 1.17, 1.72]} material={toon(PALETTE.holz)} />
-      <mesh material={toon(PALETTE.gold)} position={[1.02, 1.15, 1.86]}>
-        <sphereGeometry args={[0.07, 10, 8]} />
-      </mesh>
-      <RoundedBox args={[1.7, 0.22, 0.75]} radius={0.1} smoothness={2} position={[0.7, 2.22, 1.95]} rotation-x={0.25} material={toon(c.accent)} castShadow />
-      {/* Fenster */}
-      <group position={[-0.95, 1.6, 1.72]}>
-        <RoundedBox args={[1.15, 1.05, 0.2]} radius={0.12} smoothness={2} material={toon('#ffffff')} />
-        <mesh material={flat('#ffe39a')} position-z={0.105}>
-          <planeGeometry args={[0.9, 0.8]} />
-        </mesh>
-        <mesh material={toon('#ffffff')} position-z={0.12}>
-          <boxGeometry args={[0.08, 0.8, 0.02]} />
-        </mesh>
-        <RoundedBox args={[1.25, 0.24, 0.32]} radius={0.08} smoothness={2} position={[0, -0.62, 0.12]} material={toon(PALETTE.holz)} />
-        {[-0.38, 0, 0.38].map((fx, i) => (
-          <mesh key={fx} material={toon([PALETTE.koralle, PALETTE.gold, '#ff9fbf'][i])} position={[fx, -0.43, 0.14]}>
-            <icosahedronGeometry args={[0.15, 0]} />
-          </mesh>
-        ))}
-      </group>
-      <RoundedBox args={[1.2, 0.05, 0.65]} radius={0.02} smoothness={1} position={[0.7, 0.32, 2.2]} material={toon(c.accent)} />
-    </StaticMerge>
-  )
-}
 
 /** Noch nicht geweckt: blasser Umriss und ein Schild mit Fragezeichen */
 function Sleeping({ target }: { target: boolean }) {
@@ -100,8 +56,8 @@ function SiteView({ site }: { site: Site }) {
   const open = useGift((s) => s.done.includes(site.id))
   const target = useGift((s) => s.stage === 'weg' && currentChapter(s)?.id === site.id)
   const grow = useRef<THREE.Group>(null)
-  const vane = useRef<THREE.Mesh>(null)
-  useFrame(({ clock }) => {
+  const sign = site.q.pieces.find((p) => p.kind === 'schild')
+  useFrame(() => {
     const u = useGift.getState().unlock
     if (grow.current) {
       let k = 1
@@ -111,14 +67,18 @@ function SiteView({ site }: { site: Site }) {
       }
       grow.current.scale.set(k, k * (1 + (1 - Math.min(1, k)) * 0.3), k)
     }
-    if (vane.current) vane.current.rotation.y = clock.elapsedTime * 0.8
   })
   return (
     <group position={[site.x, 0, site.z]} rotation-y={site.rot}>
       {open ? (
         <group ref={grow}>
-          <Cottage haus={site.chapter.haus} />
-          <mesh ref={vane} geometry={heartGeometry()} material={toon(PALETTE.koralle)} position-y={4.95} scale={0.62} castShadow />
+          <Hut kind={site.q.hut} wall={site.q.wall} roof={site.q.roof} accent={site.q.accent} />
+          <Quarter site={site} />
+          {sign && (
+            <group position={[sign.x, 0, sign.z]}>
+              <TagBoard text={site.chapter.ort} y={1.75} color={PALETTE.koralle} />
+            </group>
+          )}
         </group>
       ) : (
         <Sleeping target={target} />
@@ -127,12 +87,66 @@ function SiteView({ site }: { site: Site }) {
   )
 }
 
+const dummy = new THREE.Object3D()
+const col = new THREE.Color()
+const GOLD = new THREE.Color('#ffd23f')
+const WHITE = new THREE.Color('#ffffff')
+
+/** Erinnerungen im Viertel: goldene Fotos, die sich drehen, bis er sie gefunden hat */
+function Memories() {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const spots = useMemo(() => memorySpots.filter((m) => !m.inside), [])
+  const geo = useMemo(
+    () =>
+      fuse([
+        tint(place(new THREE.BoxGeometry(0.62, 0.74, 0.05), {}), '#ffffff'),
+        tint(place(new THREE.BoxGeometry(0.5, 0.5, 0.07), { p: [0, 0.07, 0] }), '#ffe9c4'),
+        tint(place(heartGeometry().clone(), { p: [0, 0.07, 0], s: [0.3, 0.3, 0.14] }), '#ff4f6d'),
+      ]),
+    [],
+  )
+  const st = useRef({ k: spots.map(() => 0), next: 0 })
+  useFrame(({ clock }, dt) => {
+    const m = ref.current
+    if (!m) return
+    const t = clock.elapsedTime
+    const game = useGift.getState()
+    const sparkle = t > st.current.next
+    if (sparkle) st.current.next = t + 0.7
+    spots.forEach((sp, i) => {
+      const awake = game.done.includes(sp.site.id) && game.unlock?.id !== sp.site.id
+      const found = game.hearts.includes(sp.key)
+      const k = (st.current.k[i] = THREE.MathUtils.damp(st.current.k[i], awake ? 1 : 0, 6, dt))
+      const y = heightAt(sp.x, sp.z)
+      if (found) {
+        dummy.position.set(sp.x, y + 1.05, sp.z)
+        dummy.rotation.set(-0.12, t * 0.5 + i, 0)
+        dummy.scale.setScalar(0.7 * k)
+        m.setColorAt(i, WHITE)
+      } else {
+        dummy.position.set(sp.x, y + 1.45 + Math.sin(t * 2.2 + i) * 0.16, sp.z)
+        dummy.rotation.set(0, t * 1.6 + i, Math.sin(t * 2 + i) * 0.1)
+        dummy.scale.setScalar((1.05 + Math.sin(t * 4 + i) * 0.06) * k)
+        m.setColorAt(i, col.copy(GOLD).lerp(WHITE, 0.25 + 0.25 * Math.sin(t * 5 + i)))
+        if (sparkle && awake && Math.hypot(sp.x - runtime.player.x, sp.z - runtime.player.z) < 30) runtime.fx.push({ kind: 'funkeln', x: sp.x, y: y + 1.2, z: sp.z, n: 2 })
+      }
+      dummy.updateMatrix()
+      m.setMatrixAt(i, dummy.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+  })
+  if (!spots.length) return null
+  return <instancedMesh ref={ref} args={[geo, toon('#ffffff', { vertexColors: true, emissive: '#ffb84d', emissiveIntensity: 0.3 }), spots.length]} frustumCulled={false} castShadow />
+}
+
 export function Sites() {
   return (
     <>
       {sites.map((s) => (
         <SiteView key={s.id} site={s} />
       ))}
+      <Memories />
     </>
   )
 }

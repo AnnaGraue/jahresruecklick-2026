@@ -42,5 +42,7 @@ export const runtime = {
   /** Effekte, die auf die nächste Gelegenheit warten (Blätter, Tropfen, Funkeln) */
   fx: [] as { kind: 'blatt' | 'wasser' | 'funkeln' | 'erde' | 'spritzer' | 'apfel'; x: number; y: number; z: number; n: number; color?: number }[],
   /** Platz auf der Insel, an den man nach dem Haus zurückkommt */
-  returnTo: { x: 0, z: 4.4 },
+  returnTo: { x: 0, z: 4.4, yaw: 0 },
+  /** schwimmt er gerade? */
+  swimming: false,
 }

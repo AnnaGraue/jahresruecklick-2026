@@ -14,6 +14,8 @@ export const G = {
   /** ab hier ist Wasser (zum Angeln) */
   water: 44.9,
   dockLen: 9.5,
+  /** so weit kann er hinausschwimmen */
+  swim: 66,
 } as const
 
 export const CAM = {
@@ -27,15 +29,19 @@ export const CAM = {
   lookHeight: 1.4,
   lookAhead: 3,
   /** wie schnell die Kamera von selbst in Laufrichtung dreht */
-  yawFollow: 0.85,
+  yawFollow: 1.5,
+  /** höchstens so schnell dreht sie dabei (rad/s), damit nichts schwindelig macht */
+  yawFollowMax: 1.7,
   /** Drehen mit den Pfeiltasten (rad/s) */
   turnSpeed: 2.0,
   /** so lange lässt die Automatik nach dem Drehen von Hand die Finger von der Kamera (s) */
-  manualHold: 5,
+  manualHold: 3,
 } as const
 
 export const PLAYER = {
   speed: 5.6,
+  /** beim Schwimmen */
+  swimSpeed: 3.3,
   radius: 0.45,
   interact: 2.5,
 } as const

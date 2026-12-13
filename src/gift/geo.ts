@@ -32,10 +32,10 @@ export function tint(g: Geo, hex: string | number, fade = 0): Geo {
 }
 
 /** mehrere eingefärbte Formen zu einem Netz */
-export function fuse(parts: Geo[]): Geo {
+export function fuse(parts: Geo[], keepUv = false): Geo {
   const clean = parts.map((p) => {
     const g = p.index ? p.toNonIndexed() : p
-    for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal' && name !== 'color') g.deleteAttribute(name)
+    for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal' && name !== 'color' && !(keepUv && name === 'uv')) g.deleteAttribute(name)
     if (!g.getAttribute('color')) tint(g, '#ffffff')
     return g
   })
@@ -73,3 +73,10 @@ export const lathe = (pts: [number, number][], seg = 24) =>
     pts.map(([r, y]) => new THREE.Vector2(r, y)),
     seg,
   )
+
+/** Textur-Koordinaten strecken (wie oft das Bild über die Form läuft) */
+export function uvScale(g: Geo, su: number, sv: number): Geo {
+  const uv = g.getAttribute('uv')
+  if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv)
+  return g
+}

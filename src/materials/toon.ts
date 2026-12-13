@@ -46,12 +46,17 @@ interface ToonOpts {
   depthWrite?: boolean
   polygonOffset?: number
   alphaTest?: number
+  /** je Instanz ausblendbar (siehe applyCurve) */
+  fade?: boolean
+  /** kachelnde Feinstruktur über die Welt */
+  detail?: THREE.Texture
+  detailSize?: number
 }
 
 /** Geteiltes, gebogenes Toon-Material pro Farbe (spart Shader und Draw-Call-Wechsel). */
 export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToonMaterial {
-  const { map, ...rest } = opts
-  const key = 't' + color + JSON.stringify(rest) + (map ? map.uuid : '')
+  const { map, detail, ...rest } = opts
+  const key = 't' + color + JSON.stringify(rest) + (map ? map.uuid : '') + (detail ? detail.uuid : '')
   let m = cache.get(key) as THREE.MeshToonMaterial | undefined
   if (!m) {
     m = applyCurve(
@@ -72,6 +77,7 @@ export function toon(color: string | number, opts: ToonOpts = {}): THREE.MeshToo
         side: opts.side ?? THREE.FrontSide,
       }),
       opts.wind ?? 0,
+      { fade: opts.fade, detail, detailSize: opts.detailSize },
     )
     cache.set(key, m)
   }

@@ -529,6 +529,12 @@
   border: 2px solid var(--koralle);
 }
 
+.dot.mem {
+  background: var(--gold);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #e0b21f;
+}
+
 .reset-btn {
   padding: 12px;
   border-radius: 20px;

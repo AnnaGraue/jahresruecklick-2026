@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { PALETTE } from '../config'
 import { toon } from '../materials/toon'
 import { G } from './config'
-import { BEACH, GARDEN, beds, heightAt, pathDistance, polar, sites } from './world'
+import { groundDetailTex } from './textures'
+import { BEACH, GARDEN, beds, heightAt, pathDistance, pavings, polar, sites } from './world'
 
 /** Kantenlänge der Bodenkarte in Metern (Wiese + Strand) */
 const SPAN = (G.radius + 9.5) * 2
@@ -105,34 +106,6 @@ function paintGround() {
     const [x, z] = inDisc(G.radius)
     dot(x, z, 1.4 + rnd() * 3, rnd() < 0.5 ? '#a2dc78' : '#7cc257', 0.1, 0.7 + rnd() * 0.5)
   }
-  // Flickenmuster aus Dreiecken – gibt der Wiese ihren gezeichneten Look
-  const cell = 1.55
-  const h = (cell * Math.sqrt(3)) / 2
-  for (let j = -30; j <= 30; j++) {
-    for (let i = -30; i <= 30; i++) {
-      const x0 = i * cell + (j % 2 ? cell / 2 : 0)
-      const z0 = j * h
-      if (Math.hypot(x0, z0) > G.radius + 1) continue
-      for (const up of [0, 1]) {
-        const v = rnd()
-        if (v > 0.56) continue
-        g.globalAlpha = 0.035 + v * 0.085
-        g.fillStyle = v < 0.28 ? '#b4e58a' : '#6fb44c'
-        g.beginPath()
-        if (up) {
-          g.moveTo(X(x0), Y(z0))
-          g.lineTo(X(x0 + cell), Y(z0))
-          g.lineTo(X(x0 + cell / 2), Y(z0 + h))
-        } else {
-          g.moveTo(X(x0 + cell), Y(z0))
-          g.lineTo(X(x0 + cell * 1.5), Y(z0 + h))
-          g.lineTo(X(x0 + cell / 2), Y(z0 + h))
-        }
-        g.closePath()
-        g.fill()
-      }
-    }
-  }
   // Halme und Klee
   for (let i = 0; i < 5200; i++) {
     const [x, z] = inDisc(G.radius)
@@ -221,6 +194,43 @@ function paintGround() {
       g.stroke()
     }
   }
+  // Pflaster der Stadtviertel: helle Fläche mit Kopfsteinen in Reihen
+  for (const pv of pavings) {
+    const ell = (grow: number) => {
+      g.beginPath()
+      g.ellipse(X(pv.x), Y(pv.z), Math.max(0.1, pv.rx + grow) * k, Math.max(0.1, pv.rz + grow) * k, -pv.rot, 0, Math.PI * 2)
+    }
+    g.globalAlpha = 0.45
+    g.fillStyle = '#79bb55'
+    ell(0.3)
+    g.fill()
+    g.globalAlpha = 1
+    g.fillStyle = '#d9c9a4'
+    ell(0.08)
+    g.fill()
+    g.fillStyle = '#eadfc2'
+    ell(-0.1)
+    g.fill()
+    g.save()
+    ell(-0.16)
+    g.clip()
+    g.translate(X(pv.x), Y(pv.z))
+    g.rotate(-pv.rot)
+    const step = 0.62
+    for (let iz = -Math.ceil(pv.rz / step); iz <= pv.rz / step; iz++) {
+      for (let ix = -Math.ceil(pv.rx / step) - 1; ix <= pv.rx / step; ix++) {
+        const ox = (ix + (iz & 1 ? 0.5 : 0)) * step
+        const v = rnd()
+        g.globalAlpha = 0.55 + v * 0.35
+        g.fillStyle = v < 0.33 ? '#f6eed8' : v < 0.66 ? '#dccfae' : '#e7d9b6'
+        g.beginPath()
+        g.roundRect((ox + 0.05) * k, (iz * step + 0.05) * k, (step - 0.1) * k, (step - 0.1) * k, 0.12 * k)
+        g.fill()
+      }
+    }
+    g.restore()
+  }
+  g.globalAlpha = 1
   // Erde unter Garten und Beeten, damit sie nicht aufgesetzt wirken
   g.globalAlpha = 0.5
   g.fillStyle = '#c9b377'
@@ -239,7 +249,7 @@ function paintGround() {
 
 function buildGround() {
   const radii: number[] = [0, 5, 9.6]
-  for (let r = 10.2; r < G.radius - 0.3; r += 0.6) radii.push(r)
+  for (let r = 10.2; r < G.radius - 0.3; r += 0.85) radii.push(r)
   for (const [r] of BEACH) radii.push(r)
   const seg = 200
   const pos: number[] = []
@@ -277,5 +287,5 @@ function buildGround() {
 export function Ground() {
   const ground = useMemo(buildGround, [])
   const map = useMemo(paintGround, [])
-  return <mesh geometry={ground} material={toon('#ffffff', { map })} receiveShadow />
+  return <mesh geometry={ground} material={toon('#ffffff', { map, detail: groundDetailTex(), detailSize: 5 })} receiveShadow />
 }

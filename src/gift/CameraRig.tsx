@@ -85,9 +85,11 @@ export function CameraRig() {
         runtime.camYaw += d * (1 - Math.exp(-7 * dt))
         if (Math.abs(d) < 0.02) s.recenterTo = null
       } else if (game.settings.autoCam && runtime.speed > 0.4 && t > runtime.manualUntil) {
+        // immer hinter ihn schwenken – auch wenn er auf die Kamera zuläuft, dann nur gemächlicher
         const diff = wrap(runtime.playerYaw - runtime.camYaw)
-        const follow = CAM.yawFollow * THREE.MathUtils.clamp(Math.cos(diff) + 0.35, 0, 1)
-        runtime.camYaw += diff * (1 - Math.exp(-follow * dt))
+        const want = diff * (1 - Math.exp(-CAM.yawFollow * dt))
+        const max = CAM.yawFollowMax * dt * (0.7 + 0.3 * Math.max(0, Math.cos(diff)))
+        runtime.camYaw += THREE.MathUtils.clamp(want, -max, max)
       }
     }
     runtime.camYaw = wrap(runtime.camYaw)
@@ -113,10 +115,12 @@ export function CameraRig() {
     // ---------------- über Häuser heben, die zwischen Kamera und Figur stehen
     let needLift = 0
     let pull = 1
+    let dodge = 0
     const cx = p.x - fx * s.dist
     const cz = p.z - fz * s.dist
     for (const c of islandColliders) {
-      if (!c.h || (c.site && !isUnlocked(c.site))) continue
+      // schmale Dinge (Maibaum, Turm, Säulen) verdecken kaum: nur über breite Häuser heben
+      if (!c.h || c.r < 1.2 || (c.site && !isUnlocked(c.site))) continue
       const u = ((c.x - p.x) * (cx - p.x) + (c.z - p.z) * (cz - p.z)) / (s.dist * s.dist)
       if (u < 0.06 || u > 1.05) continue
       const off = Math.hypot(c.x - (p.x + (cx - p.x) * u), c.z - (p.z + (cz - p.z) * u))
@@ -131,7 +135,14 @@ export function CameraRig() {
       const soft = 1 - Math.max(0, off - c.r * 0.6) / (reach - c.r * 0.6)
       const need = 1.2 + (c.h + 0.6 - 1.2) / Math.min(1, u + 0.08) - s.height
       needLift = Math.max(needLift, Math.min(13, need) * soft)
+      // hohes Haus direkt vor der Kamera: zusätzlich seitlich daran vorbeischauen
+      if (need > 4.5) {
+        const side = wrap(Math.atan2(cx - p.x, cz - p.z) - Math.atan2(c.x - p.x, c.z - p.z)) >= 0 ? 1 : -1
+        const push = side * soft * Math.min(1, (need - 4.5) / 3)
+        if (Math.abs(push) > Math.abs(dodge)) dodge = push
+      }
     }
+    if (dodge && !cine && game.phase !== 'title' && t > runtime.manualUntil) runtime.camYaw = wrap(runtime.camYaw + dodge * 2.4 * dt)
     s.lift = THREE.MathUtils.damp(s.lift, Math.max(0, needLift), needLift > s.lift ? 5 : 2, dt)
     if (snap) s.lift = Math.max(0, needLift)
 

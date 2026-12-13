@@ -1,13 +1,13 @@
 import { chime, pop, sparkle } from '../audio/sound'
 import { HOME } from './config'
 import { canFish, cast, line, pull } from './fishing'
-import { addItem, bump, checkStamps, equip, giveTool, pendingToolGift, plotStage, startAct, toast, today } from './inventory'
+import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
 import { pour, rustle, thud } from './sounds'
-import { chapters, datumText, spiel, splitText, type Chapter, type Line, type Photo } from './story'
-import { busy, currentChapter, levelInfo, useGift, type Page } from './store'
+import { chapterById, chapters, datumText, memKey, memoriesOf, spiel, splitText, type Chapter, type Line, type Photo } from './story'
+import { busy, currentChapter, foundIn, levelInfo, searchChapter, useGift, type Page } from './store'
 import { THINGS } from './things'
-import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, plots, siteById, sites, trees, worldState, type Bed, type Site, type Tree, type Vec } from './world'
+import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, beds, dist, memorySpots, plots, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type Site, type Tree, type Vec } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -42,21 +42,38 @@ export function interactables(): Interactable[] {
   const s = useGift.getState()
   if (s.scene === 'home') {
     const list: Interactable[] = [{ id: 'exit', label: 'Rausgehen', x: HOME_EXIT.x, z: HOME_EXIT.z, h: 0.4, r: 0.9, stand: HOME_EXIT }]
-    s.done.slice(0, FRAME_SLOTS).forEach((id, i) => {
+    // ein Platz pro Spalte: von dort blättert man durch die ganze Bilderwand (auch über Möbel hinweg)
+    roomFrames(s.room, s.done, s.hearts).forEach((fr, i) => {
+      if (i >= 3) return
       const f = frameSlot(i)
-      list.push({ id: 'foto:' + id, label: 'Anschauen', x: f.x, z: f.z, h: f.y + 0.5, r: 0.6, stand: { x: f.x, z: f.z + 2.2 } })
+      list.push({ id: 'foto:' + fr.id, label: 'Fotos anschauen', x: f.x, z: f.z, h: f.y + 0.5, r: 1.35, stand: { x: f.x, z: f.z + 2.4 } })
     })
+    for (const m of memorySpots) {
+      if (!m.inside || m.site.id !== s.room) continue
+      const at = roomSpot(m)
+      list.push({ id: m.key, label: s.hearts.includes(m.key) ? 'Anschauen' : 'Was ist das?', x: at.x, z: at.z, h: 1.3, r: 0.75, stand: towards(at, runtime.player, 1.45) })
+    }
     return list
   }
   const a = runtime.anna
   const p = runtime.player
+  // im Wasser gibt es nichts zu tun außer schwimmen
+  if (runtime.swimming) return []
   const list: Interactable[] = [
     { id: 'anna', label: 'Reden', x: a.x, z: a.z, h: 2.1, r: 0.55, stand: towards(a, p, 1.55) },
     { id: 'door', label: 'Reingehen', x: DOOR.x, z: DOOR.z, h: 2.4, r: 0.7, stand: DOOR_STAND },
   ]
   for (const site of sites) {
-    const open = s.done.includes(site.id)
-    list.push({ id: site.id, label: open ? 'Anschauen' : 'Was ist hier?', x: site.x, z: site.z, h: open ? site.height : 1.6, r: open ? site.radius : 0.8, stand: site.stand })
+    if (s.done.includes(site.id)) list.push({ id: 'tuer:' + site.id, label: 'Reingehen', x: site.door.x, z: site.door.z, h: 2.4, r: 0.7, stand: site.stand })
+    else list.push({ id: site.id, label: 'Was ist hier?', x: site.x, z: site.z, h: 1.6, r: 0.8, stand: site.stand })
+  }
+  for (const m of memorySpots) {
+    if (m.inside || !s.done.includes(m.site.id)) continue
+    list.push({ id: m.key, label: s.hearts.includes(m.key) ? 'Anschauen' : 'Erinnerung', x: m.x, z: m.z, h: 1.7, r: 0.5, stand: towards(m, p, 1.5) })
+  }
+  // Fundstücke nur in der Nähe
+  for (const f of findsLeft()) {
+    if (Math.abs(f.x - p.x) < 5 && Math.abs(f.z - p.z) < 5) list.push({ id: 'fund:' + f.id, label: f.buried ? 'Im Sand graben' : 'Aufheben', x: f.x, z: f.z, h: 0.5, r: 0.35, stand: towards(f, p, 0.85) })
   }
   // Angeln geht vor allem anderen, solange die Schnur im Wasser ist
   if (line.phase !== 'aus') return [{ id: 'angeln', label: s.fishing === 'biss' ? 'Jetzt einholen!' : 'Einholen', x: p.x, z: p.z, h: 0, r: 9, stand: p, noPick: true }]
@@ -104,13 +121,18 @@ export function interact(id: string) {
     const t = trees.find((x) => x.id === id.slice(5))
     return t && shakeTree(t)
   }
-  if (id === 'door') return enterHome()
-  if (id === 'exit') return leaveHome()
+  if (id === 'door') return enterRoom('home')
+  if (id.startsWith('tuer:')) return enterRoom(id.slice(5))
+  if (id === 'exit') return leaveRoom()
+  if (id.startsWith('fund:')) return pickUp(id.slice(5))
   if (id.startsWith('foto:')) {
-    const ch = chapters.find((c) => c.id === id.slice(5))
-    if (ch) showPhotos(ch.fotos)
+    const all = roomFrames(s.room, s.done, s.hearts)
+    const at = all.findIndex((f) => f.id === id.slice(5))
+    if (at >= 0) showPhotos([...all.slice(at), ...all.slice(0, at)].flatMap((f) => f.fotos))
     return
   }
+  const spot = spotByKey.get(id)
+  if (spot) return openMemory(spot)
   const site = siteById.get(id)
   if (site) lookAtSite(site)
 }
@@ -145,6 +167,13 @@ function talkToAnna() {
   }
   // steht noch ein Geschenk aus?
   if (offerToolGift()) return
+  const search = searchChapter(s)
+  if (s.stage === 'suche' && search) {
+    const left = memorySpots.filter((m) => m.site.id === search.id && !s.hearts.includes(m.key))
+    const onlyInside = left.length > 0 && left.every((m) => m.inside)
+    const text = onlyInside ? spiel.suche.drinnen : spiel.suche.draussen[Math.floor(Math.random() * spiel.suche.draussen.length)]
+    return say(toPages([{ wer: 'anna', text, gefuehl: 'note' }]), annaFocus())
+  }
   // freies Gespräch: jeden Tag ein neuer Satz
   let { date, idx } = s.daily
   if (date !== today()) {
@@ -156,7 +185,8 @@ function talkToAnna() {
 }
 
 function chapterTalk(ch: Chapter, site: Site) {
-  const pages = toPages(ch.geschichte)
+  const n = memoriesOf(ch).length
+  const pages = toPages(ch.geschichte.map((l) => ({ ...l, text: l.text.replace('{n}', NUMBERS[n] ?? String(n)) })))
   if (pages[0]) pages[0].tag = `${datumText(ch.datum)} · ${ch.ort}`
   if (ch.frage) {
     pages.push({
@@ -177,9 +207,61 @@ function lookAtSite(site: Site) {
     if (s.stage === 'weg' && ch?.id === site.id && runtime.anna.arrived) return chapterTalk(ch, site)
     return say([{ wer: 'erzaehler', text: spiel.ortGesperrt }], { ...focus, h: 1.6 })
   }
-  const ch = site.chapter
-  const pages: Page[] = [{ wer: 'erzaehler', text: ch.titel, tag: `${datumText(ch.datum)} · ${ch.ort}` }, ...toPages(ch.geschichte)]
-  say(pages, focus, () => showPhotos(ch.fotos))
+}
+
+const NUMBERS = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn']
+
+// ---------------------------------------------------------------- Erinnerungen finden
+
+/** Eine Erinnerung im Viertel oder im Haus: erst Annas Sätze, dann die Fotos */
+function openMemory(m: MemorySpot) {
+  const s = useGift.getState()
+  const first = !s.hearts.includes(m.key)
+  const at = m.inside ? roomSpot(m) : m
+  const pages = toPages(m.mem.text)
+  if (pages[0]) pages[0].tag = `${m.site.chapter.ort} · ${m.mem.titel}`
+  if (first) {
+    sparkle()
+    runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.2, z: at.z, n: 12 })
+  }
+  say(pages, { x: at.x, z: at.z, h: 1.5 }, () => showPhotos(m.mem.fotos, () => first && foundMemory(m)))
+}
+
+function foundMemory(m: MemorySpot) {
+  const s = useGift.getState()
+  if (s.hearts.includes(m.key)) return
+  const ch = m.site.chapter
+  const before = levelInfo(s.done.length, s.hearts.length).level
+  const hearts = [...s.hearts, m.key]
+  const after = levelInfo(s.done.length, hearts.length).level
+  const total = memoriesOf(ch).length
+  const found = foundIn(ch, hearts)
+  chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
+  startAct('freude', 1400)
+  if (found >= total) {
+    const more = chapters.some((c) => !s.done.includes(c.id))
+    useGift.setState({ hearts, stage: s.stage === 'suche' ? (more ? 'brief' : 'frei') : s.stage, reward: { levelUp: after > before ? spiel.levels[after] : null, text: `${ch.ort}: alle Erinnerungen gefunden` } })
+    return
+  }
+  useGift.setState({ hearts, heartBump: s.heartBump + 1 })
+  toast(`Erinnerung ${found} von ${total} in ${ch.ort}`, 'herz')
+  if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: m.mem.titel } })
+}
+
+/** Bilder an der Wand: zuhause je Ort eins, in den anderen Häusern die gefundenen Erinnerungen */
+export function roomFrames(room: string, done: string[], hearts: string[]): { id: string; fotos: Photo[] }[] {
+  if (room === 'home')
+    return done
+      .map((id) => chapterById.get(id))
+      .filter((c): c is Chapter => !!c)
+      .slice(0, FRAME_SLOTS)
+      .map((c) => ({ id: c.id, fotos: c.fotos }))
+  const ch = chapterById.get(room)
+  if (!ch) return []
+  return memoriesOf(ch)
+    .filter((m) => m.fotos.length && hearts.includes(memKey(m.id)))
+    .slice(0, FRAME_SLOTS)
+    .map((m) => ({ id: m.id, fotos: m.fotos }))
 }
 
 // ---------------------------------------------------------------- Kapitel freischalten
@@ -192,13 +274,15 @@ function unlockChapter(ch: Chapter, site: Site) {
   const after = levelInfo(done.length, s.hearts.length).level
   const more = chapters.some((c) => !done.includes(c.id))
   const quick = s.settings.reducedMotion
-  useGift.setState({ done, stage: more ? 'brief' : 'frei', unlock: { id: ch.id, at: performance.now() } })
+  const search = memoriesOf(ch).length > 0
+  useGift.setState({ done, stage: search ? 'suche' : more ? 'brief' : 'frei', unlock: { id: ch.id, at: performance.now() } })
   runtime.cine = { x: site.x, z: site.z, h: site.height, until: runtime.time + (quick ? 1.2 : 3.4) }
   sparkle()
   chime([523.3, 659.3, 784, 1046.5], 0.11, 0.12)
   window.setTimeout(
     () => {
       useGift.setState({ unlock: null })
+      if (search) return say([{ wer: 'erzaehler', text: `${ch.ort} ist aufgewacht! Finde die ${memoriesOf(ch).length} Erinnerungen. Sie funkeln golden.` }], null)
       showPhotos(ch.fotos, () => {
         chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
         useGift.setState({ reward: { levelUp: after > before ? spiel.levels[after] : null, text: ch.titel } })
@@ -402,21 +486,26 @@ function swapScene(apply: () => void) {
   )
 }
 
-function enterHome() {
+/** Ein Haus betreten: 'home' oder die Kennung eines Ortes */
+function enterRoom(room: string) {
+  const site = siteById.get(room)
   swapScene(() => {
     worldState.interior = true
+    worldState.room = site ? site.q.room : 'home'
+    runtime.returnTo = site ? { x: site.stand.x, z: site.stand.z, yaw: site.rot } : { x: 0, z: 4.4, yaw: 0 }
     runtime.player.set(HOME_SPAWN.x, 0, HOME_SPAWN.z)
     runtime.playerYaw = Math.PI
-    useGift.setState({ scene: 'home' })
+    useGift.setState({ scene: 'home', room })
   })
 }
 
-function leaveHome() {
+function leaveRoom() {
   swapScene(() => {
     worldState.interior = false
-    runtime.player.set(runtime.returnTo.x, 0, runtime.returnTo.z)
-    runtime.playerYaw = 0
-    runtime.camYaw = Math.PI
+    const r = runtime.returnTo
+    runtime.player.set(r.x, 0, r.z)
+    runtime.playerYaw = r.yaw
+    runtime.camYaw = r.yaw + Math.PI
     useGift.setState({ scene: 'island' })
   })
 }
@@ -430,11 +519,29 @@ export function missionTarget(): Vec | null {
   if (s.stage === 'intro') return { x: runtime.anna.x, z: runtime.anna.z }
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch) return siteById.get(ch.id)!.stand
+  const search = searchChapter(s)
+  if (s.stage === 'suche' && search) {
+    // die nächste Erinnerung, die noch fehlt; liegt nur noch eine im Haus, dann zur Tür
+    let best: Vec | null = null
+    let bestD = Infinity
+    for (const m of memorySpots) {
+      if (m.site.id !== search.id || s.hearts.includes(m.key)) continue
+      const at = m.inside ? m.site.stand : m
+      const d = dist(at, runtime.player) + (m.inside ? 1000 : 0)
+      if (d < bestD) {
+        bestD = d
+        best = at
+      }
+    }
+    return best
+  }
   return null
 }
 
 export function missionText(s = useGift.getState()): string {
-  if (s.scene === 'home') return 'Unser Zuhause'
+  if (s.scene === 'home') return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
+  const search = searchChapter(s)
+  if (s.stage === 'suche' && search) return `${search.ort}: ${foundIn(search, s.hearts)} von ${memoriesOf(search).length} Erinnerungen`
   if (s.stage === 'intro') return `${spiel.anna.name} wartet am Steg auf dich`
   if (s.stage === 'brief') return 'Gleich kommt Post …'
   if (s.stage === 'weg') return `Folge den Herzen zu ${spiel.anna.name}`

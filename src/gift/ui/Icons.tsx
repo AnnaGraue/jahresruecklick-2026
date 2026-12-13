@@ -143,6 +143,101 @@ const DRAW: Record<string, ReactNode> = {
       <rect x="21" y="23" width="6" height="7" rx="2" fill="#ffd23f" />
     </>
   ),
+  schnecke: (
+    <>
+      <path d="M8 30c0-12 9-21 20-21 8 0 13 6 13 13 0 10-8 17-17 17H12c-3 0-4-4-4-9Z" fill="#f3c9a0" />
+      <path d="M27 31c-5 0-8-4-8-8s3-7 7-7 6 3 6 6-2 4-4 4-3-1-3-3" fill="none" stroke="#c98b5a" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M12 39h26l4 3H9Z" fill="#e0a878" />
+    </>
+  ),
+  seestern: (
+    <>
+      <path d="M24 4l5.2 12.6 13.6 1.2-10.3 9 3.2 13.4L24 33l-11.7 7.2 3.2-13.4-10.3-9 13.6-1.2Z" fill="#ff9a62" stroke="#f07c3e" strokeWidth="1.6" strokeLinejoin="round" />
+      {[[24, 13], [24, 22], [17, 21], [31, 21], [20, 30], [28, 30]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.5" fill="#ffd9b8" />
+      ))}
+    </>
+  ),
+  seeglas: (
+    <>
+      <path d="M12 16c6-8 18-9 25-2 5 6 3 17-4 22-7 4-18 3-22-4-3-5-2-11 1-16Z" fill="#8fdcc8" opacity=".9" />
+      <path d="M17 19c4-4 10-5 14-3" fill="none" stroke="#e9fff8" strokeWidth="2.6" strokeLinecap="round" opacity=".9" />
+    </>
+  ),
+  treibholz: (
+    <>
+      <path d="M5 30c8-6 16-2 24-6 5-2 9-6 14-5l1 6c-6 1-9 5-15 7-8 3-15 0-22 5Z" fill="#c9a983" />
+      <path d="M22 25l-4-9M33 22l5-8" stroke="#b08e68" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M11 31c6-3 12-1 18-3" fill="none" stroke="#a5825c" strokeWidth="1.5" strokeLinecap="round" />
+    </>
+  ),
+  perle: (
+    <>
+      <path d="M5 25c3 11 12 17 19 17s16-6 19-17c-6 3-13 4-19 4S11 28 5 25Z" fill="#f0a98c" />
+      <path d="M5 23C8 12 16 7 24 7s16 5 19 16c-6 3-13 4-19 4S11 26 5 23Z" fill="#ffd9c7" />
+      <circle cx="24" cy="27" r="7.5" fill="#fffaf3" stroke="#e6d7e8" strokeWidth="1.2" />
+      <circle cx="21.5" cy="24.5" r="2.2" fill="#fff" />
+    </>
+  ),
+  feder: (
+    <>
+      <path d="M38 6C24 8 12 18 11 34l4 2c14-2 23-14 23-30Z" fill="#fdfdfb" stroke="#cfd9e2" strokeWidth="1.5" />
+      <path d="M36 9 8 43" stroke="#a9b8c6" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M27 14l-5 9M32 20l-9 8M20 20l-3 9" stroke="#cfd9e2" strokeWidth="1.4" strokeLinecap="round" />
+    </>
+  ),
+  pilz: (
+    <>
+      <path d="M19 26h10l2 14a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4Z" fill="#fff3dc" />
+      <path d="M5 26C5 14 14 6 24 6s19 8 19 20c0 3-38 3-38 0Z" fill="#e8564a" />
+      <circle cx="16" cy="17" r="3.2" fill="#fff" />
+      <circle cx="29" cy="13" r="2.6" fill="#fff" />
+      <circle cx="34" cy="21" r="2.2" fill="#fff" />
+    </>
+  ),
+  kleeblatt: (
+    <>
+      <path d="M24 26v17" stroke="#3f9a3c" strokeWidth="3" strokeLinecap="round" />
+      {[0, 90, 180, 270].map((a) => (
+        <path key={a} d="M24 24c-7-3-9-9-6-12 2-2 5-1 6 1 1-2 4-3 6-1 3 3 1 9-6 12Z" fill="#4fb84a" transform={`rotate(${a} 24 24)`} />
+      ))}
+    </>
+  ),
+  zapfen: (
+    <>
+      <path d="M24 5c8 4 12 12 12 20S31 42 24 44c-7-2-12-11-12-19S16 9 24 5Z" fill="#a8713f" />
+      <path d="M14 18c7 4 13 4 20 0M12 26c8 5 16 5 24 0M14 34c7 4 13 4 20 0" fill="none" stroke="#7d5230" strokeWidth="2" strokeLinecap="round" />
+      <path d="M24 5V2" stroke="#7d5230" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  welle: (
+    <>
+      <circle cx="24" cy="24" r="20" fill="#bfe8fb" />
+      <path d="M6 22c5-7 10-7 14 0s9 7 14 0 6-5 9-2" fill="none" stroke="#3b8fe3" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M8 32c4-5 8-5 12 0s8 5 12 0 6-3 8-1" fill="none" stroke="#69c3ee" strokeWidth="3.2" strokeLinecap="round" />
+    </>
+  ),
+  herz: (
+    <>
+      <path d="M24 41C13 32 6 26 6 17c0-6 4.5-10 10-10 3.5 0 6.5 2 8 5 1.5-3 4.5-5 8-5 5.5 0 10 4 10 10 0 9-7 15-18 24Z" fill="#ff4f6d" />
+      <path d="M13 17c0-3 2-5 4.5-5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity=".7" />
+    </>
+  ),
+  polaroid: (
+    <>
+      <rect x="9" y="6" width="30" height="36" rx="3" fill="#fff" stroke="#e3d6b8" strokeWidth="1.5" transform="rotate(-5 24 24)" />
+      <rect x="12.5" y="10" width="23" height="20" rx="1.5" fill="#ffd23f" transform="rotate(-5 24 24)" />
+      <path d="M24 26.5c-3.400-2.800-5.600-4.800-5.600-7.200 0-1.700 1.300-2.900 2.800-2.900 1.100 0 2.100.6 2.800 1.700.7-1.100 1.700-1.700 2.800-1.700 1.5 0 2.800 1.200 2.800 2.900 0 2.400-2.200 4.400-5.600 7.200Z" fill="#ff4f6d" transform="rotate(-5 24 24)" />
+    </>
+  ),
+  tuer: (
+    <>
+      <path d="M11 44V14C11 7 17 4 24 4s13 3 13 10v30Z" fill="#c98b4a" />
+      <path d="M15 44V15c0-5 4-7 9-7s9 2 9 7v29Z" fill="#e0a85e" />
+      <circle cx="29.5" cy="27" r="2.2" fill="#ffd23f" />
+      <rect x="8" y="42" width="32" height="3.5" rx="1.5" fill="#a8713f" />
+    </>
+  ),
   hand: (
     <>
       <path d="M14 26V13a3 3 0 0 1 6 0v8-13a3 3 0 0 1 6 0v12-10a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-5 14-13 14-7 0-11-4-14-10l-5-9c-1-3 2-5 4-3Z" fill="#f6cfae" stroke="#d9a47c" strokeWidth="1.5" />

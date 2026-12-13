@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PALETTE } from '../config'
 import { flat, toon } from '../materials/toon'
@@ -9,7 +9,7 @@ import { hasApples } from './actions'
 import { G } from './config'
 import { appleGeo, flowerBaseGeo, petalsGeo, shellGeo, sproutGeo } from './flora'
 import { ball, box, cone, fuse, place, tint, tube } from './geo'
-import { plotStage, shellsLeft } from './inventory'
+import { findsLeft, plotStage } from './inventory'
 import { runtime } from './runtime'
 import { useGift } from './store'
 import { GARDEN, beds, fencePosts, heightAt, plots, polar, sites, trees } from './world'
@@ -203,30 +203,66 @@ function Garden() {
 
 // ---------------------------------------------------------------- Muscheln und Äpfel
 
-function Shells() {
-  const ref = useRef<THREE.InstancedMesh>(null)
-  const geo = useMemo(shellGeo, [])
-  const all = useMemo(() => shellsLeft().length + 20, [])
+/** Formen der Fundstücke (klein, bunt, je ein paar Dreiecke) */
+const FIND_GEO: Record<string, () => THREE.BufferGeometry[]> = {
+  muschel: () => [place(shellGeo(), { s: 1.7 })],
+  schnecke: () => [
+    tint(place(new THREE.IcosahedronGeometry(0.15, 1), { p: [0, 0.12, 0], s: [1, 0.9, 1] }), '#f4d9b0'),
+    tint(place(new THREE.ConeGeometry(0.12, 0.2, 8), { p: [0.14, 0.2, 0], r: [0, 0, -1.1] }), '#e9b98a'),
+    tint(place(new THREE.TorusGeometry(0.1, 0.025, 5, 10), { p: [0, 0.13, 0.12] }), '#d99a6c'),
+  ],
+  seestern: () => [
+    tint(place(new THREE.IcosahedronGeometry(0.11, 0), { p: [0, 0.05, 0], s: [1, 0.5, 1] }), '#ff8a5c'),
+    ...[0, 1, 2, 3, 4].map((i) => {
+      const a = (i / 5) * Math.PI * 2
+      return tint(place(new THREE.ConeGeometry(0.075, 0.3, 5), { p: [Math.cos(a) * 0.2, 0.04, Math.sin(a) * 0.2], r: [Math.PI / 2, -a + Math.PI / 2, 0], s: [1, 1, 0.55] }), '#ff9d6e')
+    }),
+  ],
+  seeglas: () => [tint(place(new THREE.IcosahedronGeometry(0.13, 0), { p: [0, 0.06, 0], s: [1.2, 0.5, 0.9] }), '#7fd9c4')],
+  treibholz: () => [
+    tint(place(new THREE.CylinderGeometry(0.07, 0.09, 0.75, 7), { p: [0, 0.08, 0], r: [0, 0, Math.PI / 2] }), '#d8c7a6'),
+    tint(place(new THREE.CylinderGeometry(0.04, 0.05, 0.28, 6), { p: [0.12, 0.14, 0.1], r: [0.9, 0, 0.8] }), '#cdb991'),
+  ],
+  // vergraben: nur ein kleiner Sandhügel, das Glitzern kommt von den Teilchen
+  perle: () => [tint(place(new THREE.IcosahedronGeometry(0.3, 1), { p: [0, -0.02, 0], s: [1, 0.3, 1] }), '#ecd9a6')],
+  feder: () => [
+    tint(place(new THREE.IcosahedronGeometry(0.2, 1), { p: [0, 0.07, 0], r: [0, 0, 0.15], s: [1.5, 0.12, 0.42] }), '#ffffff'),
+    tint(place(new THREE.CylinderGeometry(0.012, 0.012, 0.66, 5), { p: [0, 0.075, 0], r: [0, 0, Math.PI / 2 + 0.15] }), '#d9d2c2'),
+  ],
+  pilz: () => [
+    tint(place(new THREE.CylinderGeometry(0.06, 0.08, 0.2, 8), { p: [0, 0.1, 0] }), '#fff3da'),
+    tint(place(new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), { p: [0, 0.18, 0], s: [1, 0.8, 1] }), '#e8564a'),
+    ...[0, 1, 2, 3].map((i) => tint(place(new THREE.IcosahedronGeometry(0.03, 0), { p: [Math.cos(i * 1.7) * 0.09, 0.28 - (i % 2) * 0.03, Math.sin(i * 1.7) * 0.09] }), '#ffffff')),
+  ],
+  kleeblatt: () => [
+    ...[0, 1, 2, 3].map((i) => tint(place(new THREE.IcosahedronGeometry(0.09, 1), { p: [Math.cos((i / 4) * Math.PI * 2) * 0.09, 0.14, Math.sin((i / 4) * Math.PI * 2) * 0.09], s: [1, 0.25, 1] }), '#4fae5a')),
+    tint(place(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 5), { p: [0, 0.07, 0] }), '#4fae5a'),
+  ],
+  zapfen: () => [tint(place(new THREE.IcosahedronGeometry(0.13, 1), { p: [0, 0.1, 0], r: [0, 0, 1.2], s: [1.5, 1, 1] }), '#9a6a43')],
+}
+
+/** Alles, was heute zum Aufheben herumliegt: ein einziges Netz, neu gebaut, wenn etwas fehlt */
+function Finds() {
+  const taken = useGift((s) => s.shells)
+  const geo = useMemo(() => {
+    void taken
+    const parts = findsLeft().flatMap((f) => (FIND_GEO[f.buried ? 'perle' : f.kind] ?? FIND_GEO.muschel)().map((g) => place(g, { p: [f.x, heightAt(f.x, f.z) + 0.015, f.z], r: [0, f.rot, 0], s: 1.25 })))
+    return parts.length ? fuse(parts) : null
+  }, [taken])
+  useEffect(() => () => geo?.dispose(), [geo])
   const st = useRef({ next: 0 })
   useFrame(({ clock }) => {
-    const m = ref.current
-    if (!m || clock.elapsedTime < st.current.next) return
-    st.current.next = clock.elapsedTime + 0.3
-    const left = shellsLeft()
-    for (let i = 0; i < m.count; i++) {
-      const sh = left[i]
-      if (sh) {
-        dummy.position.set(sh.x, heightAt(sh.x, sh.z) + 0.02, sh.z)
-        dummy.rotation.set(0.1, sh.rot, 0)
-        dummy.scale.setScalar(1.5 + sh.kind * 0.25)
-      } else dummy.scale.setScalar(0)
-      dummy.updateMatrix()
-      m.setMatrixAt(i, dummy.matrix)
+    if (clock.elapsedTime < st.current.next) return
+    st.current.next = clock.elapsedTime + 0.9
+    // was in der Nähe liegt, glitzert ab und zu (Vergrabenes deutlich öfter)
+    const p = runtime.player
+    for (const f of findsLeft()) {
+      if (Math.abs(f.x - p.x) > 16 || Math.abs(f.z - p.z) > 16) continue
+      if (f.buried || Math.random() < 0.35) runtime.fx.push({ kind: 'funkeln', x: f.x, y: heightAt(f.x, f.z) + 0.15, z: f.z, n: f.buried ? 2 : 1 })
     }
-    m.instanceMatrix.needsUpdate = true
   })
-  void all
-  return <instancedMesh ref={ref} args={[geo, solid(), 10]} frustumCulled={false} castShadow />
+  if (!geo) return null
+  return <mesh geometry={geo} material={solid()} castShadow />
 }
 
 const APPLE_AT: [number, number, number][] = [
@@ -323,7 +359,7 @@ function Particles() {
           m.setColorAt(idx, col.setHex(0xffe27a))
         } else if (f.kind === 'erde') {
           Object.assign(b, { x: f.x, y: f.y, z: f.z, vx: Math.cos(a) * 1.3, vy: 2.2 + r, vz: Math.sin(a) * 1.3, life: 0.7, size: 0.8, g: 9 })
-          m.setColorAt(idx, col.setHex(0x8a5f3c))
+          m.setColorAt(idx, col.setHex(f.color ?? 0x8a5f3c))
         } else if (f.kind === 'spritzer') {
           Object.assign(b, { x: f.x, y: f.y, z: f.z, vx: Math.cos(a) * 1.4, vy: 2.4 + r * 1.6, vz: Math.sin(a) * 1.4, life: 0.6, size: 0.6, g: 9, floor: -9 })
           m.setColorAt(idx, col.setHex(0xffffff))
@@ -461,7 +497,7 @@ export function Life() {
     <>
       <Beds />
       <Garden />
-      <Shells />
+      <Finds />
       <Apples />
       <Particles />
       <Props />

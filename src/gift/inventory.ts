@@ -5,7 +5,7 @@ import { spiel } from './story'
 import { busy, levelInfo, useGift, type Card } from './store'
 import { FISH, STAMPS, THINGS, TOOLS, TOOL_ORDER, fishById, thingName } from './things'
 import type { ToolId } from './tools3d'
-import { TREE_NOTES, beds, shellSpots } from './world'
+import { TREE_NOTES, beds, findSpots, type FindSpot } from './world'
 
 /**
  * Tasche, Werkzeuge, Stempel: alles, was er sammelt und bekommt.
@@ -173,21 +173,91 @@ export function landCatch(kind: string) {
   })
 }
 
-/** Muscheln liegen jeden Tag neu am Strand */
-export function shellsLeft() {
-  const s = useGift.getState()
-  const taken = s.shells.date === today() ? s.shells.taken : []
-  return shellSpots.filter((m) => !taken.includes(m.id))
+export interface Find extends FindSpot {
+  kind: string
 }
 
-export function collectShell(id: string) {
+const BEACH_FINDS: [string, number][] = [
+  ['muschel', 42],
+  ['schnecke', 20],
+  ['seestern', 16],
+  ['treibholz', 12],
+  ['seeglas', 10],
+]
+const BURIED_FINDS: [string, number][] = [
+  ['perle', 30],
+  ['seeglas', 40],
+  ['muschel', 30],
+]
+const MEADOW_FINDS: [string, number][] = [
+  ['feder', 30],
+  ['pilz', 30],
+  ['zapfen', 28],
+  ['kleeblatt', 12],
+]
+
+/** Zahl zwischen 0 und 1 aus einem Text (immer dieselbe für denselben Text) */
+function hash01(text: string) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  h ^= h >>> 13
+  h = Math.imul(h, 0x5bd1e995)
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296
+}
+
+let findCache: { date: string; list: Find[] } = { date: '', list: [] }
+
+/** Was heute wo liegt: jeden Tag anders, aber den ganzen Tag gleich */
+export function findsToday(): Find[] {
+  const date = today()
+  if (findCache.date === date) return findCache.list
+  const list: Find[] = []
+  for (const sp of findSpots) {
+    if (hash01(date + sp.id) > (sp.beach ? 0.62 : 0.5)) continue
+    const table = sp.buried ? BURIED_FINDS : sp.beach ? BEACH_FINDS : MEADOW_FINDS
+    let v = hash01(sp.id + date + 'art') * table.reduce((a, [, w]) => a + w, 0)
+    let kind = table[0][0]
+    for (const [k, w] of table) {
+      if (v < w) {
+        kind = k
+        break
+      }
+      v -= w
+    }
+    list.push({ ...sp, kind })
+  }
+  findCache = { date, list }
+  return list
+}
+
+/** Fundstücke, die heute noch daliegen */
+export function findsLeft(): Find[] {
   const s = useGift.getState()
   const taken = s.shells.date === today() ? s.shells.taken : []
-  if (taken.includes(id)) return
-  useGift.setState({ shells: { date: today(), taken: [...taken, id] } })
-  pop(1.5)
-  addItem('muschel')
-  bump('muschel')
+  return findsToday().filter((m) => !taken.includes(m.id))
+}
+
+/** Bücken und aufheben (oder aus dem Sand graben) */
+export function pickUp(id: string) {
+  const f = findsLeft().find((x) => x.id === id)
+  if (!f || runtime.act) return
+  startAct(f.buried ? 'graben' : 'pfluecken', f.buried ? 1100 : 750, f)
+  if (f.buried) runtime.fx.push({ kind: 'erde', x: f.x, y: 0.05, z: f.z, n: 7, color: 0xe6cf9a })
+  window.setTimeout(
+    () => {
+      const s = useGift.getState()
+      const taken = s.shells.date === today() ? s.shells.taken : []
+      if (taken.includes(id)) return
+      useGift.setState({ shells: { date: today(), taken: [...taken, id] } })
+      runtime.fx.push({ kind: 'funkeln', x: f.x, y: 0.4, z: f.z, n: f.buried ? 10 : 5 })
+      pop(1.5)
+      addItem(f.kind)
+      if (f.beach) bump('muschel')
+      if (f.kind === 'perle') bump('perle')
+      bump('fund')
+    },
+    f.buried ? 850 : 480,
+  )
 }
 
 // ---------------------------------------------------------------- Garten

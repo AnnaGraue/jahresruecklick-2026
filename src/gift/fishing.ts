@@ -97,6 +97,7 @@ const setUi = (f: 'aus' | 'warten' | 'biss') => {
 export function canFish() {
   const p = runtime.player
   const r = Math.hypot(p.x, p.z)
+  if (runtime.swimming) return false
   return r > G.radius + 0.4 || (onDock(p.x, p.z) && p.z > G.radius + 1)
 }
 

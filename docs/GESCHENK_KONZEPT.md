@@ -254,3 +254,36 @@ Geschenke (`danke`). Bis dahin stehen dort Entwürfe und Platzhalter.
 **Figuren-Werkstatt**: `/unsere-insel.html?studio` zeigt beide Figuren groß
 (Parameter `dreh`, `zoom`, `act`, `tool`, `emote`).
 
+
+## 15. Orte, Erinnerungen, Schwimmen, Finden (Stand 13.12.2026)
+
+**Orte statt Kapitel-Häuschen.** Jedes Kapitel ist ein Ort mit eigenem Viertel auf der Insel:
+Zürich, Berlin, Mannheim, Leipzig, München. Was in einem Viertel steht, beschreibt
+`src/gift/quarters.ts` (Hausform, Farben, Kulissen, Plätze für Erinnerungen, Pflaster, Einrichtung).
+
+| Ort | Haus | Kulisse | Innen |
+|---|---|---|---|
+| Zürich | Stadthaus mit Markise | Weihnachtsmarkt mit Lichterbogen, Altstadtgasse, Seepromenade, Segelboote, Aussichtsterrasse | Café mit goldenem Telefon |
+| Berlin | Altbau mit Balkon | Fernsehturm | Altbauzimmer mit Plattenspieler |
+| Mannheim | Ziegelhaus | Wasserturm | Wohnküche |
+| Leipzig | Gründerzeithaus | Musikpavillon | Musikzimmer mit Klavier |
+| München | Chalet mit Blumenbalkon | Maibaum, Biertisch | Stube mit Kachelofen |
+
+Berlin, Mannheim, Leipzig, München sind Platzhalter (`"entwurf": true`), bis Anna Daten, Texte und Fotos liefert.
+
+**Erinnerungen finden.** Ein Kapitel kann `erinnerungen` haben: `{ id, titel, platz, innen?, text, fotos }`.
+`platz` ist ein benannter Platz im Viertel (`spots` in `quarters.ts`). Nach der Ankunft beginnt die
+Suche (Stufe `suche`): Goldene Polaroids schweben an den Plätzen, die Karte zeigt sie als goldene Punkte.
+Jede gefundene Erinnerung zeigt Annas Sätze und die Fotos und zählt als Herz (`er:<id>`).
+Erinnerungen mit `innen: true` liegen im Haus des Ortes (Zürich: das goldene Telefon im Café).
+Sind alle gefunden, gibt es ein Herz extra und der nächste Brief kommt.
+
+**In alle Häuser gehen.** Jedes offene Haus hat eine Tür („Reingehen"). Innen hängen die Fotos des Ortes
+an der Wand; von dort blättert man durch alle Fotos des Ortes.
+
+**Schwimmen.** Ab hüfttiefem Wasser schwimmt er (Brustschwimmen, langsamer als Laufen), bis zu einer
+Grenze draußen im Meer. Stempel: „Seepferdchen" und „Freischwimmer".
+
+**Finden.** Am Strand und auf der Wiese liegen jeden Tag andere Fundstücke (Muschel, Schneckenhaus,
+Seestern, Seeglas, Treibholz, Feder, Pilz, Kleeblatt, Zapfen). Manche stecken im Sand („Im Sand graben"),
+selten ist eine Perle dabei. Alles landet in Tasche und Sammlung.

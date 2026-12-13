@@ -54,16 +54,33 @@ export interface Photo {
   notiz: string
 }
 
+/** Eine einzelne Erinnerung, die er im Viertel (oder im Haus) findet */
+export interface Memory {
+  id: string
+  titel: string
+  /** Platz im Viertel, siehe quarters.ts (z. B. markt, see, aussicht) */
+  platz: string
+  /** liegt im Haus statt draußen */
+  innen?: boolean
+  text: Line[]
+  fotos: Photo[]
+}
+
 export interface Chapter {
   id: string
+  /** Jahr-Monat-Tag oder nur Jahr-Monat */
   datum: string
   titel: string
   ort: string
+  /** Art des Viertels und des Hauses, siehe quarters.ts */
   haus: string
   brief: string
   geschichte: Line[]
   frage?: { text: string; antworten: Answer[] }
   fotos: Photo[]
+  erinnerungen?: Memory[]
+  /** noch ohne echte Inhalte: kommt in der Reihenfolge nach den fertigen Kapiteln */
+  entwurf?: boolean
 }
 
 interface YearFile {
@@ -75,7 +92,12 @@ const years = import.meta.glob<YearFile>('../../data/unsere-insel/2*.json', { ea
 
 export const chapters: Chapter[] = Object.values(years)
   .flatMap((y) => y.kapitel)
-  .sort((a, b) => a.datum.localeCompare(b.datum))
+  .sort((a, b) => Number(!!a.entwurf) - Number(!!b.entwurf) || a.datum.localeCompare(b.datum))
+
+export const memoriesOf = (c: Chapter) => c.erinnerungen ?? []
+/** Kennung, unter der eine gefundene Erinnerung bei den Herzen gespeichert wird */
+export const memKey = (id: string) => 'er:' + id
+export const allMemories = chapters.flatMap(memoriesOf)
 
 export const chapterById = new Map(chapters.map((c) => [c.id, c]))
 
@@ -89,6 +111,8 @@ export const spiel = spielJson as unknown as {
   unterwegs: string[]
   tagessaetze: string[]
   ortGesperrt: string
+  /** was Anna sagt, solange er im Viertel Erinnerungen sucht */
+  suche: { draussen: string[]; drinnen: string }
   zuhause: { tuer: string; foto: string }
   /** Werkzeuge, die Anna nach und nach schenkt */
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
@@ -107,7 +131,7 @@ export const photoUrl = (datei: string) => `./unsere-insel/fotos/${datei}`
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 export function datumText(iso: string) {
   const [y, m, d] = iso.split('-').map(Number)
-  return `${d}. ${MONATE[m - 1]} ${y}`
+  return d ? `${d}. ${MONATE[m - 1]} ${y}` : `${MONATE[m - 1]} ${y}`
 }
 
 /** Lange Sätze auf Sprechblasen-Seiten verteilen (max. zwei Zeilen) */

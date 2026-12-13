@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from '../lib/storage'
-import { chapters, type Chapter, type Emote, type Photo, type Who } from './story'
+import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type Photo, type Who } from './story'
 import { STAMPS } from './things'
 import type { ToolId } from './tools3d'
 import { heartSpots } from './world'
@@ -16,9 +16,10 @@ const prefersReducedMotion = (() => {
 
 /**
  * Wo die Geschichte steht:
- * intro = Anna am Steg treffen · brief = Post wartet · weg = zum Häuschen laufen · frei = alles erlebt
+ * intro = Anna am Steg treffen · brief = Post wartet · weg = ins Viertel laufen ·
+ * suche = Erinnerungen im Viertel finden · frei = alles erlebt
  */
-export type Stage = 'intro' | 'brief' | 'weg' | 'frei'
+export type Stage = 'intro' | 'brief' | 'weg' | 'suche' | 'frei'
 
 export interface Choice {
   text: string
@@ -57,6 +58,8 @@ interface Settings {
 interface GiftState {
   phase: 'title' | 'play'
   scene: 'island' | 'home'
+  /** in welchem Haus er ist: 'home' oder die Kennung des Kapitels */
+  room: string
   stage: Stage
   /** freigeschaltete Kapitel */
   done: string[]
@@ -77,6 +80,7 @@ interface GiftState {
   plots: Record<string, { art: number; t: number; w: number }>
   /** Bäume: wann zuletzt geschüttelt (Tag) bzw. Äpfel geerntet (Zeit) */
   shaken: Record<string, number>
+  /** heute schon aufgehobene Fundstücke */
   shells: { date: string; taken: string[] }
   /** Sammlung: gefangene Fische (Art → Anzahl) */
   fish: Record<string, number>
@@ -117,6 +121,7 @@ export const useGift = create<GiftState>()(
     (set, get) => ({
       phase: 'title',
       scene: 'island',
+      room: 'home',
       stage: 'intro',
       done: [],
       hearts: [],
@@ -178,7 +183,7 @@ export const useGift = create<GiftState>()(
     }),
     {
       name: 'unsere-insel',
-      version: 2,
+      version: 3,
       migrate: (saved) => saved as GiftState,
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
@@ -204,8 +209,12 @@ export const useGift = create<GiftState>()(
         const s = { ...current, ...(saved as Partial<GiftState>) }
         s.settings = { ...current.settings, ...((saved as Partial<GiftState>)?.settings ?? {}) }
         s.done = (s.done ?? []).filter((id) => chapters.some((c) => c.id === id))
-        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id) || STAMPS.some((st) => 'st:' + st.id === id))
-        if (s.stage !== 'intro') s.stage = s.done.length >= chapters.length ? 'frei' : s.stage === 'frei' ? 'brief' : s.stage
+        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id) || STAMPS.some((st) => 'st:' + st.id === id) || allMemories.some((m) => memKey(m.id) === id))
+        if (s.stage !== 'intro') {
+          if (searchChapter(s)) s.stage = 'suche'
+          else if (s.done.length >= chapters.length) s.stage = 'frei'
+          else if (s.stage === 'frei' || s.stage === 'suche') s.stage = 'brief'
+        }
         return s
       },
     },
@@ -215,10 +224,16 @@ export const useGift = create<GiftState>()(
 // ---------------------------------------------------------------- abgeleitete Werte
 
 /** Kapitel, das als Nächstes dran ist */
-export function currentChapter(s = useGift.getState()): Chapter | null {
-  if (s.stage === 'intro' || s.stage === 'frei') return null
+export function currentChapter(s: Pick<GiftState, 'stage' | 'done'> = useGift.getState()): Chapter | null {
+  if (s.stage === 'intro' || s.stage === 'frei' || s.stage === 'suche') return null
   return chapters.find((c) => !s.done.includes(c.id)) ?? null
 }
+
+/** Viertel, in dem noch Erinnerungen zu finden sind */
+export function searchChapter(s: Pick<GiftState, 'done' | 'hearts'> = useGift.getState()): Chapter | null {
+  return chapters.find((c) => s.done.includes(c.id) && memoriesOf(c).some((m) => !s.hearts.includes(memKey(m.id)))) ?? null
+}
+export const foundIn = (c: Chapter, hearts: string[]) => memoriesOf(c).filter((m) => hearts.includes(memKey(m.id))).length
 
 export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
@@ -231,7 +246,7 @@ const POINTS_PER_CHAPTER = 3
 const LEVEL_AT = [0, 0.14, 0.38, 0.64, 0.9]
 
 export function levelInfo(done: number, hearts: number) {
-  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length
+  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length
   const points = done * POINTS_PER_CHAPTER + hearts
   const steps = LEVEL_AT.map((f) => Math.round(f * max))
   let level = 0

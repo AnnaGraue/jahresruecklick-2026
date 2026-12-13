@@ -87,6 +87,13 @@
     "Platzhalter: Schön, dass du wieder da bist."
   ],
   "ortGesperrt": "Hier fehlt noch was. Vielleicht weiß Anna mehr?",
+  "suche": {
+    "draussen": [
+      "Schau dich um! Was golden funkelt, ist eine Erinnerung von uns.",
+      "Hier im Viertel ist noch was versteckt. Die Herzen zeigen dir den Weg."
+    ],
+    "drinnen": "Eine fehlt noch. Warst du schon im Haus?"
+  },
   "zuhause": {
     "tuer": "Unser Zuhause",
     "foto": "Weißt du noch?"
@@ -111,6 +118,9 @@
     "blume": "Für mich? Die hast du selbst gepflanzt, oder?",
     "fisch": "Den hast du gefangen? Ich bin beeindruckt!",
     "stiefel": "Ein … Stiefel. Du bist ein Romantiker.",
+    "perle": "Eine echte Perle? Die heb ich für immer auf.",
+    "kleeblatt": "Vier Blätter! Jetzt haben wir doppelt Glück.",
+    "seestern": "Ein Seestern! Der bekommt einen Ehrenplatz.",
     "sonst": "Für mich? Danke dir!"
   },
   "zettel": [

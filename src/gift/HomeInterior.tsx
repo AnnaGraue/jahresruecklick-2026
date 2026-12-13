@@ -1,64 +1,16 @@
 import { RoundedBox } from '@react-three/drei'
-import { useEffect, useState } from 'react'
 import * as THREE from 'three'
 import { PALETTE } from '../config'
 import { flat, toon } from '../materials/toon'
 import { StaticMerge } from '../scene/StaticMerge'
-import { FRAME_SLOTS, frameSlot } from './actions'
+import { roomFrames } from './actions'
+import { Frame } from './Rooms'
 import { HOME } from './config'
-import { heartGeometry } from './shapes'
-import { chapterById, photoUrl } from './story'
 import { useGift } from './store'
-
-/** Bilderrahmen: zeigt das erste Foto des Kapitels (oder ein Herz, solange das Foto fehlt) */
-function Frame({ id, index }: { id: string; index: number }) {
-  const [tex, setTex] = useState<THREE.Texture | null>(null)
-  const file = chapterById.get(id)?.fotos[0]?.datei
-  useEffect(() => {
-    if (!file) return
-    let alive = true
-    let loaded: THREE.Texture | null = null
-    new THREE.TextureLoader().load(
-      photoUrl(file),
-      (t) => {
-        t.colorSpace = THREE.SRGBColorSpace
-        loaded = t
-        if (alive) setTex(t)
-        else t.dispose()
-      },
-      undefined,
-      () => undefined,
-    )
-    return () => {
-      alive = false
-      loaded?.dispose()
-    }
-  }, [file])
-  const f = frameSlot(index)
-  const tilt = ((index * 37) % 7) / 7 - 0.5
-  return (
-    <group position={[f.x - HOME.x, f.y, f.z - HOME.z]} rotation-z={tilt * 0.12}>
-      <RoundedBox args={[1.25, 1.0, 0.08]} radius={0.04} smoothness={2} material={toon('#ffffff')} castShadow />
-      {tex ? (
-        <mesh position={[0, 0.06, 0.045]}>
-          <planeGeometry args={[1.05, 0.72]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
-        </mesh>
-      ) : (
-        <>
-          <mesh position={[0, 0.06, 0.045]} material={flat('#ffe3ea')}>
-            <planeGeometry args={[1.05, 0.72]} />
-          </mesh>
-          <mesh geometry={heartGeometry()} material={flat(PALETTE.koralle)} position={[0, 0.06, 0.07]} scale={[0.4, 0.4, 0.1]} />
-        </>
-      )}
-    </group>
-  )
-}
 
 /** Das gemeinsame Zuhause von innen: wie ein Puppenhaus, vorn offen. */
 export function HomeInterior() {
-  const visible = useGift((s) => s.scene === 'home')
+  const visible = useGift((s) => s.scene === 'home' && s.room === 'home')
   const done = useGift((s) => s.done)
   const wood = toon('#e4b97f')
   const wall = toon('#fff3da')
@@ -146,8 +98,8 @@ export function HomeInterior() {
         {/* Fußmatte am Ausgang */}
         <RoundedBox args={[1.7, 0.06, 0.8]} radius={0.03} smoothness={1} position={[0, 0.03, 3.0]} material={toon(PALETTE.koralle)} />
       </StaticMerge>
-      {done.slice(0, FRAME_SLOTS).map((id, i) => (
-        <Frame key={id} id={id} index={i} />
+      {roomFrames('home', done, []).map((f, i) => (
+        <Frame key={f.id} file={f.fotos[0]?.datei} index={i} />
       ))}
     </group>
   )

@@ -27,7 +27,7 @@ vec4 curveWorld(vec4 wp) {
 }
 `
 
-const project = (wind: number) => /* glsl */ `
+const project = (wind: number, extra = '') => /* glsl */ `
 vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_BATCHING
   mvPosition = batchingMatrix * mvPosition;
@@ -36,6 +36,7 @@ vec4 mvPosition = vec4( transformed, 1.0 );
   mvPosition = instanceMatrix * mvPosition;
 #endif
 mvPosition = modelMatrix * mvPosition;
+${extra}
 ${
   wind > 0
     ? `{
@@ -62,17 +63,59 @@ const RIM = /* glsl */ `
 #include <opaque_fragment>
 `
 
-/** Hängt Biegung (und optional Wind) an ein eingebautes three.js-Material. */
-export function applyCurve<T extends THREE.Material>(mat: T, wind = 0): T {
+export interface CurveExtras {
+  /** je Instanz ausblendbar (Attribut aFade 0…1): gepunktet durchsichtig, wenn etwas die Sicht verdeckt */
+  fade?: boolean
+  /** kachelnde Feinstruktur über die Welt gelegt (R = Wiese, G = Sand und Weg) */
+  detail?: THREE.Texture
+  /** Kachelgröße der Feinstruktur in Metern */
+  detailSize?: number
+}
+
+/** Hängt Biegung (und optional Wind, Ausblenden, Feinstruktur) an ein eingebautes three.js-Material. */
+export function applyCurve<T extends THREE.Material>(mat: T, wind = 0, extras: CurveExtras = {}): T {
   const isToon = (mat as unknown as { isMeshToonMaterial?: boolean }).isMeshToonMaterial
+  const { fade, detail } = extras
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, curveUniforms)
+    if (detail) {
+      shader.uniforms.uDetail = { value: detail }
+      shader.uniforms.uDetailScale = { value: 1 / (extras.detailSize ?? 5) }
+    }
+    const pars = (fade ? 'attribute float aFade;\nvarying float vFade;\n' : '') + (detail ? 'varying vec2 vWxz;\n' : '')
+    const extra = (fade ? 'vFade = aFade;\n' : '') + (detail ? 'vWxz = mvPosition.xz;\n' : '')
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\n' + CURVE_PARS)
-      .replace('#include <project_vertex>', project(wind))
+      .replace('#include <common>', '#include <common>\n' + CURVE_PARS + pars)
+      .replace('#include <project_vertex>', project(wind, extra))
     if (isToon) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM)
+    if (fade) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vFade;')
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>
+          if (vFade > 0.01) {
+            // gepunktetes Ausblenden: wirkt auf dem Handy wie echte Transparenz, kostet aber nichts
+            float n = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+            if (n < vFade) discard;
+          }`,
+        )
+    }
+    if (detail) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;\nuniform float uDetailScale;\nvarying vec2 vWxz;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            vec3 dt = texture2D(uDetail, vWxz * uDetailScale).rgb;
+            float meadow = smoothstep(0.02, 0.14, diffuseColor.g - diffuseColor.r);
+            diffuseColor.rgb *= 0.62 + 0.76 * mix(dt.g, dt.r, meadow);
+          }`,
+        )
+    }
   }
-  mat.customProgramCacheKey = () => `curved-v3-${wind}-${isToon ? 'rim' : ''}`
+  mat.customProgramCacheKey = () => `curved-v4-${wind}-${isToon ? 'rim' : ''}-${fade ? 'fade' : ''}-${detail ? 'detail' : ''}`
   return mat
 }
 

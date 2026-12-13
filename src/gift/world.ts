@@ -1,6 +1,7 @@
 import { mulberry32 } from '../world/rng'
 import { G, HOME } from './config'
-import { chapters, type Chapter } from './story'
+import { quarterOf, type QuarterDef } from './quarters'
+import { chapters, memKey, memoriesOf, type Chapter, type Memory } from './story'
 
 /**
  * Aufbau der Insel: Steg im Süden, Zuhause in der Mitte, Rundweg,
@@ -25,8 +26,8 @@ const smooth = (v: number, a: number, b: number) => {
 }
 export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z)
 
-/** true, solange die Figur im Haus ist (dort ist der Boden eben) */
-export const worldState = { interior: false }
+/** true, solange die Figur im Haus ist (dort ist der Boden eben); room = Art der Einrichtung */
+export const worldState = { interior: false, room: 'home' }
 
 // ---------------------------------------------------------------- Häuschen
 
@@ -45,6 +46,17 @@ export interface Site {
   wait: Vec
   radius: number
   height: number
+  /** Viertel: Hausform, Farben, Wahrzeichen, Plätze */
+  q: QuarterDef
+  /** Tür des Hauses und der Platz davor */
+  door: Vec
+}
+
+/** Punkt aus dem Viertel (Ursprung Haus, +z zur Inselmitte) in Inselkoordinaten */
+export function fromSite(s: { x: number; z: number; rot: number }, lx: number, lz: number): Vec {
+  const c = Math.cos(s.rot)
+  const sn = Math.sin(s.rot)
+  return { x: s.x + lx * c + lz * sn, z: s.z - lx * sn + lz * c }
 }
 
 const FIRST = (42 * Math.PI) / 180
@@ -55,6 +67,8 @@ export const sites: Site[] = chapters.map((chapter, index) => {
   const phi = n === 1 ? Math.PI : FIRST + ((LAST - FIRST) * index) / (n - 1)
   const p = polar(phi, G.siteR)
   const side = polar(phi + 0.075, G.siteR - 3.9)
+  const q = quarterOf(chapter.haus)
+  const rot = Math.atan2(-p.x, -p.z)
   return {
     id: chapter.id,
     index,
@@ -62,14 +76,54 @@ export const sites: Site[] = chapters.map((chapter, index) => {
     phi,
     x: p.x,
     z: p.z,
-    rot: Math.atan2(-p.x, -p.z),
+    rot,
     stand: polar(phi, G.siteR - 4.6),
     wait: side,
     radius: 2.7,
-    height: 4.4,
+    height: q.height,
+    q,
+    door: fromSite({ x: p.x, z: p.z, rot }, 0, 2.1),
   }
 })
 export const siteById = new Map(sites.map((s) => [s.id, s]))
+
+/** Alles, was in den Vierteln steht (Stände, Wahrzeichen, Boote …), in Inselkoordinaten */
+export interface Piece {
+  site: Site
+  kind: string
+  x: number
+  z: number
+  rot: number
+  r: number
+  h: number
+  clear: number
+}
+export const pieces: Piece[] = sites.flatMap((site) =>
+  site.q.pieces.map((d) => ({ site, kind: d.kind, ...fromSite(site, d.x, d.z), rot: site.rot + (d.rot ?? 0), r: d.r ?? 0, h: d.h ?? 0, clear: d.clear ?? (d.r ?? 0) + 0.8 })),
+)
+/** gepflasterte Flächen (Ellipsen) für das Bodenbild */
+export const pavings = sites.flatMap((site) => site.q.paving.map((d) => ({ site, ...fromSite(site, d.x, d.z), rx: d.rx, rz: d.rz, rot: site.rot })))
+
+/** Plätze, an denen Erinnerungen liegen */
+export interface MemorySpot {
+  /** Kennung bei den Herzen: er:<id> */
+  key: string
+  mem: Memory
+  site: Site
+  x: number
+  z: number
+  inside: boolean
+}
+export const memorySpots: MemorySpot[] = sites.flatMap((site) =>
+  memoriesOf(site.chapter).map((mem, i, all) => {
+    const at = site.q.spots[mem.platz]
+    // ohne festen Platz: im Halbkreis vor dem Haus
+    const a = ((i + 0.5) / all.length - 0.5) * 2.4
+    const p = at ? fromSite(site, at[0], at[1]) : fromSite(site, Math.sin(a) * 7.5, 2 + Math.cos(a) * 5)
+    return { key: memKey(mem.id), mem, site, x: p.x, z: p.z, inside: !!mem.innen }
+  }),
+)
+export const spotByKey = new Map(memorySpots.map((m) => [m.key, m]))
 
 /** Tür des Zuhauses (Südseite) */
 export const DOOR: Vec = { x: 0, z: 2.6 }
@@ -130,6 +184,13 @@ export const onDock = (x: number, z: number) => Math.abs(x) < 1.45 && z > G.radi
 /** Ist dort Wasser (für die Angel)? */
 export const isWater = (x: number, z: number) => Math.hypot(x, z) > G.water && !(Math.abs(x) < 1.7 && z > 0 && z < G.radius + G.dockLen + 0.4)
 
+/** Hier bleibt der Boden eben (Stände, Terrasse, Wahrzeichen) */
+const flats = pieces.filter((p) => p.clear > 0 && Math.hypot(p.x, p.z) < G.radius).map((p) => ({ x: p.x, z: p.z, r: p.clear }))
+
+/** Ab dieser Wassertiefe schwimmt er */
+export const SWIM_DEPTH = -0.95
+export const isDeep = (x: number, z: number) => !worldState.interior && !onDock(x, z) && Math.hypot(x, z) > G.radius + 6.1
+
 export function heightAt(x: number, z: number) {
   if (worldState.interior) return 0
   const r = Math.hypot(x, z)
@@ -142,6 +203,11 @@ export function heightAt(x: number, z: number) {
   for (const s of sites) {
     const d = Math.hypot(s.x - x, s.z - z) - 5
     if (d < 4) w *= smooth(d, 0, 4)
+    if (w <= 0) return 0
+  }
+  for (const f of flats) {
+    const d = Math.hypot(f.x - x, f.z - z) - f.r
+    if (d < 3) w *= smooth(d, 0, 3)
     if (w <= 0) return 0
   }
   const h1 = 0.5 + 0.5 * Math.sin(x * 0.19 + 1.7) * Math.sin(z * 0.17 - 0.4)
@@ -199,7 +265,17 @@ const TUFTS = [0x79c257, 0x6dba52, 0x8ad062]
 export const nature: NatureSet = { trees: [], pines: [], rocks: [], bushes: [], flowers: [], tufts: [] }
 export const trees: Tree[] = []
 export const beds: Bed[] = []
-export const shellSpots: { id: string; x: number; z: number; rot: number; kind: number }[] = []
+/** Stellen, an denen etwas zum Aufheben liegen kann (was und ob, entscheidet der Tag) */
+export interface FindSpot {
+  id: string
+  x: number
+  z: number
+  rot: number
+  beach: boolean
+  /** im Sand vergraben: nur ein Glitzern verrät die Stelle */
+  buried: boolean
+}
+export const findSpots: FindSpot[] = []
 /** so viele Zettel von Anna stecken in Bäumen */
 export const TREE_NOTES = 5
 const natureColliders: Collider[] = []
@@ -212,7 +288,13 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     { x: 0, z: 0, r: 8.5 },
     { x: GARDEN.x, z: GARDEN.z, r: 3.9 },
   ]
-  for (const s of sites) occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
+  for (const s of sites) {
+    occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
+    // freie Sicht vom Rundweg auf den Eingang des Viertels
+    for (const lz of [8.4, 11.2, 13.6]) occupied.push({ ...fromSite(s, 0, lz), r: 2.6 })
+  }
+  for (const pc of pieces) if (pc.clear > 0) occupied.push({ x: pc.x, z: pc.z, r: pc.clear })
+  for (const m of memorySpots) if (!m.inside) occupied.push({ x: m.x, z: m.z, r: 1.6 })
   const free = (x: number, z: number, r: number, pathGap: number) => {
     if (pathDistance(x, z) < pathGap) return false
     return occupied.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r)
@@ -299,10 +381,18 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     if (trees.some((o) => o.note >= 0 && Math.hypot(o.x - t.x, o.z - t.z) < 14)) continue
     t.note = notes++
   }
-  // Muscheln am Strand
-  for (let i = 0; i < 10; i++) {
-    const p = polar(0.35 + ((i + rnd() * 0.6) / 10) * (TAU - 0.7), G.radius + 1.3 + rnd() * 1.4)
-    shellSpots.push({ id: 'm' + i, x: p.x, z: p.z, rot: rnd() * TAU, kind: i % 3 })
+  // Fundstellen am Strand …
+  for (let i = 0; i < 30; i++) {
+    const p = polar(0.3 + ((i + rnd() * 0.7) / 30) * (TAU - 0.6), G.radius + 0.9 + rnd() * 2)
+    findSpots.push({ id: 's' + i, x: p.x, z: p.z, rot: rnd() * TAU, beach: true, buried: i % 4 === 3 })
+  }
+  // … und auf der Wiese
+  let f = 0
+  for (let tries = 0; tries < 500 && f < 16; tries++) {
+    const p = polar(((f + rnd()) / 16) * TAU, 10 + rnd() * 28)
+    if (!free(p.x, p.z, 0.7, 0.6)) continue
+    findSpots.push({ id: 'w' + f, x: p.x, z: p.z, rot: rnd() * TAU, beach: false, buried: false })
+    f++
   }
 })()
 
@@ -319,6 +409,18 @@ export const islandColliders: Collider[] = [
   { x: 0, z: 0, r: 3.5, h: 5.8 },
   ...sites.map((s) => ({ x: s.x, z: s.z, r: s.radius, h: s.height, site: s.id })),
   ...natureColliders,
+  ...pieces.flatMap((pc): Collider[] => {
+    const at = (lx: number, lz: number, r: number, h = pc.h): Collider => {
+      const c = Math.cos(pc.rot)
+      const sn = Math.sin(pc.rot)
+      return { x: pc.x + lx * c + lz * sn, z: pc.z - lx * sn + lz * c, r, h: h || undefined, site: pc.site.id }
+    }
+    if (pc.kind === 'stadtzeile') return [at(-2.9, 0, 1.55, 6.5), at(0, 0, 1.55, 7.5), at(2.9, 0, 1.55, 6.5)]
+    if (pc.kind === 'lichterbogen') return [at(-2.05, 0, 0.3, 0), at(2.05, 0, 0.3, 0)]
+    if (pc.kind === 'promenade') return [at(-2.2, 0.4, 0.75, 0)]
+    if (pc.kind === 'pavillon') return [0, 1, 2, 3, 4, 5].map((i) => at(Math.cos((i / 6) * TAU) * 1.9, Math.sin((i / 6) * TAU) * 1.9, 0.22, i === 0 ? 4.2 : 0))
+    return pc.r > 0 ? [at(0, 0, pc.r)] : []
+  }),
   ...fencePosts.map((f) => ({ x: f.x, z: f.z, r: 0.42 })),
   // Briefkasten neben dem Platz
   { x: 3.3, z: 6.4, r: 0.35 },
@@ -334,13 +436,58 @@ export const homeColliders: Collider[] = [
   { x: HOME.x - 2.7, z: HOME.z + 1.4, r: 0.6 },
   { x: HOME.x + 2.85, z: HOME.z - 2.85, r: 0.4 },
 ]
+/** Möbel in den anderen Häusern (je Einrichtung; relativ zur Raum-Mitte) */
+const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
+  cafe: [
+    [-1.9, -2.5, 1.0],
+    [-0.4, -2.5, 1.0],
+    [1.3, -0.6, 0.85],
+    [-2.6, 1.0, 0.7],
+    [2.8, -2.8, 0.45],
+  ],
+  loft: [
+    [-2.2, -2.4, 1.0],
+    [-1.0, -2.4, 0.9],
+    [2.6, -2.5, 0.8],
+    [2.7, 0.9, 0.6],
+  ],
+  kueche: [
+    [-2.2, -2.7, 0.9],
+    [-0.8, -2.7, 0.9],
+    [0.6, -2.7, 0.9],
+    [0.6, 0.3, 1.25],
+    [2.8, -2.6, 0.5],
+  ],
+  musik: [
+    [-1.9, -2.4, 1.1],
+    [-0.9, -2.5, 1.0],
+    [2.6, -1.2, 0.8],
+    [-2.7, 1.2, 0.55],
+  ],
+  stube: [
+    [2.5, -2.5, 1.0],
+    [-2.0, -2.2, 1.0],
+    [-2.5, -0.9, 0.9],
+    [-1.3, -1.0, 0.9],
+  ],
+  zimmer: [
+    [-1.6, -2.5, 1.0],
+    [2.6, -2.4, 0.7],
+  ],
+}
+export const roomColliders = (room: string): Collider[] => (room === 'home' ? homeColliders : (ROOM_BLOCKS[room] ?? []).map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r })))
+/** Platz einer Erinnerung im Haus (Raumkoordinaten) */
+export const roomSpot = (m: MemorySpot): Vec => {
+  const at = m.site.q.spots[m.mem.platz] ?? [0, -0.5]
+  return { x: HOME.x + at[0], z: HOME.z + at[1] }
+}
 export const HOME_SPAWN: Vec = { x: HOME.x, z: HOME.z + 1.7 }
 export const HOME_EXIT: Vec = { x: HOME.x, z: HOME.z + 2.95 }
 
 /** Schiebt eine Position aus Hindernissen heraus und hält sie auf der Insel bzw. im Raum. */
-export function resolvePosition(p: { x: number; z: number }, radius: number, unlocked: (id: string) => boolean) {
+export function resolvePosition(p: { x: number; z: number }, radius: number, unlocked: (id: string) => boolean, swim = false) {
   if (worldState.interior) {
-    for (const c of homeColliders) push(p, c, radius)
+    for (const c of roomColliders(worldState.room)) push(p, c, radius)
     p.x = Math.min(HOME.x + HOME.halfW - 0.6, Math.max(HOME.x - HOME.halfW + 0.6, p.x))
     p.z = Math.min(HOME.z + HOME.halfD - 0.25, Math.max(HOME.z - HOME.halfD + 0.9, p.z))
     return
@@ -353,6 +500,14 @@ export function resolvePosition(p: { x: number; z: number }, radius: number, unl
     push(p, c, radius)
   }
   const r = Math.hypot(p.x, p.z)
+  if (swim) {
+    // er darf ins Wasser: erst weit draußen ist Schluss
+    if (r > G.swim) {
+      p.x *= G.swim / r
+      p.z *= G.swim / r
+    }
+    return
+  }
   if (r > G.walk) {
     const dock = p.z > 0 && Math.abs(p.x) < 1.15 && p.z < G.radius + G.dockLen - 1.2
     if (dock) p.x = Math.min(1.15, Math.max(-1.15, p.x))

@@ -1,56 +1,263 @@
 {
-  "hinweis": "PLATZHALTER. Die echten Kapitel entstehen aus Annas Geschichten und Fotos. Reihenfolge = Datum.",
+  "hinweis": "Kapitel = Orte. Zürich ist echt (Texte sind Entwürfe, bis Anna sie freigegeben hat). Alles mit 'entwurf: true' und 'Platzhalter' muss Anna noch füllen. Reihenfolge = Datum; Entwürfe kommen danach.",
   "jahr": 2026,
   "kapitel": [
     {
-      "id": "p1",
-      "datum": "2026-05-01",
-      "titel": "Platzhalter eins",
-      "ort": "Irgendwo",
-      "haus": "cafe",
-      "brief": "Platzhalter-Brief: Komm zum ersten Häuschen. Ich muss dir was zeigen!",
+      "id": "zuerich",
+      "datum": "2026-12",
+      "titel": "Zürich",
+      "ort": "Zürich",
+      "haus": "zuerich",
+      "brief": "Weißt du noch, Zürich? Ich hab unser Zürich auf die Insel geholt. Folg den Herzen, ich warte dort auf dich!",
       "geschichte": [
-        { "wer": "anna", "text": "Platzhalter: Hier erzählt Anna die erste Erinnerung." },
-        { "wer": "anna", "text": "Platzhalter: Und hier geht sie noch ein bisschen weiter.", "gefuehl": "lachen" }
+        {
+          "wer": "anna",
+          "text": "Zürich! Unsere Tage dort waren so schön.",
+          "gefuehl": "herz"
+        },
+        {
+          "wer": "anna",
+          "text": "Der Weihnachtsmarkt, deine Freunde, unsere Spaziergänge am See …"
+        },
+        {
+          "wer": "anna",
+          "text": "Und dann dieser eine Anruf. Weißt du noch?",
+          "gefuehl": "lachen"
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab hier {n} Erinnerungen versteckt. Sie funkeln golden. Findest du alle?",
+          "gefuehl": "note"
+        }
       ],
-      "frage": {
-        "text": "Platzhalter-Frage: Weißt du noch, was dann passiert ist?",
-        "antworten": [
-          { "text": "Antwort A", "reaktion": "Platzhalter: Genau so war das!", "gefuehl": "herz" },
-          { "text": "Antwort B", "reaktion": "Platzhalter: Fast! Aber süß, dass du das denkst.", "gefuehl": "lachen" }
-        ]
-      },
-      "fotos": [{ "datei": "p1.jpg", "notiz": "Platzhalter: Annas Satz auf der Rückseite." }]
-    },
-    {
-      "id": "p2",
-      "datum": "2026-08-01",
-      "titel": "Platzhalter zwei",
-      "ort": "Woanders",
-      "haus": "kino",
-      "brief": "Platzhalter-Brief: Ich warte am zweiten Häuschen auf dich.",
-      "geschichte": [{ "wer": "anna", "text": "Platzhalter: Die zweite Erinnerung." }],
-      "frage": {
-        "text": "Platzhalter-Frage Nummer zwei?",
-        "antworten": [
-          { "text": "Ja!", "reaktion": "Platzhalter: Wusste ich's doch.", "gefuehl": "herz" },
-          { "text": "Hm, nein?", "reaktion": "Platzhalter: Doch, doch!", "gefuehl": "lachen" }
-        ]
-      },
       "fotos": [
-        { "datei": "p2a.jpg", "notiz": "Platzhalter: erstes Foto." },
-        { "datei": "p2b.jpg", "notiz": "Platzhalter: zweites Foto." }
+        {
+          "datei": "zuerich-see-3.jpg",
+          "notiz": "Wir zwei am Zürichsee."
+        }
+      ],
+      "erinnerungen": [
+        {
+          "id": "zuerich-markt",
+          "titel": "Weihnachtsmarkt",
+          "platz": "markt",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Unser Weihnachtsmarkt! So viele Lichter auf einmal."
+            },
+            {
+              "wer": "anna",
+              "text": "Und du mittendrin, mit Essen in der Hand und diesem Grinsen.",
+              "gefuehl": "lachen"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-markt-1.jpg",
+              "notiz": "Lichterbögen, so weit man schauen kann."
+            },
+            {
+              "datei": "zuerich-markt-2.jpg",
+              "notiz": "Lichterketten vor dem Opernhaus."
+            },
+            {
+              "datei": "zuerich-markt-3.jpg",
+              "notiz": "Du und dein Abendessen."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-freunde",
+          "titel": "Deine Freunde",
+          "platz": "freunde",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Hier haben wir deine Freunde getroffen.",
+              "gefuehl": "herz"
+            },
+            {
+              "wer": "anna",
+              "text": "Platzhalter: Hier erzählt Anna, wie das Treffen war."
+            }
+          ],
+          "fotos": []
+        },
+        {
+          "id": "zuerich-gasse",
+          "titel": "Durch die Altstadt",
+          "platz": "gasse",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Und abends sind wir durch die kleinen Gassen der Altstadt gelaufen."
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-gasse-1.jpg",
+              "notiz": "Kopfsteinpflaster und Laternenlicht."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-see",
+          "titel": "Am See",
+          "platz": "see",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Unsere Spaziergänge am See. Die könnte ich jeden Tag machen."
+            },
+            {
+              "wer": "anna",
+              "text": "Erst die Segelboote, dann der Himmel in Rosa und Gold.",
+              "gefuehl": "herz"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-see-3.jpg",
+              "notiz": "Wir zwei am See."
+            },
+            {
+              "datei": "zuerich-see-1.jpg",
+              "notiz": "Abendlicht überm Wasser."
+            },
+            {
+              "datei": "zuerich-see-2.jpg",
+              "notiz": "Und noch ein Selfie, weil es so schön war."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-aussicht",
+          "titel": "Über der Stadt",
+          "platz": "aussicht",
+          "text": [
+            {
+              "wer": "anna",
+              "text": "Hier oben lag uns die ganze Stadt zu Füßen."
+            },
+            {
+              "wer": "anna",
+              "text": "Sonne im Gesicht und du neben mir. Mehr brauch ich nicht.",
+              "gefuehl": "rot"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-aussicht-2.jpg",
+              "notiz": "Augen zu und Sonne tanken."
+            },
+            {
+              "datei": "zuerich-aussicht-3.jpg",
+              "notiz": "Wir zwei in der Wintersonne."
+            },
+            {
+              "datei": "zuerich-aussicht-1.jpg",
+              "notiz": "Der Blick bis zum See."
+            }
+          ]
+        },
+        {
+          "id": "zuerich-anruf",
+          "titel": "Der goldene Anruf",
+          "platz": "telefon",
+          "innen": true,
+          "text": [
+            {
+              "wer": "erzaehler",
+              "text": "Auf dem Tisch klingelt ein goldenes Telefon …"
+            },
+            {
+              "wer": "anna",
+              "text": "Dein goldener Anruf! Die Zusage für deinen Job.",
+              "gefuehl": "lachen"
+            },
+            {
+              "wer": "anna",
+              "text": "Dein erster 150.000er-Durchbruch. Ich bin so stolz auf dich!",
+              "gefuehl": "herz"
+            }
+          ],
+          "fotos": [
+            {
+              "datei": "zuerich-anruf-1.jpg",
+              "notiz": "Dein Gesicht beim goldenen Anruf."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "p3",
-      "datum": "2026-11-02",
-      "titel": "Platzhalter drei",
-      "ort": "Hier",
-      "haus": "zelt",
-      "brief": "Platzhalter-Brief: Ein Häuschen fehlt noch. Kommst du?",
-      "geschichte": [{ "wer": "anna", "text": "Platzhalter: Die dritte Erinnerung.", "gefuehl": "rot" }],
-      "fotos": [{ "datei": "p3.jpg", "notiz": "Platzhalter: Notiz zum dritten Foto." }]
+      "id": "berlin",
+      "datum": "2026-01",
+      "titel": "Berlin",
+      "ort": "Berlin",
+      "haus": "berlin",
+      "entwurf": true,
+      "brief": "Platzhalter-Brief: Komm mit nach Berlin. Ich muss dir was zeigen!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Platzhalter: Hier erzählt Anna von Berlin."
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": []
+    },
+    {
+      "id": "mannheim",
+      "datum": "2026-02",
+      "titel": "Mannheim",
+      "ort": "Mannheim",
+      "haus": "mannheim",
+      "entwurf": true,
+      "brief": "Platzhalter-Brief: Komm mit nach Mannheim. Ich muss dir was zeigen!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Platzhalter: Hier erzählt Anna von Mannheim."
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": []
+    },
+    {
+      "id": "leipzig",
+      "datum": "2026-03",
+      "titel": "Leipzig",
+      "ort": "Leipzig",
+      "haus": "leipzig",
+      "entwurf": true,
+      "brief": "Platzhalter-Brief: Komm mit nach Leipzig. Ich muss dir was zeigen!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Platzhalter: Hier erzählt Anna von Leipzig."
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": []
+    },
+    {
+      "id": "muenchen",
+      "datum": "2026-04",
+      "titel": "München",
+      "ort": "München",
+      "haus": "muenchen",
+      "entwurf": true,
+      "brief": "Platzhalter-Brief: Komm mit nach München. Ich muss dir was zeigen!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Platzhalter: Hier erzählt Anna von München."
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": []
     }
   ]
 }

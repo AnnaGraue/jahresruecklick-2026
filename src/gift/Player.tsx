@@ -4,14 +4,15 @@ import * as THREE from 'three'
 import { sparkle, step } from '../audio/sound'
 import { toon } from '../materials/toon'
 import { collectHeart, interact, interactables } from './actions'
-import { PLAYER } from './config'
+import { G, PLAYER } from './config'
 import { Figure, makePose } from './Figure'
 import { cancelLine, line } from './fishing'
-import { collectShell, shellsLeft } from './inventory'
+import { bump, toast } from './inventory'
+import { plop, splash } from './sounds'
 import { runtime } from './runtime'
 import { spiel } from './story'
 import { busy, isUnlocked, useGift } from './store'
-import { heartSpots, heightAt, resolvePosition } from './world'
+import { heartSpots, heightAt, onDock, resolvePosition } from './world'
 
 const PUFFS = 10
 
@@ -26,7 +27,8 @@ export function angleDamp(from: number, to: number, lambda: number, dt: number) 
 export function Player() {
   const pose = useMemo(makePose, [])
   const puffs = useRef<THREE.InstancedMesh>(null)
-  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, shellAt: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
+  const joyRef = useRef<{ yaw: number; ang: number } | null>(null)
+  const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, lastNear: null as string | null, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
   const puffGeo = useMemo(() => new THREE.IcosahedronGeometry(0.18, 0), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
@@ -40,10 +42,29 @@ export function Player() {
     if (runtime.act && now > runtime.act.until) runtime.act = null
     const acting = !!runtime.act || line.phase === 'wurf' || line.phase === 'zug'
 
+    // ---------------------------------------------------- schwimmt er?
+    const rr = Math.hypot(p.x, p.z)
+    const deep = game.scene === 'island' && !onDock(p.x, p.z) && rr > G.radius + (runtime.swimming ? 5.5 : 6.1)
+    if (deep !== runtime.swimming) {
+      runtime.swimming = deep
+      runtime.fx.push({ kind: 'spritzer', x: p.x, y: -0.4, z: p.z, n: deep ? 12 : 6 })
+      splash(deep)
+      if (deep) {
+        s.swum = 0
+        bump('schwimmen')
+        if (!game.hints.includes('schwimmen')) {
+          game.markHint('schwimmen')
+          toast('Du schwimmst! Zurück an den Strand geht es von selbst.', 'welle')
+        }
+      }
+    }
+    const maxSpeed = runtime.swimming ? PLAYER.swimSpeed : PLAYER.speed
+
     // ---------------------------------------------------- Bewegung
     let desiredYaw = runtime.playerYaw
     let speedTarget = 0
     const joy = runtime.joy
+    if (!joy.active) joyRef.current = null
     // wer losläuft, holt die Angel ein
     if (line.phase !== 'aus' && !acting && ((joy.active && Math.hypot(joy.x, joy.y) > 0.18) || runtime.target)) cancelLine()
     if (acting || line.phase !== 'aus') {
@@ -59,12 +80,20 @@ export function Player() {
       runtime.target = null
       runtime.pending = null
       const len = Math.min(1, Math.hypot(joy.x, joy.y))
-      const fx = Math.sin(runtime.camYaw)
-      const fz = Math.cos(runtime.camYaw)
+      // Die Daumen-Richtung gilt zur Kamera, wie sie beim Ansetzen stand. So läuft er geradeaus weiter,
+      // während die Kamera hinter ihn schwenkt. Ändert der Daumen deutlich die Richtung, gilt die neue Sicht.
+      const ang = Math.atan2(joy.x, joy.y)
+      const ref = joyRef.current
+      let turn = ref ? Math.abs(ang - ref.ang) : 9
+      if (turn > Math.PI) turn = Math.PI * 2 - turn
+      if (!ref || turn > 0.6) joyRef.current = { yaw: runtime.camYaw, ang }
+      const refYaw = joyRef.current!.yaw
+      const fx = Math.sin(refYaw)
+      const fz = Math.cos(refYaw)
       const wx = fx * joy.y - fz * joy.x
       const wz = fz * joy.y + fx * joy.x
       desiredYaw = Math.atan2(wx, wz)
-      speedTarget = PLAYER.speed * Math.max(0.45, len)
+      speedTarget = maxSpeed * Math.max(0.45, len)
     } else if (runtime.target) {
       const tx = runtime.target.x - p.x
       const tz = runtime.target.z - p.z
@@ -78,7 +107,7 @@ export function Player() {
           interact(pending.id)
         }
       } else {
-        speedTarget = Math.min(PLAYER.speed, d * 3 + 1)
+        speedTarget = Math.min(maxSpeed, d * 3 + 1)
         desiredYaw = Math.atan2(tx, tz)
       }
     }
@@ -90,7 +119,14 @@ export function Player() {
       const bz = p.z
       p.x += Math.sin(runtime.playerYaw) * runtime.speed * dt
       p.z += Math.cos(runtime.playerYaw) * runtime.speed * dt
-      resolvePosition(p, PLAYER.radius, isUnlocked)
+      resolvePosition(p, PLAYER.radius, isUnlocked, game.scene === 'island')
+      if (runtime.swimming) {
+        s.swum += Math.hypot(p.x - bx, p.z - bz)
+        if (s.swum >= 25) {
+          s.swum -= 25
+          bump('meter', 25)
+        }
+      }
       // feststecken beim Antippen? dann anhalten statt zappeln
       if (runtime.target) {
         const moved = Math.hypot(p.x - bx, p.z - bz)
@@ -107,7 +143,7 @@ export function Player() {
         }
       }
     }
-    p.y = THREE.MathUtils.damp(p.y, heightAt(p.x, p.z), 14, dt)
+    p.y = THREE.MathUtils.damp(p.y, runtime.swimming ? -0.92 + Math.sin(now / 420) * 0.05 : heightAt(p.x, p.z), runtime.swimming ? 6 : 14, dt)
 
     // ---------------------------------------------------- was ist in der Nähe?
     let nearest: string | null = null
@@ -123,11 +159,6 @@ export function Player() {
       if (game.scene === 'island') {
         for (const h of heartSpots) {
           if (!game.hearts.includes(h.id) && Math.hypot(h.x - p.x, h.z - p.z) < 1.25) collectHeart(h.id)
-        }
-        // Muscheln am Strand (nur prüfen, wenn er dort ist)
-        if (Math.hypot(p.x, p.z) > 40.5 && now > s.shellAt) {
-          s.shellAt = now + 150
-          for (const m of shellsLeft()) if (Math.hypot(m.x - p.x, m.z - p.z) < 0.95) collectShell(m.id)
         }
       }
     }
@@ -151,8 +182,8 @@ export function Player() {
     }
     pose.emote = page && page.wer === 'clemens' ? (page.gefuehl ?? null) : null
     pose.talk = !!page && page.wer === 'clemens' && now - s.pageAt < page.text.length * 25 + 200
-    pose.tool = game.scene === 'island' ? game.tool : null
-    pose.act = runtime.act?.kind ?? (line.phase === 'zug' ? 'ziehen' : line.phase === 'warten' || line.phase === 'biss' || line.phase === 'wurf' ? 'halten' : null)
+    pose.tool = game.scene === 'island' && !runtime.swimming ? game.tool : null
+    pose.act = runtime.swimming ? 'schwimmen' : runtime.act?.kind ?? (line.phase === 'zug' ? 'ziehen' : line.phase === 'warten' || line.phase === 'biss' || line.phase === 'wurf' ? 'halten' : null)
     const a = runtime.anna
     pose.lookAt = game.scene === 'island' && Math.hypot(a.x - p.x, a.z - p.z) < 7 ? a : null
     runtime.tip.copy(pose.tip)
@@ -172,6 +203,11 @@ export function Player() {
   const onStep = () => {
     const s = st.current
     const p = runtime.player
+    if (runtime.swimming) {
+      plop(true)
+      runtime.fx.push({ kind: 'spritzer', x: p.x + Math.sin(runtime.playerYaw) * 0.9, y: -0.42, z: p.z + Math.cos(runtime.playerYaw) * 0.9, n: 2 })
+      return
+    }
     step(false)
     const pf = s.puff[s.puffIdx++ % PUFFS]
     pf.x = p.x - Math.sin(runtime.playerYaw) * 0.3 + (Math.random() - 0.5) * 0.3
