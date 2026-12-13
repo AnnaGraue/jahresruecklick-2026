@@ -155,6 +155,12 @@ export const spiel = spielJson as unknown as {
   spieler: { name: string; look: Look }
   anna: { name: string; look: Look }
   levels: string[]
+  /** ein Satz je Level */
+  levelTexte: string[]
+  /** Erklärung, woher Herzen kommen */
+  herzen: { titel: string; wege: { icon: string; text: string; plus: number }[] }
+  /** Annas Briefe: Anrede, Gruß, Beschriftung */
+  post: { anrede: string; gruss: string; oeffnen: string; knopf: string; stempel: string; fuer: string }
   intro: Line[]
   unterwegs: string[]
   /** freie Zeit zwischen den Missionen: was Anna sagt, wenn er weitermachen will oder sie ihn ruft */

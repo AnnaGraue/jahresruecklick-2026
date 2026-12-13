@@ -54,6 +54,46 @@
     "Zuhause",
     "Wir"
   ],
+  "levelTexte": [
+    "Alles ist neu. Wir schauen uns um.",
+    "Schmetterlinge im Bauch.",
+    "Wir kennen uns immer besser.",
+    "Bei dir bin ich daheim.",
+    "Du und ich. Das sind wir."
+  ],
+  "herzen": {
+    "titel": "So sammelst du Herzen",
+    "wege": [
+      {
+        "icon": "polaroid",
+        "text": "Eine Erinnerung finden",
+        "plus": 1
+      },
+      {
+        "icon": "tuer",
+        "text": "Ein Viertel aufwecken",
+        "plus": 3
+      },
+      {
+        "icon": "herz",
+        "text": "Ein verstecktes Herz finden",
+        "plus": 1
+      },
+      {
+        "icon": "stempel",
+        "text": "Einen Stempel verdienen",
+        "plus": 1
+      }
+    ]
+  },
+  "post": {
+    "anrede": "Lieber Clemens,",
+    "gruss": "Deine Anna",
+    "oeffnen": "Tippen: Brief öffnen",
+    "knopf": "Ich komme!",
+    "stempel": "Inselpost",
+    "fuer": "Für Clemens"
+  },
   "intro": [
     {
       "wer": "anna",

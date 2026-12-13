@@ -99,7 +99,7 @@ interface GiftState {
   dialog: Dialog | null
   letter: Chapter | null
   photos: { list: Photo[]; index: number; onEnd?: () => void } | null
-  reward: { levelUp: string | null; text: string; sub?: string; neu?: string[]; station?: string } | null
+  reward: { levelUp: string | null; text: string; sub?: string; neu?: string[]; station?: string; plus?: number } | null
   /** Filmszene läuft: schwarze Balken oben und unten */
   film: boolean
   /** Auswahl „Zusammen“ (Kuss, Hand halten …) ist offen */
@@ -295,7 +295,23 @@ export function levelInfo(done: number, hearts: number) {
   for (let i = 0; i < steps.length; i++) if (points >= steps[i]) level = i
   const from = steps[level]
   const to = level < steps.length - 1 ? steps[level + 1] : max
-  return { level, points, max, progress: to > from ? Math.min(1, (points - from) / (to - from)) : 1, toNext: level < steps.length - 1 ? Math.max(0, to - points) : 0 }
+  const last = level >= steps.length - 1
+  return {
+    level,
+    points,
+    max,
+    progress: to > from ? Math.min(1, (points - from) / (to - from)) : 1,
+    toNext: last ? 0 : Math.max(0, to - points),
+    /** Herzen in diesem Level: so viele hat er schon, so viele braucht es bis zum nächsten */
+    have: last ? 0 : points - from,
+    span: last ? 0 : to - from,
+  }
+}
+
+/** ab so vielen Herzen beginnt jedes Level */
+export function levelSteps() {
+  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length
+  return LEVEL_AT.map((f) => Math.round(f * max))
 }
 
 /** Was die beiden zusammen tun können, und ab welchem Level */

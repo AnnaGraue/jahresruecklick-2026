@@ -192,7 +192,7 @@ export function CardPop() {
   if (!card) return null
   return (
     <div className="overlay card-layer" onPointerUp={closeCard}>
-      <div className="got-card">
+      <div className={`got-card ${card.icon === 'zettel' || card.icon === 'flasche' ? 'note' : ''}`}>
         <div className="got-rays" aria-hidden />
         <div className="got-icon">
           <Icon id={card.icon} size={132} />

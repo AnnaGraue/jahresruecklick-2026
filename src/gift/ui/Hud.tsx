@@ -6,6 +6,7 @@ import { spiel } from '../story'
 import { toast } from '../inventory'
 import { runtime } from '../runtime'
 import { busy, currentChapter, levelInfo, useGift } from '../store'
+import { HeartRow, LevelEmblem } from './Level'
 import { MiniMap } from './MapView'
 
 export function HeartIcon({ size = 18, color = '#ff4f6d' }: { size?: number; color?: string }) {
@@ -77,20 +78,18 @@ export function Hud() {
             useGift.setState({ journeyOpen: true })
           }}
         >
-          <span className="level-badge">
-            <HeartIcon size={30} />
-            <span>{lv.level + 1}</span>
-          </span>
+          <LevelEmblem level={lv.level} size={38} />
           <span className="level-text">
             <span className="level-name">{spiel.levels[lv.level]}</span>
-            <span className="level-bar">
-              <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
-            </span>
+            {lv.span > 0 ? (
+              <HeartRow have={lv.have} total={lv.span} size={9} />
+            ) : (
+              <b className="level-count">
+                {done + hearts}
+                <HeartIcon size={12} />
+              </b>
+            )}
           </span>
-          <b className="level-count">
-            {done + hearts}
-            <HeartIcon size={13} />
-          </b>
         </button>
         <div className="pill mood">{mood}</div>
       </div>

@@ -857,7 +857,7 @@ function unlockChapter(ch: Chapter, site: Site) {
       if (search) return say([{ wer: 'erzaehler', text: `${ch.ort} ist aufgewacht! Finde die ${memoriesOf(ch).length} Erinnerungen. Sie funkeln golden.` }], null)
       showPhotos(ch.fotos, () => {
         chime([784, 987.8, 1174.7, 1568], 0.1, 0.11)
-        useGift.setState({ reward: { levelUp: after > before ? spiel.levels[after] : null, text: ch.titel, neu: after > before ? duoAt(after) : undefined } })
+        useGift.setState({ reward: { levelUp: after > before ? spiel.levels[after] : null, text: ch.titel, neu: after > before ? duoAt(after) : undefined, plus: 3 } })
       })
     },
     quick ? 1200 : 3400,

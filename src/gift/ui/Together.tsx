@@ -2,13 +2,12 @@ import { useEffect, useRef } from 'react'
 import { pop } from '../../audio/sound'
 import { offerMission, together } from '../actions'
 import { chapters, datumText, memoriesOf, allMemories, spiel } from '../story'
-import { DUO, currentChapter, foundIn, levelInfo, useGift } from '../store'
+import { DUO, currentChapter, foundIn, levelInfo, levelSteps, useGift } from '../store'
 import { STAMPS } from '../things'
 import { heartSpots } from '../world'
 import { HeartIcon } from './Hud'
 import { Icon } from './Icons'
-
-const DUO_ICON: Record<string, string> = { reden: 'sprechen', kopfstand: 'kopfstand', schenken: 'geschenk', hand: 'hand', kuss: 'kuss', umarmen: 'umarmen', sitzen: 'bank', tanzen: 'note', selfie: 'kamera' }
+import { DUO_ICON, DuoChips, HeartRow, LevelEmblem } from './Level'
 
 /** Bei Anna: was die beiden zusammen tun. Neues kommt mit jedem Level dazu. */
 export function TogetherSheet() {
@@ -102,7 +101,7 @@ export function JourneySheet() {
   if (!open) return null
   const lv = levelInfo(doneIds.length, hearts.length)
   const last = lv.level >= spiel.levels.length - 1
-  const next = DUO.filter((d) => d.level === lv.level + 1)
+  const steps = levelSteps()
   const close = () => {
     pop(0.9)
     useGift.setState({ journeyOpen: false })
@@ -125,40 +124,52 @@ export function JourneySheet() {
         <div className="nameplate">Unsere Reise</div>
         <div className="journey-scroll">
           <div className="journey-top">
-            <div className="level-badge big">
-              <HeartIcon size={78} />
-              <span>{lv.level + 1}</span>
-            </div>
+            <LevelEmblem level={lv.level} size={92} />
             <div className="journey-level">
-              <small>Level {lv.level + 1} von {spiel.levels.length}</small>
+              <small>
+                Level {lv.level + 1} von {spiel.levels.length}
+              </small>
               <b>{spiel.levels[lv.level]}</b>
-              <div className="journey-bar">
-                <i style={{ width: `${Math.round(lv.progress * 100)}%` }} />
-              </div>
-              <span>{last ? 'Alle Level erreicht. Jetzt sammelst du nur noch für uns.' : `Noch ${lv.toNext} ${lv.toNext === 1 ? 'Herz' : 'Herzen'} bis „${spiel.levels[lv.level + 1]}“`}</span>
+              <em>{spiel.levelTexte[lv.level]}</em>
             </div>
           </div>
-          <div className="level-steps">
+          {!last && (
+            <div className="journey-progress">
+              <HeartRow have={lv.have} total={lv.span} size={17} />
+              <span>
+                Noch <b>{lv.toNext}</b> {lv.toNext === 1 ? 'Herz' : 'Herzen'} bis „{spiel.levels[lv.level + 1]}“
+              </span>
+            </div>
+          )}
+          {last && <div className="journey-progress"><span>Alle Level erreicht. Jetzt sammelst du nur noch für uns.</span></div>}
+          <ol className="level-path">
             {spiel.levels.map((name, i) => (
-              <div key={name} className={i < lv.level ? 'done' : i === lv.level ? 'now' : ''}>
-                <i>{i < lv.level ? '✓' : i + 1}</i>
-                <span>{name}</span>
+              <li key={name} className={i < lv.level ? 'done' : i === lv.level ? 'now' : 'locked'}>
+                <LevelEmblem level={i} size={50} locked={i > lv.level} />
+                <div>
+                  <b>
+                    {name}
+                    <small>{i < lv.level ? 'geschafft' : i === lv.level ? 'hier seid ihr' : `ab ${steps[i]} Herzen`}</small>
+                  </b>
+                  <em>{spiel.levelTexte[i]}</em>
+                  <DuoChips level={i} dim={i > lv.level} />
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="heart-ways">
+            <small>{spiel.herzen.titel}</small>
+            {spiel.herzen.wege.map((w) => (
+              <div key={w.text}>
+                <Icon id={w.icon} size={26} />
+                <span>{w.text}</span>
+                <b>
+                  +{w.plus}
+                  <HeartIcon size={13} />
+                </b>
               </div>
             ))}
           </div>
-          {next.length > 0 && (
-            <div className="journey-next">
-              <small>Mit dem nächsten Level neu</small>
-              <div>
-                {next.map((d) => (
-                  <span key={d.id}>
-                    <Icon id={DUO_ICON[d.id]} size={26} />
-                    {d.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
           <div className="journey-facts">
             {facts.map(([icon, n, label]) => (
               <div key={label}>

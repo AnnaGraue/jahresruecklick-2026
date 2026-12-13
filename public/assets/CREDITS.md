@@ -9,3 +9,4 @@ App-Icon: eigenes SVG (`public/icon.svg`).
 |---|---|---|
 | Schrift Fredoka | Google Fonts, über `@fontsource/fredoka` | SIL Open Font License 1.1 |
 | Schrift Nunito | Google Fonts, über `@fontsource/nunito` | SIL Open Font License 1.1 |
+| Schrift Caveat (Annas Handschrift in Briefen) | Google Fonts, über `@fontsource/caveat` | SIL Open Font License 1.1 |
