@@ -349,3 +349,28 @@ Oben steht immer „Schritt x von y", das Ziel und ein Hinweis, was genau zu tun
 steht direkt darunter (`notiz`). Reihenfolge und Auswahl: zuerst Bilder mit Menschen, höchstens
 zwei pro Erinnerung. Das Kapitelbild (`fotos` im Kapitel) kommt als Abschluss der Station und hängt
 zuhause an der Wand. Bilder unter `wand` hängen nur im Haus des Ortes, sobald alles gefunden ist.
+
+## 18. Annas Erzählungen zu den Stationen (Rohmaterial, Stand 13.12.2026)
+
+Noch nicht ins Spiel eingebaut. Reihenfolge wie von Anna bestätigt; Fotos liegen in
+`public/unsere-insel/fotos/`. Texte im Spiel dazu sind Entwürfe, bis Anna sie bestätigt.
+
+| # | Station | Ort | Zeit | Fotos | Was war |
+|---|---|---|---|---|---|
+| 1 | Kollersee | bei Mannheim | Sommer | `kollersee-1` | Erster gemeinsamer Fahrradtag, zweites Date. Am See Gitarre gespielt. Da hat er sich zum ersten Mal in sie verliebt. |
+| 2 | Sein Balkon | Mannheim | Sommer, vor dem Garten | `balkon-1` | Sie genießt die Zeit auf seinem Balkon, spielt Musik und singt für ihn. Hat den Balkon lieben gelernt. |
+| 3 | Peruanisch essen | ? | Sommer | `peruanisch-1` | Eines der nächsten Dates, etwa das zweite Mal richtig gut essen. Seitdem sind sie Foodies. |
+| 4 | Botanischer Garten | ? | um den 5. September | `garten-1` (Tropenhaus), `garten-2` (rote Blüte), `garten-3` (Kois) | Sie sagt viele Pflanzennamen auf, er findet es schön. Es hat sie berührt, dass er ihr das gezeigt hat; sie fühlt sich sehr wohl mit ihm. |
+| 5 | Bagelfrühstück | ? | Herbst | `bagel-1` | Er lädt seinen Kumpel Nick aus Leipzig ein; fancy Bagelfrühstück mit Anni und Nick. |
+| 6 | Tomate-Mozzarella | Küche | Herbst | `kueche-1` | Er macht Tomate-Mozzarella (Pfeffermühle). Dieses Bild war ihre Vorlage für viele lustige Outfits und Frisuren von ihm. |
+| 7 | München | München | um den 5. November | `muenchen-sofa-1/2`, `muenchen-joscha-1`, `muenchen-fruehstueck-1/2`, `muenchen-aufzug-1` | Ihr Event mit Daniel: Ecstatic Dance und Kakaozeremonie. Er hat ein sehr schönes Hotel gebucht, erster kleiner Urlaub. Er lernt ihre Freunde Richard und Lara kennen (beim Tanzen dabei): wichtiger Moment, er passt in ihre Welt. Sie lernt seine Freunde kennen: Spaziergang mit Joscha, der frisch ein Baby hat. |
+| 8 | Zuhause | Mannheim | danach | `zuhause-1` | Gemütlich mit Pasta und Kerze; sie ist schon bei ihm eingezogen. |
+
+Noch nicht zugeordnet: `zug-1` (Selfie im Zug, vermutlich München-Reise).
+
+**Gewünschte Interaktionen**
+- Kollersee: in der Mission am See **Gitarre spielen**.
+- Botanischer Garten: **Pflanzen anschauen** (mit Namen), **Pflanzen und Bäume einpflanzen**, Koi-Teich.
+- München: eine kleine **Kakaozeremonie**, bei der Kakao getrunken wird (das Wort soll vorkommen).
+- **Neue Personen als Figuren**: Anni und Nick (ausdrücklich gewünscht), dazu genannt: Joscha (mit Baby), Richard, Lara, Daniel.
+  Sobald eine Person freigeschaltet ist, erscheint sie, läuft danach frei über die Insel und man kann mit ihr reden.
