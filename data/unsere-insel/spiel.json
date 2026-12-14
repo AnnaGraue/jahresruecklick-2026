@@ -1906,6 +1906,29 @@
     "senden": "Wünschen",
     "lieber": "Lieber nur schauen",
     "danach": "Dein Wunsch ist unterwegs zu den Sternen. Ich drück ganz fest die Daumen.",
-    "sammlung": "Deine Wünsche an die Sterne"
+    "sammlung": "Deine Wünsche an die Sterne",
+    "szene": [
+      {
+        "wer": "anna",
+        "text": "Hast du die gesehen? Komm, setz dich kurz zu mir.",
+        "gefuehl": "freude",
+        "bild": "beide"
+      },
+      {
+        "wer": "erzaehler",
+        "text": "Ihr legt die Köpfe in den Nacken. Über euch der ganze Himmel.",
+        "bild": "aussicht",
+        "sie": "sitzen",
+        "er": "sitzen"
+      },
+      {
+        "wer": "anna",
+        "text": "Da, noch eine! Schnell, wünsch dir was.",
+        "gefuehl": "herz",
+        "bild": "aussicht",
+        "sie": "sitzen",
+        "er": "sitzen"
+      }
+    ]
   }
 }

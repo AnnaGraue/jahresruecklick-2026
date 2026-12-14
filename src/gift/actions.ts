@@ -378,6 +378,27 @@ function viewScene(lines: Line[], onEnd?: () => void, toward?: Vec, seat?: Vec) 
   const uz = Math.cos(yaw)
   film(toPages(lines), { x: p.x + ux * 16, z: p.z + uz * 16, h: 1 }, { view: yaw }, onEnd)
 }
+/**
+ * Sternschnuppe gesehen: Ist Anna in der Nähe, setzen sie sich zusammen hin und schauen in den Himmel;
+ * beim letzten Satz zieht noch eine vorbei. Danach schreibt er seinen Wunsch auf.
+ */
+export function starScene() {
+  const s = useGift.getState()
+  const wish = () => useGift.setState({ starOpen: true })
+  if (s.scene !== 'island' || s.stage === 'intro' || busy(s) || runtime.swimming || dist(runtime.anna, runtime.player) > 34) return wish()
+  const lines = spiel.sternschnuppe.szene
+  let fired = false
+  const stop = useGift.subscribe((g) => {
+    if (fired || !g.dialog || g.dialog.index < lines.length - 1) return
+    fired = true
+    useGift.setState({ starFx: g.starFx + 1 })
+    chime([1568, 2093, 2637, 3136], 0.06, 0.045)
+  })
+  viewScene(lines, () => {
+    stop()
+    wish()
+  })
+}
 /** vom Berg aus: über das Viertel hinweg zum Wasser */
 const overTown = (m: MemorySpot) => fromSite(m.site, 1.5, -2.5)
 /** der Platz auf der Terrasse: vor der Bank, frei zum Geländer */

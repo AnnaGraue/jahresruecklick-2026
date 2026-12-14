@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { chime, pop, sparkle } from '../../audio/sound'
+import { starScene } from '../actions'
 import { bump, today } from '../inventory'
 import { runtime } from '../runtime'
 import { spiel } from '../story'
@@ -77,7 +78,7 @@ export function StarWish() {
       className="star-chip"
       onClick={() => {
         pop(1.4)
-        useGift.setState({ starOpen: true })
+        starScene()
       }}
     >
       <span aria-hidden>★</span> {T.knopf}
