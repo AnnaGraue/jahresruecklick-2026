@@ -117,7 +117,7 @@ export const QUARTERS: Record<string, QuarterDef> = {
   },
   /** Kollersee: Ufer mit Badesteg, Fahrrädern, Picknickdecke und Gitarre */
   see: {
-    phi: 198,
+    phi: 270,
     land: [
       [0, 10.2, 16.5],
       [-9.5, 3, 9.2],
@@ -146,7 +146,7 @@ export const QUARTERS: Record<string, QuarterDef> = {
   },
   /** Botanischer Garten: Tropenhaus, Koi-Teich, Beete mit Schildern, Rosenbogen */
   garten: {
-    phi: 270,
+    phi: 234,
     land: [
       [0, 10.2, 17],
       [9.5, 4, 9.6],
@@ -188,7 +188,7 @@ export const QUARTERS: Record<string, QuarterDef> = {
     paving: [{ x: 7.6, z: 4.4, rx: 4.4, rz: 3.6 }],
   },
   mannheim: {
-    phi: 106,
+    phi: 198,
     land: [
       [0, 10.2, 16],
       [-8.5, 4, 9.4],
@@ -249,7 +249,7 @@ export const QUARTERS: Record<string, QuarterDef> = {
   },
   /** Marktplatz: hier kommt der Besuch an, bevor es zum Bagelfrühstück nach Hause geht */
   markt: {
-    phi: 234,
+    phi: 106,
     land: [
       [0, 10.2, 15],
       [8, 4.5, 8.5],

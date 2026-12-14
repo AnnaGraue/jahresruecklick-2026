@@ -226,6 +226,22 @@ export const BRIDGE = (() => {
   const uz = -Math.sin(RIVER_PHI)
   return { x: c.x, z: c.z, ux, uz, half: 4.7, width: 1.55, rot: Math.atan2(-uz, ux) }
 })()
+/** Merkpunkte zum Orientieren: die große Eiche im Westen und der Steinkreis im Osten */
+export const OAK = (() => {
+  const p = polar(rad(75), 32.5)
+  return { ...p, rot: Math.atan2(-p.x, -p.z) }
+})()
+export const STONE_RING = (() => {
+  const c = polar(rad(296), 32.5)
+  const stones = Array.from({ length: 7 }, (_, i) => {
+    const a = (i / 7) * TAU + 0.3
+    return { x: c.x + Math.cos(a) * 2.7, z: c.z + Math.sin(a) * 2.7, rot: -a, s: 0.85 + ((i * 37) % 10) / 28 }
+  })
+  return { ...c, stones }
+})()
+/** Wegweiser: an jeder Abzweigung vom Rundweg einer, gegenüber der Laterne */
+export const signposts = sites.map((s) => ({ site: s, ...polar(s.phi - 0.105, G.ring + 2.3), rot: s.rot }))
+
 /** Lage auf der Brücke: [längs, quer] */
 const bridgeLocal = (x: number, z: number): [number, number] => {
   const dx = x - BRIDGE.x
@@ -440,6 +456,8 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
   const occupied: Collider[] = [
     { x: 0, z: 0, r: 8.5 },
     { x: GARDEN.x, z: GARDEN.z, r: 3.9 },
+    { x: OAK.x, z: OAK.z, r: 4.6 },
+    { x: STONE_RING.x, z: STONE_RING.z, r: 5 },
   ]
   for (const s of sites) {
     occupied.push({ x: s.x, z: s.z, r: 4.6 }, { x: s.stand.x, z: s.stand.z, r: 3 })
@@ -606,6 +624,10 @@ export const islandColliders: Collider[] = [
     return pc.r > 0 ? [at(0, 0, pc.r)] : []
   }),
   ...fencePosts.map((f) => ({ x: f.x, z: f.z, r: 0.42 })),
+  // Merkpunkte: Eiche, Steinkreis, Wegweiser
+  { x: OAK.x, z: OAK.z, r: 0.8, h: 7 },
+  ...STONE_RING.stones.map((st) => ({ x: st.x, z: st.z, r: 0.5 })),
+  ...signposts.map((sp) => ({ x: sp.x, z: sp.z, r: 0.22 })),
   // Briefkasten neben dem Platz
   { x: 3.3, z: 6.4, r: 0.35 },
   // Bank

@@ -5,7 +5,7 @@ import { G } from '../config'
 import { runtime } from '../runtime'
 import { allMemories, personById, spiel } from '../story'
 import { currentChapter, useGift } from '../store'
-import { BRIDGE, ISLETS, TREASURE, bergs, groundAt, memorySpots, nature, pavings, pieces, polar, route, sampleField, seaR, sites, worldField, type Vec } from '../world'
+import { BRIDGE, ISLETS, OAK, STONE_RING, TREASURE, bergs, groundAt, memorySpots, nature, pavings, pieces, polar, route, sampleField, seaR, sites, worldField, type Vec } from '../world'
 
 const C = { deep: '#4fb0e6', sea: '#69c3ee', sand: '#f5e3b3', grass: '#9bd873', path: '#f6e7bd', wood: '#c98b4a', coral: '#ff4f6d', gold: '#ffd23f', text: '#6b5434', cream: '#fff8e4', blue: '#3b8fe3' }
 
@@ -175,6 +175,28 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
         g.arc(X(tr), Y(tr), r, 0, Math.PI * 2)
         g.fill()
       }
+    }
+  }
+  // Merkpunkte: die große Eiche und der Steinkreis
+  {
+    const s = big ? 1 : 0.7
+    g.fillStyle = 'rgba(60,90,50,0.22)'
+    g.beginPath()
+    g.arc(X(OAK) + 1, Y(OAK) + 1.4, 5.4 * s, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#3f8f47'
+    g.beginPath()
+    g.arc(X(OAK), Y(OAK), 5.4 * s, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#6fbf5a'
+    g.beginPath()
+    g.arc(X(OAK) - 1.2 * s, Y(OAK) - 1.4 * s, 2.6 * s, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#8f8a80'
+    for (const st of STONE_RING.stones) {
+      g.beginPath()
+      g.arc(X(STONE_RING) + (st.x - STONE_RING.x) * Math.max(k, 1.6 * s), Y(STONE_RING) + (st.z - STONE_RING.z) * Math.max(k, 1.6 * s), 1.5 * s, 0, Math.PI * 2)
+      g.fill()
     }
   }
   // Berge der offenen Viertel: Gipfel mit Schnee

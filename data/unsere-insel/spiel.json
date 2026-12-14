@@ -112,25 +112,57 @@
     },
     {
       "wer": "anna",
-      "text": "Noch ist sie ein bisschen leer. Aber jede Erinnerung von uns weckt ein Stück davon auf.",
-      "bild": "weit"
-    },
-    {
-      "wer": "anna",
-      "text": "Wir gehen alles der Reihe nach ab: vom ersten Fahrradtag bis zum Advent.",
-      "gefuehl": "note"
-    },
-    {
-      "wer": "anna",
-      "text": "Unten kannst du die Kamera drehen. Oben rechts ist die Karte."
-    },
-    {
-      "wer": "anna",
-      "text": "Hier, mein erster Brief an dich. Lies ihn gleich!",
+      "text": "Komm mit, ich zeig dir kurz alles. Lauf mir einfach nach!",
       "gefuehl": "note",
       "sie": "freude"
     }
   ],
+  "rundgang": {
+    "ziel": "Anna zeigt dir die Insel",
+    "tipp": "Lauf ihr nach bis vors Haus und sprich sie an",
+    "schritt": "Lauf Anna nach bis zu eurem Zuhause",
+    "gleich": "Gleich da vorne, komm!",
+    "seiten": [
+      {
+        "wer": "anna",
+        "text": "Das ist unser Zuhause. Von hier aus gehen wir alles der Reihe nach ab.",
+        "bild": "beide"
+      },
+      {
+        "wer": "anna",
+        "text": "Noch ist die Insel ein bisschen leer. Aber jede Erinnerung von uns weckt ein Stück davon auf.",
+        "bild": "weit"
+      },
+      {
+        "wer": "anna",
+        "text": "Wenn du mich brauchst: Lauf zu mir und sprich mich an."
+      },
+      {
+        "wer": "anna",
+        "text": "Für alles, was wir zusammen machen, gibt es Herzen.",
+        "gefuehl": "herz"
+      },
+      {
+        "wer": "anna",
+        "text": "In den Briefkasten hier lege ich dir ab und zu Post."
+      },
+      {
+        "wer": "anna",
+        "text": "Und zwischendurch gehört die Insel dir: angeln, pflanzen, bummeln.",
+        "gefuehl": "note"
+      },
+      {
+        "wer": "anna",
+        "text": "Unten kannst du die Kamera drehen. Oben rechts ist die Karte."
+      },
+      {
+        "wer": "anna",
+        "text": "Hier, mein erster Brief an dich. Lies ihn gleich!",
+        "gefuehl": "note",
+        "sie": "freude"
+      }
+    ]
+  },
   "unterwegs": [
     "Komm mit, ich zeig dir was!",
     "Hier lang! Folg einfach den Herzen.",

@@ -132,8 +132,10 @@ export function Anna() {
     // sie hat etwas Neues und sucht ihn
     const call = game.stage === 'brief' && island ? game.call : null
     if (game.stage === 'intro') {
-      goal = DOCK_MEET
-      goalKey = 'steg'
+      // Rundgang: Nach der Begrüßung geht sie voraus bis vors Haus
+      goal = game.tour ? PLAZA_SPOT : DOCK_MEET
+      goalKey = game.tour ? 'rundgang' : 'steg'
+      leading = !!game.tour
     } else if (game.stage === 'weg' && ch) {
       goal = siteById.get(ch.id)!.wait
       goalKey = 'ort:' + ch.id

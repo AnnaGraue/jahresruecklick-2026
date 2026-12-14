@@ -83,6 +83,8 @@ interface GiftState {
   /** Sternschnuppe gesehen (Zeitpunkt; 0 = keine): Er darf sich etwas wünschen */
   star: number
   starOpen: boolean
+  /** Rundgang am Anfang: 0 = Anna wartet am Steg, 1 = sie geht voraus zum Haus */
+  tour: number
   /** zählt jede Sternschnuppe: lässt die Lichtspur über das Bild ziehen */
   starFx: number
   /** Wünsche an die Sternschnuppen (bleiben nur auf diesem Gerät) */
@@ -184,6 +186,7 @@ export const useGift = create<GiftState>()(
       star: 0,
       starFx: 0,
       starOpen: false,
+      tour: 0,
       starWishes: [],
       mail: { read: [], wait: -1, next: 0 },
       chest: { spot: -1, next: 0, got: [], told: false },
@@ -266,7 +269,7 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, mail: { read: [], wait: -1, next: 0 }, chest: { spot: -1, next: 0, got: [], told: false }, starWishes: [], tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
+      reset: () => set({ stage: 'intro', tour: 0, done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, mail: { read: [], wait: -1, next: 0 }, chest: { spot: -1, next: 0, got: [], told: false }, starWishes: [], tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
     }),
     {
       name: 'unsere-insel',

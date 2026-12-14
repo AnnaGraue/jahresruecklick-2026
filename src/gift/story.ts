@@ -190,6 +190,8 @@ export const spiel = spielJson as unknown as {
   /** Annas Briefe: Anrede, Gruß, Beschriftung */
   post: { anrede: string; gruss: string; oeffnen: string; knopf: string; stempel: string; fuer: string }
   intro: Line[]
+  /** kleiner Rundgang vor dem Haus: Anna erklärt, wie alles geht */
+  rundgang: { seiten: Line[]; ziel: string; tipp: string; schritt: string; gleich: string }
   unterwegs: string[]
   /** freie Zeit zwischen den Missionen: was Anna sagt, wenn er weitermachen will oder sie ihn ruft */
   pause: { start: string[]; angebot: string[]; ruf: string[]; ja: string; spaeter: string; spaeterAntwort: string[]; uebergabe: string; klopfen: string; kachel: string }

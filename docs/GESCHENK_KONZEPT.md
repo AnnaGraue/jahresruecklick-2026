@@ -496,3 +496,11 @@ Damit Clemens auch nach der Geschichte gern auf die Insel kommt, läuft dort jet
 
 Alles beginnt erst nach der ersten Station, damit der Anfang ruhig bleibt. Herzen aus Tageswünschen kommen zu den festen Herzen obendrauf.
 Die Liste, was noch kommt, steht in `docs/GESCHENK_IDEEN.md`.
+
+## 22. Karte nach Himmelsrichtungen, Wegweiser, Einführung (Stand 14.12.2026)
+
+- **Lage der Orte** (Winkel in `src/gift/quarters.ts`, 0 = Süden am Steg): Zürich 44 (Süden), Marktplatz 106 (Westen), Mannheim 198 (Norden, rechts vom Fluss), Botanischer Garten 234 (direkt neben Mannheim), Kollersee 270 (Osten, gleich südlich der Mannheim-Gruppe), München 322 (Südosten). München bleibt auf seinem alten Platz, weil es das aufwendigste Viertel ist und dort am meisten Luft zu den Nachbarn hat (Leistung). Der Fluss mit der Brücke liegt zwischen Marktplatz und Mannheim und steht für den Neckar. Frei für später: Norden und Nordwesten (Berlin), Westen bis Südwesten (Frankreich).
+- **Wegweiser** (`signposts` in `world.ts`, gebaut in `Waymarks.tsx`): an jeder Abzweigung gegenüber der Laterne. Der Name schwebt darüber, sobald der Ort offen oder das aktuelle Ziel ist.
+- **Merkpunkte**: die große Eiche (`OAK`, Schaukel, Herz in der Rinde) und der Steinkreis (`STONE_RING`, Platte mit Herz). Alles Feste ist ein einziges Netz, die Krone ein zweites: zwei Zeichenaufrufe.
+- **Einführung** (`spiel.json`: `intro` und `rundgang`): Begrüßung am Steg, Anna läuft voraus zum Platz vor dem Haus, dort erklärt sie kurz alles und gibt ihm den ersten Brief. Der Rundgang wird nicht gespeichert: Wer mittendrin neu lädt, beginnt wieder am Steg.
+

@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { IslandPlans } from './Kasse'
+import { Waymarks } from './Waymarks'
 import { useEffect } from 'react'
 import { Harbor } from '../scene/Harbor'
 import { PALETTE } from '../config'
@@ -82,6 +83,7 @@ export function Scene() {
         </StaticMerge>
         <Hut kind="home" wall="#fbeed3" roof={PALETTE.dach} accent="#6fa8c9" />
         <Landmarks />
+        <Waymarks />
         <Nature />
         <Life />
         <Fishing />

@@ -22,6 +22,9 @@ Aufwand: **klein** = etwa eine Stunde Arbeit von Claude, **mittel** = eine läng
 - **Gutschein-Truhen:** ab und zu funkelt eine Truhe auf der Wiese: zufälliger Gutschein (Planetarium, Kino, Botanischer Garten, Sauna und Zürichsee, Fahrradtour, Wanderung) und Taler. Alle Gutscheine stehen in der Sammlung.
 - **Tiere:** Katze vor dem Haus zum Streicheln, Schmetterlinge, Vögel, Enten auf dem Teich, Hasen auf einer Wiese.
 - **Abend:** Sternschnuppe als Lichtspur über dem Bild; bei der ersten am Tag schreibt er einen Wunsch auf (bleibt auf dem Gerät, steht in der Sammlung). Regenbogen am Tag nach Regen. Glühwürmchen, Sterne und Laternen gab es schon.
+- **Karte nach Himmelsrichtungen (Stufe A):** Mannheim im Norden am Fluss (unser „Neckar“ mit der Brücke), der Botanische Garten (Luisenpark) direkt daneben, Marktplatz im Westen auf der anderen Flussseite, Kollersee gleich südlich der Mannheim-Gruppe im Osten, München im Südosten, Zürich im Süden beim Steg. Westen und Südwesten sind frei für Frankreich, der Norden für Berlin.
+- **Wegweiser und Merkpunkte:** an jeder Abzweigung vom Rundweg ein Wegweiser (der Name erscheint, sobald er den Ort kennt), die große Eiche mit Schaukel und Herz in der Rinde im Westen, der Steinkreis mit Blick auf den Leuchtturm im Osten. Beide stehen auch auf der Karte.
+- **Einführung von Anna:** Begrüßung am Steg, dann läuft sie voraus bis vors Haus und erklärt dort in acht kurzen Sätzen alles (ansprechen, Herzen, Briefkasten, freie Zeit, Kamera und Karte). Danach kommt der erste Brief.
 
 Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) sind **Entwürfe** in `data/unsere-insel/spiel.json` und warten auf Annas Blick.
 
@@ -29,15 +32,15 @@ Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) s
 
 | Nr. | Was | Aufwand |
 |---|---|---|
-| 1 | **Karte Stufe A**: Orte nach echten Himmelsrichtungen, Luisenpark und Garten neben dem Mannheim-Haus, kleine Einführung von Anna, zwei bis drei Wahrzeichen | mittel |
-| 2 | **Fotoalbum im Haus** zum Durchblättern, füllt sich von selbst mit jeder gefundenen Erinnerung | klein bis mittel |
-| 3 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
-| 4 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
-| 5 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
-| 6 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
-| 7 | **Erstes Date am Neckar** als eigene erste Station | mittel |
-| 8 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
-| 9 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
+| 1 | **Fotoalbum im Haus** zum Durchblättern, füllt sich von selbst mit jeder gefundenen Erinnerung | klein bis mittel |
+| 2 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
+| 3 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
+| 4 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
+| 5 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
+| 6 | **Erstes Date am Neckar** als eigene erste Station | mittel |
+| 7 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
+| 8 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
+| 9 | **Karte Stufe B** (nach Weihnachten): Insel länglich mit Buchten, größere Wälder, weitere Merkpunkte | mittel |
 
 Nicht bauen: drei Stufen für Können (zu umfangreich).
 
@@ -120,6 +123,8 @@ Idee: Große Pläne sind an echte Gutscheine gekoppelt (Segelboot im Spiel = Gut
 - Einführung von Anna: klein bis mittel.
 
 **Empfehlung:** Vor Weihnachten Stufe A plus Einführung plus zwei, drei Merkpunkte. Stufe B danach in Ruhe.
+
+**Stand:** Stufe A, Einführung, Wegweiser, Eiche und Steinkreis sind gebaut (siehe Abschnitt 1). Die Orte liegen weiter auf dem Ring um das Zuhause; „Kollersee gleich südlich von Mannheim“ geht erst mit Stufe B.
 
 ## 4d. Vorfreude-Orte, Wohnung, Kosenamen, Übergabe (Anna, 14.12., spät)
 

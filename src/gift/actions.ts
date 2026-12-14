@@ -14,7 +14,7 @@ import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './p
 import { CAT, petCat } from './animals'
 import { CHEST_SPOTS, MAILBOX, openGiftChest, openMailbox } from './post'
 import { currentWish, wishHit, wishTold } from './wishes'
-import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
+import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec, PLAZA_SPOT } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -389,9 +389,12 @@ function talkToAnna() {
   const s = useGift.getState()
   if (runtime.handInHand) return letGo(true)
   if (s.stage === 'intro') {
-    // nach der Begrüßung gibt sie ihm gleich den ersten Brief
-    return film(toPages(spiel.intro), { ...annaFocus(), h: 2 }, { anna: false }, () => {
-      useGift.setState({ stage: 'brief' })
+    // erst die Begrüßung am Steg, dann geht sie voraus zum Haus
+    if (!s.tour) return film(toPages(spiel.intro), { ...annaFocus(), h: 2 }, { anna: false }, () => useGift.setState({ tour: 1 }))
+    if (dist(runtime.anna, PLAZA_SPOT) > 3) return say(toPages([{ wer: 'anna', text: spiel.rundgang.gleich, gefuehl: 'note' }]), annaFocus())
+    // vor dem Haus erklärt sie kurz alles und gibt ihm den ersten Brief
+    return film(toPages(spiel.rundgang.seiten), { ...annaFocus(), h: 2 }, { anna: false }, () => {
+      useGift.setState({ stage: 'brief', tour: 0 })
       giveLetter()
     })
   }
@@ -1349,7 +1352,7 @@ export function missionText(s = useGift.getState()): string {
     return s.room === 'home' ? 'Unser Zuhause' : (chapterById.get(s.room)?.ort ?? '')
   }
   if (s.stage === 'suche' && search) return `${search.ort}: ${foundIn(search, s.hearts)} von ${memoriesOf(search).length} Erinnerungen`
-  if (s.stage === 'intro') return `${spiel.anna.name} wartet am Steg auf dich`
+  if (s.stage === 'intro') return s.tour ? spiel.rundgang.ziel : `${spiel.anna.name} wartet am Steg auf dich`
   if (s.stage === 'brief') return s.call ? `${spiel.anna.name} sucht dich` : 'Freie Zeit'
   if (s.stage === 'weg') return `Folge den Herzen zu ${spiel.anna.name}`
   return 'Lauf herum, wie du magst'
@@ -1373,7 +1376,7 @@ export function missionHint(s = useGift.getState()): string {
   }
   if (s.stage === 'weg') return s.scene === 'home' ? '' : 'Sie läuft voraus und wartet am Haus'
   if (s.stage === 'brief') return s.call ? 'Sie winkt dir: tippe sie an' : `Lust auf mehr? Sprich ${spiel.anna.name} an`
-  if (s.stage === 'intro') return 'Tippe dorthin, wo du hinlaufen willst'
+  if (s.stage === 'intro') return s.tour ? spiel.rundgang.tipp : 'Tippe dorthin, wo du hinlaufen willst'
   return ''
 }
 
@@ -1393,7 +1396,15 @@ export function missionSteps(s = useGift.getState()): { title: string; steps: Mi
   const finished = chapters
     .filter((c) => s.done.includes(c.id) && foundIn(c, s.hearts) >= memoriesOf(c).length)
     .map((c) => ({ ort: c.ort, info: memoriesOf(c).length ? `${memoriesOf(c).length} von ${memoriesOf(c).length} Erinnerungen` : 'besucht' }))
-  if (s.stage === 'intro') return { title: 'Ankommen', steps: [{ text: `Sprich mit ${spiel.anna.name} am Steg`, done: false, now: true }], finished }
+  if (s.stage === 'intro')
+    return {
+      title: 'Ankommen',
+      steps: [
+        { text: `Sprich mit ${spiel.anna.name} am Steg`, done: !!s.tour, now: !s.tour },
+        { text: spiel.rundgang.schritt, done: false, now: !!s.tour },
+      ],
+      finished,
+    }
   const ch = (s.stage === 'suche' ? searchChapter(s) : null) ?? currentChapter(s)
   if (!ch) return { title: 'Alles geschafft', steps: [{ text: 'Lauf herum, wie du magst: Herzen, Fundstücke und Stempel warten', done: false, now: true }], finished }
   const mems = memoriesOf(ch)
