@@ -1,4 +1,4 @@
-import { sparkle } from '../audio/sound'
+import { chime, sparkle } from '../audio/sound'
 import { G, HOME } from './config'
 import { addItem, bump, showCard, startAct, toast } from './inventory'
 import { runtime } from './runtime'
@@ -19,8 +19,8 @@ export const hasPlan = (id: string, s = useGift.getState()) => s.plans.includes(
 // ---------------------------------------------------------------- Plätze
 
 /** Brett und Glas in der Wohnung (Raumkoordinaten) */
-export const BOARD = { x: 2.5, z: 2.2, rot: -0.55 }
-export const JAR = { x: 1.55, z: 2.55 }
+export const BOARD = { x: -2.5, z: 2.2, rot: 0.55, stand: { x: -1.5, z: 1.85 } }
+export const JAR = { x: -1.3, z: 2.8 }
 /** Tauschkiste vor dem Haus */
 export const CRATE: Vec = { x: 5.1, z: 6.5 }
 /** Hühnerstall neben dem Garten */
@@ -36,10 +36,13 @@ interface Spot extends Vec {
 }
 /** wo die Dinge der erfüllten Pläne stehen */
 export const PLAN_SPOTS: Record<string, Spot> = {
-  chips: { home: true, x: HOME.x + 0.35, z: HOME.z - 1.25, r: 0.5, h: 0.7, stand: { x: HOME.x + 0.35, z: HOME.z - 0.2 } },
+  chips: { home: true, x: HOME.x - 1.5, z: HOME.z - 1.2, r: 0.5, h: 0.7, stand: { x: HOME.x - 2.4, z: HOME.z - 1.2 } },
   kakao: { home: true, x: HOME.x + 1.75, z: HOME.z - 3.0, r: 0.6, h: 1.4, stand: { x: HOME.x + 1.6, z: HOME.z - 1.9 } },
   stange: { home: true, x: HOME.x + 1.1, z: HOME.z + 0.95, r: 0.3, h: 2.4, stand: { x: HOME.x + 1.1, z: HOME.z + 1.85 } },
-  weltreise: { home: true, x: HOME.x - 1.7, z: HOME.z + 2.6, r: 0.5, h: 0.9, stand: { x: HOME.x - 1.45, z: HOME.z + 1.7 } },
+  weltreise: { home: true, x: HOME.x + 4.25, z: HOME.z - 0.2, r: 0.5, h: 0.9, stand: { x: HOME.x + 4.75, z: HOME.z + 0.8 } },
+  balkon: { home: true, x: HOME.x - 6.5, z: HOME.z - 0.2, r: 0.2, h: 1.3, stand: { x: HOME.x - 5.7, z: HOME.z - 0.2 } },
+  musikzimmer: { home: true, x: HOME.x + 8.35, z: HOME.z + 0.2, r: 0.6, h: 1.3, stand: { x: HOME.x + 9.3, z: HOME.z + 0.45 } },
+  zuerich: { home: true, x: HOME.x + 6.95, z: HOME.z + 0.7, r: 0.55, h: 1.0, stand: { x: HOME.x + 5.95, z: HOME.z + 1.15 } },
   huehner: { home: false, x: COOP.x, z: COOP.z, r: 1.1, h: 1.6, stand: { x: COOP.x + 1.5, z: COOP.z + 1.3 } },
   segelboot: { home: false, x: BOAT.x, z: BOAT.z, r: 1.3, h: 2.5, stand: { x: -0.9, z: BOAT.z } },
 }
@@ -163,6 +166,7 @@ export function usePlan(id: string, say: (text: string) => void) {
     }, 520)
     return
   }
-  startAct('freude', 1300, sp)
+  startAct(id === 'balkon' ? 'giessen' : 'freude', 1300, sp)
+  if (id === 'musikzimmer') chime([392, 493.88, 587.33, 783.99], 0.16, 0.09, 'triangle')
   window.setTimeout(() => say(lineOf(plan)), 700)
 }

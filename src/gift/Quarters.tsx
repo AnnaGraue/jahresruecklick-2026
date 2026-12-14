@@ -183,6 +183,15 @@ const BUILD: Record<string, (k: Kit) => void> = {
   marktstand2: (k) => stall(k, '#3f8f6d', ['#fff8e4', '#ff9fbf', '#c98b4a']),
 
   /** Stehtisch mit zwei Tassen und einem Windlicht */
+  /** Straßenmusik: bunter Teppich, umgedrehter Hut mit Münzen, Schild mit Note */
+  strassenhut: (k) => {
+    k.solid.push(B(1.5, 0.03, 1.0, '#d9534a', [0, 0.02, 0]), B(1.26, 0.035, 0.76, '#ffd23f', [0, 0.022, 0]), B(1.02, 0.04, 0.52, '#3b8fe3', [0, 0.024, 0]))
+    k.solid.push(C(0.3, 0.22, 0.2, '#6b4a34', [0.1, 0.14, 0.08], 12), C(0.44, 0.44, 0.03, '#6b4a34', [0.1, 0.24, 0.08], 14), C(0.27, 0.27, 0.02, '#3a2c28', [0.1, 0.255, 0.08], 12))
+    for (let i = 0; i < 5; i++) k.solid.push(C(0.055, 0.055, 0.018, '#ffd23f', [0.1 + Math.cos(i * 1.9) * 0.13, 0.27 + (i % 2) * 0.012, 0.08 + Math.sin(i * 1.9) * 0.13], 8, [0.2 * (i % 3), 0, 0]))
+    k.solid.push(C(0.03, 0.035, 1.0, DARKWOOD, [-0.55, 0.5, -0.25], 6), B(0.5, 0.4, 0.05, '#fff8e4', [-0.55, 1.1, -0.25]), B(0.56, 0.05, 0.07, DARKWOOD, [-0.55, 1.32, -0.25]))
+    k.solid.push(S(0.07, '#ff4f6d', [-0.62, 1.03, -0.21], [1, 0.8, 0.4], 0), B(0.03, 0.2, 0.03, '#ff4f6d', [-0.56, 1.13, -0.21]), B(0.12, 0.04, 0.03, '#ff4f6d', [-0.5, 1.22, -0.21]))
+  },
+
   stehtisch: (k) => {
     k.solid.push(C(0.34, 0.4, 0.08, IRON, [0, 0.04, 0], 12), C(0.05, 0.05, 1.1, IRON, [0, 0.6, 0], 6), C(0.52, 0.52, 0.07, WOOD, [0, 1.16, 0], 14))
     k.solid.push(C(0.09, 0.075, 0.17, '#d9534a', [-0.2, 1.28, 0.08], 8), C(0.09, 0.075, 0.17, '#fff8e4', [0.22, 1.28, -0.06], 8))
@@ -664,6 +673,32 @@ const BUILD: Record<string, (k: Kit) => void> = {
   },
 
   /** Parkbank am Spazierweg mit Kinderwagen */
+  /** Bank am Fluss: zwei Kissen, dahinter ein Strauch, davor ein Herz im Kies */
+  uferbank: (k) => {
+    k.solid.push(B(1.9, 0.09, 0.52, WOOD, [0, 0.5, 0]), B(1.9, 0.5, 0.07, WOOD, [0, 0.88, -0.27], [-0.18, 0, 0]))
+    for (const x of [-0.82, 0.82]) k.solid.push(B(0.1, 0.5, 0.46, IRON, [x, 0.25, 0]), B(0.08, 0.08, 0.5, IRON, [x, 0.74, -0.02]))
+    k.solid.push(B(0.42, 0.12, 0.36, '#ff6f88', [-0.45, 0.6, 0.02], [0, 0.2, 0]), B(0.42, 0.12, 0.36, '#ffd23f', [0.45, 0.6, 0.02], [0, -0.15, 0]))
+    k.solid.push(S(0.55, '#5fb06a', [-1.5, 0.45, -0.5], [1, 0.8, 1]), S(0.4, '#6fbf5a', [-1.15, 0.35, -0.75], [1, 0.8, 1]))
+    // Herz aus hellen Kieseln
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2
+      const hx = 0.32 * Math.pow(Math.sin(a), 3)
+      const hz = -(0.26 * Math.cos(a) - 0.1 * Math.cos(2 * a) - 0.04 * Math.cos(3 * a))
+      k.solid.push(S(0.055, '#fff8e4', [hx, 0.03, 1.15 + hz], [1, 0.5, 1], 0))
+    }
+  },
+  /** flache Steine zum Hüpfenlassen */
+  ufersteine: (k) => {
+    ;[
+      [0, 0, 0.26, '#b9b4ab'],
+      [0.42, 0.18, 0.2, '#cfcabf'],
+      [-0.36, 0.3, 0.17, '#a9a49b'],
+      [0.12, -0.38, 0.15, '#d9d4c9'],
+      [-0.5, -0.2, 0.13, '#bfbab0'],
+      [0.6, -0.3, 0.12, '#a9a49b'],
+    ].forEach(([x, z, r, c]) => k.solid.push(S(r as number, c as string, [x as number, 0.04, z as number], [1.2, 0.32, 1], 1)))
+    k.solid.push(S(0.14, '#d9d4c9', [0.05, 0.13, 0.02], [1.15, 0.3, 1], 1), S(0.1, '#ff9db0', [0.06, 0.2, 0.03], [1.1, 0.3, 1], 1))
+  },
   parkbank: (k) => {
     k.solid.push(B(1.8, 0.09, 0.5, WOOD, [0, 0.5, 0]), B(1.8, 0.46, 0.07, WOOD, [0, 0.86, -0.26], [-0.18, 0, 0]))
     for (const x of [-0.78, 0.78]) k.solid.push(B(0.1, 0.5, 0.45, IRON, [x, 0.25, 0]))

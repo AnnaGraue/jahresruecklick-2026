@@ -40,15 +40,19 @@ function boardGeo(done: string[]): Geo[] {
     // Schild oben
     tint(place(box(0.8, 0.17, 0.05, 0.03), { p: [0, 2.06, 0.01], r: [0, 0, -0.03] }), '#ff8a3d'),
   ]
+  const rows = Math.ceil(spiel.kasse.plaene.length / 3)
   spiel.kasse.plaene.forEach((p, i) => {
     const col = i % 3
     const row = Math.floor(i / 3)
     const x = -0.37 + col * 0.37
-    const y = 1.7 - row * 0.4
+    // drei Reihen passen aufs Brett, wenn die Zettel etwas kleiner sind
+    const step = Math.min(0.4, 0.8 / rows)
+    const size = Math.min(0.3, step - 0.03)
+    const y = 1.5 + (step * (rows - 1)) / 2 - row * step
     const ok = done.includes(p.id)
-    parts.push(tint(place(box(0.3, 0.3, 0.012, 0.004), { p: [x, y, 0.06], r: [0, 0, ((i * 7) % 5) * 0.05 - 0.1] }), NOTE[i % NOTE.length]))
+    parts.push(tint(place(box(size, size, 0.012, 0.004), { p: [x, y, 0.06], r: [0, 0, ((i * 7) % 5) * 0.05 - 0.1] }), NOTE[i % NOTE.length]))
     // Nadel; erfüllt: ein Herz statt der Nadel
-    parts.push(tint(place(ball(ok ? 0.055 : 0.028, 8, 6), { p: [x, y + (ok ? 0 : 0.11), 0.075], s: ok ? [1, 1, 0.5] : 1 }), ok ? '#ff4f6d' : '#3b8fe3'))
+    parts.push(tint(place(ball(ok ? 0.05 : 0.026, 8, 6), { p: [x, y + (ok ? 0 : size * 0.36), 0.075], s: ok ? [1, 1, 0.5] : 1 }), ok ? '#ff4f6d' : '#3b8fe3'))
   })
   return parts
 }
@@ -102,6 +106,55 @@ const PLAN_GEO: Record<string, () => Geo[]> = {
     tint(place(tube(0.36, 0.4, 0.05, 18), { p: [0, 0.025, 0] }), '#8a8f96'),
     tint(place(tube(0.035, 0.035, 3.3, 10), { p: [0, 1.65, 0] }), '#dfe5ec'),
     tint(place(ball(0.07, 8, 6), { p: [0, 3.32, 0] }), '#ffd23f'),
+  ],
+  balkon: () => {
+    // zwei Blumenkästen am Geländer, darüber eine kleine Lichterkette
+    const parts: Geo[] = []
+    const cols = ['#ff4f6d', '#ffd23f', '#b79cff', '#ffffff', '#ff8a3d']
+    for (const z of [-0.5, 0.5]) {
+      parts.push(tint(place(box(0.24, 0.2, 0.86, 0.03), { p: [-0.1, 1.0, z] }), '#e08a5b'))
+      for (let i = 0; i < 5; i++) {
+        parts.push(tint(place(ball(0.1, 6, 4), { p: [-0.1 + (i % 2) * 0.06, 1.2 + (i % 3) * 0.04, z - 0.32 + i * 0.16] }), cols[(i + (z > 0 ? 2 : 0)) % cols.length]))
+        parts.push(tint(place(ball(0.09, 6, 4), { p: [-0.02, 1.12, z - 0.34 + i * 0.17], s: [1, 0.7, 1] }), '#5fb06a'))
+      }
+    }
+    for (const z of [-2.2, 1.6]) parts.push(tint(place(tube(0.025, 0.03, 1.5, 6), { p: [-0.14, 1.85, z] }), '#4a6355'))
+    for (let i = 0; i <= 9; i++) {
+      const t = i / 9
+      parts.push(tint(place(ball(0.07, 6, 4), { p: [-0.14, 2.55 - Math.sin(t * Math.PI) * 0.35, -2.2 + t * 3.8] }), cols[i % cols.length]))
+    }
+    return parts
+  },
+  musikzimmer: () => [
+    // Keyboard auf dem Ständer, Mikrofon, kleiner Verstärker
+    tint(place(tube(0.025, 0.025, 1.3, 6), { p: [0, 0.42, 0], r: [0.75, 0, 0] }), '#3a3f47'),
+    tint(place(tube(0.025, 0.025, 1.3, 6), { p: [0, 0.42, 0], r: [-0.75, 0, 0] }), '#3a3f47'),
+    tint(place(box(0.36, 0.09, 1.25, 0.02), { p: [0, 0.88, 0] }), '#2f2c2a'),
+    tint(place(box(0.2, 0.025, 1.15, 0.005), { p: [0.06, 0.935, 0] }), '#fffdf3'),
+    ...[-0.45, -0.3, -0.1, 0.05, 0.2, 0.4].map((z) => tint(place(box(0.11, 0.03, 0.045, 0.005), { p: [0.02, 0.95, z] }), '#2f2c2a')),
+    tint(place(ball(0.03, 6, 4), { p: [-0.12, 0.94, 0.5] }), '#ff4f6d'),
+    tint(place(tube(0.16, 0.18, 0.03, 10), { p: [0.2, 0.015, -0.9] }), '#3a3f47'),
+    tint(place(tube(0.018, 0.018, 1.45, 6), { p: [0.2, 0.74, -0.9] }), '#8a8f96'),
+    tint(place(ball(0.06, 8, 6), { p: [0.27, 1.5, -0.9] }), '#3a3f47'),
+    tint(place(box(0.42, 0.46, 0.5, 0.03), { p: [-0.08, 0.23, 0.98] }), '#3a2c28'),
+    tint(place(box(0.02, 0.34, 0.4, 0.005), { p: [0.135, 0.23, 0.98] }), '#e9c877'),
+    tint(place(ball(0.035, 6, 4), { p: [-0.08, 0.48, 0.85] }), GOLD),
+    // Notenblatt an der Wand
+    tint(place(box(0.02, 0.5, 0.38, 0.004), { p: [-0.36, 1.9, -0.1] }), '#fffdf3'),
+    ...[0, 1, 2].map((i) => tint(place(box(0.022, 0.02, 0.3, 0.002), { p: [-0.355, 2.02 - i * 0.12, -0.1] }), '#2f2c2a')),
+  ],
+  zuerich: () => [
+    // Umzugskartons mit kleinem Schweizer Kreuz, obenauf der Schlüssel
+    tint(place(box(0.72, 0.5, 0.56, 0.02), { p: [0, 0.25, 0] }), '#d2a56d'),
+    tint(place(box(0.74, 0.06, 0.12, 0.01), { p: [0, 0.48, 0] }), '#f1e6cf'),
+    tint(place(box(0.56, 0.42, 0.46, 0.02), { p: [0.04, 0.71, -0.02], r: [0, 0.3, 0] }), '#c9975c'),
+    tint(place(box(0.5, 0.36, 0.44, 0.02), { p: [-0.62, 0.18, 0.2], r: [0, -0.35, 0] }), '#dcb27c'),
+    tint(place(box(0.2, 0.2, 0.012, 0.004), { p: [-0.12, 0.27, 0.285] }), '#e8564a'),
+    tint(place(box(0.13, 0.04, 0.014, 0.002), { p: [-0.12, 0.27, 0.29] }), '#ffffff'),
+    tint(place(box(0.04, 0.13, 0.014, 0.002), { p: [-0.12, 0.27, 0.29] }), '#ffffff'),
+    tint(place(tube(0.06, 0.06, 0.015, 10), { p: [0.0, 0.935, 0.02] }), GOLD),
+    tint(place(box(0.16, 0.014, 0.03, 0.004), { p: [0.12, 0.935, 0.02] }), GOLD),
+    tint(place(ball(0.03, 6, 4), { p: [0.3, 0.6, 0.29], s: [1, 1, 0.3] }), '#ff4f6d'),
   ],
   weltreise: () => [
     // Koffer mit Aufklebern, obenauf ein Strohhut

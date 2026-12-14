@@ -50,3 +50,24 @@ export const PLAYER = {
 
 /** Innenraum liegt weit weg von der Insel */
 export const HOME = { x: 0, z: -400, halfW: 3.3, halfD: 3.3 } as const
+/**
+ * Die Wohnung ist breiter als die anderen Häuser (Maße relativ zu HOME, Wandmitten):
+ * links der Balkon, in der Mitte die Wohnküche, rechts Schlafzimmer, Annas Zimmer und Bad.
+ */
+export const FLAT = {
+  x0: -6.75,
+  x1: 13.65,
+  /** bis hierhin reichen die Trennwände von hinten; davor ist der Durchgang */
+  gap: 1.3,
+  /** Balkontür in der linken Wand */
+  door: [-1.3, 0.3],
+  /** Balkon: von hinten bis vorn */
+  deck: [-2.6, 1.6],
+  rooms: [
+    { id: 'balkon', x0: -6.75, x1: -3.45 },
+    { id: 'wohnen', x0: -3.45, x1: 3.45 },
+    { id: 'schlafen', x0: 3.45, x1: 7.65 },
+    { id: 'anna', x0: 7.65, x1: 11.05 },
+    { id: 'bad', x0: 11.05, x1: 13.65 },
+  ],
+} as const

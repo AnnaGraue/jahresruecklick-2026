@@ -450,6 +450,35 @@ const DRAW: Record<string, ReactNode> = {
       <path d="M4 44c4-3 7-3 11 0s7 3 11 0 7-3 11 0 5 2 7 1" fill="none" stroke="#3b8fe3" strokeWidth="2.600" strokeLinecap="round" />
     </>
   ),
+  'plan:balkon': (
+    <>
+      <rect x="6" y="26" width="36" height="9" rx="3" fill="#e08a5b" />
+      <path d="M6 38h36M10 35v9M24 35v9M38 35v9" stroke="#4a6355" strokeWidth="2.600" strokeLinecap="round" />
+      <path d="M13 26v-7M24 26V15M35 26v-8" stroke="#5fb06a" strokeWidth="2.400" strokeLinecap="round" />
+      <circle cx="13" cy="16" r="5" fill="#ff4f6d" />
+      <circle cx="24" cy="11" r="5.500" fill="#ffd23f" />
+      <circle cx="35" cy="15" r="5" fill="#b79cff" />
+      <circle cx="13" cy="16" r="1.800" fill="#fff8e4" />
+      <circle cx="24" cy="11" r="2" fill="#ff8a3d" />
+      <circle cx="35" cy="15" r="1.800" fill="#fff8e4" />
+    </>
+  ),
+  'plan:musikzimmer': (
+    <>
+      <path d="M18 34V10l20-4v24" fill="none" stroke="#3b8fe3" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M18 17l20-4" stroke="#3b8fe3" strokeWidth="3.400" strokeLinecap="round" />
+      <ellipse cx="13" cy="35" rx="6.500" ry="5" fill="#ff6f88" />
+      <ellipse cx="33" cy="31" rx="6.500" ry="5" fill="#ff6f88" />
+      <path d="M40 36l.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300-2.300-.9 2.300-.9Z" fill="#ffd23f" />
+    </>
+  ),
+  'plan:zuerich': (
+    <>
+      <path d="M5 24L24 7l19 17" fill="none" stroke="#c9735a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 22v19h28V22L24 10Z" fill="#fff3da" stroke="#e3c98f" strokeWidth="1.400" />
+      <path d="M24 37c-7-5-9-8-9-11a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 33 26c0 3-2 6-9 11Z" fill="#ff4f6d" />
+    </>
+  ),
   'plan:weltreise': (
     <>
       <rect x="8" y="15" width="32" height="26" rx="5" fill="#c98b4a" />

@@ -6,7 +6,7 @@ import { groveKey } from './Garden'
 import { WEED_SPOTS, pullWeed, waterWild } from './garden'
 import { addItem, bump, checkStamps, equip, findsLeft, giveTool, isVeg, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
-import { awaken, fanfare, jingleFound, paper, pour, rustle, thanks, thud } from './sounds'
+import { awaken, fanfare, jingleFound, paper, pour, rustle, thanks, thud, squeak } from './sounds'
 import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
 import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type Choice, type DuoId, type Page } from './store'
 import { THINGS, thingName } from './things'
@@ -14,7 +14,7 @@ import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './p
 import { CAT, petCat } from './animals'
 import { CHEST_SPOTS, MAILBOX, openGiftChest, openMailbox } from './post'
 import { currentWish, wishHit, wishTold } from './wishes'
-import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec, PLAZA_SPOT } from './world'
+import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, pieces, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec, PLAZA_SPOT } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -45,6 +45,15 @@ export function frameSlot(i: number) {
   return { x: HOME.x - 2 + col * 2, y: 4.35 - row * 1.15, z: HOME.z - HOME.halfD + 0.12 }
 }
 
+/** Dinge in der Wohnung zum Anfassen (Raumkoordinaten); die Sätze dazu stehen in spiel.json */
+const HOME_THINGS: Record<string, { x: number; z: number; h: number; r: number; stand: [number, number] }> = {
+  couch: { x: -1.7, z: -2.45, h: 1.0, r: 0.8, stand: [-2.3, -1.65] },
+  balkon: { x: -5.1, z: -1.5, h: 1.0, r: 0.8, stand: [-5.1, -0.5] },
+  bett: { x: 5.55, z: -1.7, h: 0.9, r: 1.2, stand: [5.55, -0.15] },
+  klamotten: { x: 9.35, z: -2.9, h: 1.9, r: 1.1, stand: [9.35, -1.9] },
+  ente: { x: 12.4, z: -2.8, h: 0.9, r: 0.9, stand: [12.3, -1.8] },
+}
+
 export function interactables(): Interactable[] {
   const s = useGift.getState()
   if (s.scene === 'home') {
@@ -63,10 +72,15 @@ export function interactables(): Interactable[] {
     if (s.room === 'home') {
       // Brett „Pläne für uns“ mit der Reisekasse daneben
       const b = { x: HOME.x + BOARD.x, z: HOME.z + BOARD.z }
-      list.push({ id: 'plaene', label: spiel.kasse.tafel, x: b.x, z: b.z, h: 1.8, r: 0.7, stand: { x: b.x - 0.9, z: b.z - 0.75 } })
+      list.push({ id: 'plaene', label: spiel.kasse.tafel, x: b.x, z: b.z, h: 1.8, r: 0.7, stand: { x: HOME.x + BOARD.stand.x, z: HOME.z + BOARD.stand.z } })
       for (const id of s.plans) {
         const sp = PLAN_SPOTS[id]
         if (sp?.home) list.push({ id: 'plan:' + id, label: planById.get(id)!.tun, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
+      }
+      // Kleinigkeiten in den Zimmern
+      for (const d of spiel.wohnung.dinge) {
+        const t = HOME_THINGS[d.id]
+        if (t) list.push({ id: 'ding:' + d.id, label: d.tun, x: HOME.x + t.x, z: HOME.z + t.z, h: t.h, r: t.r, stand: { x: HOME.x + t.stand[0], z: HOME.z + t.stand[1] } })
       }
     }
     return list
@@ -106,6 +120,8 @@ export function interactables(): Interactable[] {
     const label = id === 'huehner' && !eggReady(s) ? 'Hühner besuchen' : planById.get(id)!.tun
     list.push({ id: 'plan:' + id, label, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
   }
+  // Straßenmusik am Marktplatz
+  if (BUSK && s.done.includes(BUSK.site.id) && Math.abs(BUSK.x - p.x) < 8 && Math.abs(BUSK.z - p.z) < 8) list.push({ id: 'musik', label: spiel.strassenmusik.tun, x: BUSK.x, z: BUSK.z, h: 0.8, r: 0.6, stand: towards(BUSK, p, 1.5) })
   // Briefkasten am Haus und die Truhe, die ab und zu irgendwo steht
   if (s.stage !== 'intro' && Math.abs(MAILBOX.x - p.x) < 7 && Math.abs(MAILBOX.z - p.z) < 7) list.push({ id: 'post', label: s.mail.wait >= 0 ? spiel.liebespost.holen : 'Briefkasten', x: MAILBOX.x, z: MAILBOX.z, h: 1.3, r: 0.4, stand: towards(MAILBOX, p, 1.05) })
   const gc = CHEST_SPOTS[s.chest.spot]
@@ -195,6 +211,8 @@ export function interact(id: string) {
     const sp = PLAN_SPOTS[id.slice(5)]
     return usePlan(id.slice(5), (text) => say([{ wer: 'erzaehler', text }], sp ? { x: sp.x, z: sp.z, h: sp.h } : null))
   }
+  if (id.startsWith('ding:')) return touchThing(id.slice(5))
+  if (id === 'musik') return busk()
   if (id === 'truhe') return openChest()
   if (id === 'post') return openMailbox((text) => say([{ wer: 'erzaehler', text }], { x: MAILBOX.x, z: MAILBOX.z, h: 1.3 }))
   if (id === 'gtruhe') return openGiftChest()
@@ -734,13 +752,13 @@ function memoryLabel(m: MemorySpot, hearts: string[], fresh: string) {
 }
 
 /** Ein kleines Spiel starten; danach sagt Anna etwas dazu */
-function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | null, onEnd?: () => void) {
+function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | null, onEnd?: () => void, fertig?: string[]) {
   useGift.setState({
     game: {
       kind,
       onDone: (result) => {
         useGift.setState({ game: null })
-        let text = spiel[kind].fertig
+        let text = fertig ?? spiel[kind].fertig
         if (kind === 'bagel') {
           const b = spiel.bagel
           const likeThen = !!result && ['Frischkäse', 'Lachs', 'Granatapfel'].every((x) => result.includes(x))
@@ -756,6 +774,39 @@ function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | n
       },
     },
   })
+}
+
+/** der Hut am Marktplatz */
+const BUSK = pieces.find((pc) => pc.kind === 'strassenhut')
+
+/** Straßenmusik: Anna spielt, er macht mit; einmal am Tag klimpert es danach im Hut */
+function busk() {
+  if (!BUSK) return
+  const t = spiel.strassenmusik
+  const focus = { x: BUSK.x, z: BUSK.z, h: 1.2 }
+  if (dayOf(useGift.getState().shaken.musik ?? 0) === dayOf(Date.now())) return say([{ wer: 'erzaehler', text: nextOf('musik', t.voll) }], focus)
+  film(toPages(t.start), focus, {}, () =>
+    playGame(
+      'gitarre',
+      focus,
+      () => {
+        useGift.setState((st) => ({ shaken: { ...st.shaken, musik: Date.now() } }))
+        runtime.fx.push({ kind: 'funkeln', x: BUSK.x, y: 0.5, z: BUSK.z, n: 10 })
+        earn(t.taler)
+        bump('musik')
+      },
+      t.fertig,
+    ),
+  )
+}
+
+/** Couch, Bett, Kleiderstange …: ein kleiner Satz dazu */
+function touchThing(id: string) {
+  const d = spiel.wohnung.dinge.find((x) => x.id === id)
+  const t = HOME_THINGS[id]
+  if (!d || !t) return
+  if (id === 'ente') squeak()
+  say([{ wer: 'erzaehler', text: nextOf('ding:' + id, d.saetze) }], { x: HOME.x + t.x, z: HOME.z + t.z, h: t.h })
 }
 
 /** Eine Erinnerung im Viertel oder im Haus: erst die Szene mit Anna, dann (falls dabei) ein kleines Spiel oder die Aussicht, dann die Fotos */

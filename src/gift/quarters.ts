@@ -269,6 +269,8 @@ export const QUARTERS: Record<string, QuarterDef> = {
       { kind: 'brunnen', x: 5.0, z: 8.8, r: 1.2, h: 2, clear: 2 },
       { kind: 'stehtisch', x: 3.4, z: 5.4, r: 0.5, clear: 1.3 },
       { kind: 'laterne', x: 9.2, z: 6.6, r: 0.3, clear: 1 },
+      // Straßenmusik: der Hut auf dem bunten Teppich (ohne Abstand, damit kein Baum umzieht)
+      { kind: 'strassenhut', x: 7.3, z: 7.1, rot: -0.5, r: 0.3, clear: 0 },
     ],
     spots: {
       besuch: [-2.8, 6.9],
@@ -276,6 +278,35 @@ export const QUARTERS: Record<string, QuarterDef> = {
       anni: [-4.2, 8.2],
     },
     paving: [{ x: 0, z: 5.8, rx: 9, rz: 4 }],
+  },
+  /** Neckarufer in Mannheim: das erste Date. Der Fluss der Insel fließt hier am Viertel vorbei ins Meer. */
+  neckar: {
+    phi: 140,
+    land: [
+      [0, 10.2, 14],
+      [16.5, 11, 7],
+    ],
+    hut: 'cottage',
+    wall: '#fff3da',
+    roof: '#d9534a',
+    accent: '#3b8fe3',
+    height: 4.4,
+    room: 'zimmer',
+    pieces: [
+      SIGN,
+      // die Bank am Ufer schaut aufs Wasser
+      { kind: 'uferbank', x: 8.9, z: 8.2, rot: Math.PI / 2, r: 0.9, clear: 1.8 },
+      { kind: 'ufersteine', x: 5.7, z: 13.6, rot: 0.4, r: 0, clear: 1.2 },
+      { kind: 'laterne', x: 7.4, z: 5.4, r: 0.3, clear: 1 },
+      { kind: 'laterne', x: -4.4, z: 8.6, r: 0.3, clear: 1 },
+      { kind: 'schilf', x: 10.0, z: 5.6, r: 0, clear: 1.2 },
+      { kind: 'schilf', x: 7.2, z: 17.6, rot: 1.1, r: 0, clear: 1.2 },
+    ],
+    spots: {
+      bank: [7.1, 8.6],
+      ufer: [3.9, 12.9],
+    },
+    paving: [],
   },
   default: {
     hut: 'cottage',

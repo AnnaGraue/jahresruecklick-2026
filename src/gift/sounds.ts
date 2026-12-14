@@ -190,3 +190,9 @@ export function coins(n = 3) {
 export function purr() {
   for (let i = 0; i < 22; i++) tone(52 + (i % 2) * 6, 48, 0.05, 0.06, 'sawtooth', i * 0.055)
 }
+
+/** Quietscheente: kurzes Quieken rauf und wieder runter */
+export function squeak() {
+  tone(880, 1900, 0.09, 0.07, 'square')
+  tone(1900, 1100, 0.12, 0.05, 'square', 0.09)
+}

@@ -203,6 +203,10 @@ export const spiel = spielJson as unknown as {
   /** was Anna zu seinen Bagels sagt */
   bagel: { fertig: string[]; wieDamals: string }
   personen: Person[]
+  /** Straßenmusik am Marktplatz: einmal am Tag gibt es Taler in den Hut */
+  strassenmusik: { tun: string; taler: number; start: Line[]; fertig: string[]; voll: string[] }
+  /** Kleinigkeiten in der Wohnung: was er dort tun kann und was dann erzählt wird */
+  wohnung: { dinge: { id: string; tun: string; saetze: string[] }[] }
   /** Reisekasse, Tauschkiste und das Brett „Pläne für uns“ */
   kasse: {
     name: string

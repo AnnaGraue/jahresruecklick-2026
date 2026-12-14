@@ -3,6 +3,137 @@
   "jahr": 2026,
   "kapitel": [
     {
+      "id": "neckar",
+      "datum": "2026-06",
+      "titel": "Am Neckar",
+      "ort": "Neckarufer",
+      "haus": "neckar",
+      "brief": "Fangen wir ganz vorne an: unser allererstes Date, am Neckar in Mannheim. Ich hab den Fluss auf die Insel geholt. Unsere Bank am Ufer wartet schon!",
+      "geschichte": [
+        {
+          "wer": "anna",
+          "text": "Der Neckar! Hier haben wir uns zum allerersten Mal gesehen.",
+          "gefuehl": "herz",
+          "bild": "beide"
+        },
+        {
+          "wer": "anna",
+          "text": "Vorher gab es nur Nachrichten in der App. Und dann standst du da."
+        },
+        {
+          "wer": "anna",
+          "text": "Ich war so aufgeregt. Und dann war alles ganz leicht mit dir.",
+          "gefuehl": "rot"
+        },
+        {
+          "wer": "anna",
+          "text": "Ich hab hier {n} Erinnerungen versteckt. Sie funkeln golden.",
+          "bild": "weit"
+        },
+        {
+          "wer": "anna",
+          "text": "Geh einfach hin und schau sie dir an. Ich komm mit!",
+          "gefuehl": "note"
+        }
+      ],
+      "fotos": [],
+      "erinnerungen": [
+        {
+          "id": "neckar-bank",
+          "titel": "Unsere Bank am Ufer",
+          "platz": "bank",
+          "text": [
+            {
+              "wer": "erzaehler",
+              "text": "Eine Bank am Ufer. Davor fließt der Neckar ganz ruhig vorbei.",
+              "bild": "ort"
+            },
+            {
+              "wer": "anna",
+              "text": "Da! Am Neckar hat alles angefangen. Unser erstes Date.",
+              "gefuehl": "lachen",
+              "sie": "zeigen"
+            },
+            {
+              "wer": "anna",
+              "text": "Wir haben geredet und geredet. Ich wollte gar nicht mehr gehen."
+            },
+            {
+              "wer": "anna",
+              "text": "Sag ehrlich: Warst du auch so aufgeregt wie ich?",
+              "gefuehl": "frage",
+              "antworten": [
+                {
+                  "text": "Und wie!",
+                  "reaktion": "Gut. Dann waren wir schon zu zweit.",
+                  "gefuehl": "lachen"
+                },
+                {
+                  "text": "Ich? Nie.",
+                  "reaktion": "Ja klar. Das glaub ich dir sofort. Nicht.",
+                  "gefuehl": "lachen"
+                }
+              ]
+            },
+            {
+              "wer": "anna",
+              "text": "Von da an wollte ich dich einfach wiedersehen.",
+              "gefuehl": "herz",
+              "bild": "beide"
+            }
+          ],
+          "fotos": []
+        },
+        {
+          "id": "neckar-steine",
+          "titel": "Steine am Wasser",
+          "platz": "ufer",
+          "text": [
+            {
+              "wer": "erzaehler",
+              "text": "Flache Steine am Ufer. Genau richtig zum Hüpfenlassen.",
+              "bild": "ort"
+            },
+            {
+              "wer": "anna",
+              "text": "Weißt du, was ich auf dem Heimweg gedacht hab?",
+              "gefuehl": "note"
+            },
+            {
+              "wer": "anna",
+              "text": "Den will ich wiedersehen. Ganz bald.",
+              "gefuehl": "rot",
+              "bild": "sie"
+            },
+            {
+              "wer": "anna",
+              "text": "Und du? Was hast du gedacht?",
+              "gefuehl": "frage",
+              "antworten": [
+                {
+                  "text": "Die will ich wiedersehen",
+                  "reaktion": "Dann waren wir uns ja einig.",
+                  "gefuehl": "herz"
+                },
+                {
+                  "text": "Hoffentlich schreibt sie",
+                  "reaktion": "Und wie ich geschrieben hab!",
+                  "gefuehl": "lachen"
+                }
+              ]
+            },
+            {
+              "wer": "anna",
+              "text": "Kurz danach kam unser zweites Date: der Kollersee.",
+              "gefuehl": "herz",
+              "bild": "beide"
+            }
+          ],
+          "fotos": []
+        }
+      ]
+    },
+    {
       "id": "kollersee",
       "datum": "2026-06",
       "titel": "Am Kollersee",

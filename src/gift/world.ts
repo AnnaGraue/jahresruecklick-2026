@@ -1,5 +1,5 @@
 import { mulberry32 } from '../world/rng'
-import { G, HOME } from './config'
+import { FLAT, G, HOME } from './config'
 import { DEFAULT_LAND, SPARE_PHI, quarterOf, type QuarterDef } from './quarters'
 import { chapters, memKey, memoriesOf, type Chapter, type Memory } from './story'
 
@@ -649,9 +649,11 @@ export const islandColliders: Collider[] = [
 
 /** Möbel in der Wohnung (Koordinaten relativ zur Raum-Mitte) */
 const HOME_BLOCKS: [number, number, number][] = [
-  // Sofa und Sideboard an der Rückwand
-  [-1.6, -2.5, 0.95],
-  [-0.4, -2.5, 0.95],
+  // die riesige Couch (mit Liegefläche rechts) und das Sideboard an der Rückwand
+  [-2.0, -2.5, 0.9],
+  [-1.0, -2.5, 0.9],
+  [0.05, -2.35, 0.95],
+  [0.1, -1.35, 0.7],
   [1.4, -3.0, 0.7],
   // Kühlschrank und Küchenzeile an der rechten Wand
   [2.9, -2.9, 0.6],
@@ -663,9 +665,40 @@ const HOME_BLOCKS: [number, number, number][] = [
   [-2.0, 0.9, 0.72],
   [-1.0, 0.9, 0.72],
   [-1.5, 0.05, 0.4],
-  // Pflanze und Gitarre
-  [-2.8, 2.4, 0.55],
-  [-3.0, -0.3, 0.4],
+  // Gitarre neben der Balkontür
+  [-3.0, -1.75, 0.4],
+  // Balkon: Tischchen, Stühle, Pflanzen
+  [-5.1, -1.5, 0.5],
+  [-6.0, -1.75, 0.4],
+  [-4.2, -1.75, 0.4],
+  [-6.2, 0.95, 0.5],
+  // Schlafzimmer: Bett, Nachttische, Schrank
+  [5.0, -2.4, 1.05],
+  [6.1, -2.4, 1.05],
+  [5.0, -1.35, 0.95],
+  [6.1, -1.35, 0.95],
+  [7.2, -0.9, 0.6],
+  [7.2, -0.2, 0.5],
+  // Annas Zimmer: Kleiderstange, Spiegel, Stuhl mit Klamotten, Wäschekorb
+  [8.5, -2.9, 0.6],
+  [9.35, -2.9, 0.6],
+  [10.2, -2.9, 0.6],
+  [10.45, -1.35, 0.4],
+  [10.3, 0.35, 0.5],
+  [8.15, -1.7, 0.35],
+  // Bad: Wanne, Waschbecken, Klo
+  [11.8, -2.75, 0.75],
+  [12.9, -2.75, 0.75],
+  [13.15, -0.85, 0.5],
+  [13.1, 0.75, 0.5],
+]
+/** Wände und Geländer der Wohnung als Strecken [x0, z0, x1, z1] (relativ zur Raum-Mitte) */
+const HOME_WALLS: [number, number, number, number][] = [
+  [-3.45, -3.6, -3.45, FLAT.door[0]],
+  [-3.45, FLAT.door[1], -3.45, 3.6],
+  ...[3.45, 7.65, 11.05].map((x): [number, number, number, number] => [x, -3.6, x, FLAT.gap]),
+  [FLAT.x0, FLAT.deck[0], -3.45, FLAT.deck[0]],
+  [FLAT.x0, FLAT.deck[1], -3.45, FLAT.deck[1]],
 ]
 export const homeColliders: Collider[] = HOME_BLOCKS.map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r }))
 /** was durch erfüllte Pläne dazukommt (Brett, Stange …): füllt `plans.ts` */
@@ -676,8 +709,8 @@ export const HOME_SPOTS: Record<string, [number, number, number]> = {
   essen: [-0.95, 0.9, 1.2],
   kueche: [2.8, -1.4, 1.7],
   theke: [2.8, 0.2, 1.35],
-  balkon: [-2.9, -0.35, 1.5],
-  sofa: [-1.0, -2.2, 1.2],
+  balkon: [-2.9, -1.75, 1.5],
+  sofa: [-1.4, -2.2, 1.2],
 }
 /** Möbel in den anderen Häusern (je Einrichtung; relativ zur Raum-Mitte) */
 const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
@@ -736,7 +769,10 @@ export const HOME_EXIT: Vec = { x: HOME.x, z: HOME.z + 2.95 }
 export function resolvePosition(p: { x: number; z: number }, radius: number, unlocked: (id: string) => boolean, swim = false) {
   if (worldState.interior) {
     for (const c of roomColliders(worldState.room)) push(p, c, radius)
-    p.x = Math.min(HOME.x + HOME.halfW - 0.6, Math.max(HOME.x - HOME.halfW + 0.6, p.x))
+    if (worldState.room === 'home') {
+      for (const [x0, z0, x1, z1] of HOME_WALLS) pushWall(p, HOME.x + x0, HOME.z + z0, HOME.x + x1, HOME.z + z1, radius + 0.28)
+      p.x = Math.min(HOME.x + FLAT.x1 - 0.75, Math.max(HOME.x + FLAT.x0 + 0.6, p.x))
+    } else p.x = Math.min(HOME.x + HOME.halfW - 0.6, Math.max(HOME.x - HOME.halfW + 0.6, p.x))
     p.z = Math.min(HOME.z + HOME.halfD - 0.25, Math.max(HOME.z - HOME.halfD + 0.9, p.z))
     return
   }
@@ -773,6 +809,21 @@ export function resolvePosition(p: { x: number; z: number }, radius: number, unl
     const gl = Math.hypot(gx, gz) || 1
     p.x -= (gx / gl) * d
     p.z -= (gz / gl) * d
+  }
+}
+
+/** hält Abstand zu einer Wand (Strecke von a nach b) */
+function pushWall(p: { x: number; z: number }, ax: number, az: number, bx: number, bz: number, min: number) {
+  const vx = bx - ax
+  const vz = bz - az
+  const t = Math.min(1, Math.max(0, ((p.x - ax) * vx + (p.z - az) * vz) / (vx * vx + vz * vz)))
+  const dx = p.x - (ax + vx * t)
+  const dz = p.z - (az + vz * t)
+  const d2 = dx * dx + dz * dz
+  if (d2 < min * min && d2 > 1e-6) {
+    const d = Math.sqrt(d2)
+    p.x = ax + vx * t + (dx / d) * min
+    p.z = az + vz * t + (dz / d) * min
   }
 }
 

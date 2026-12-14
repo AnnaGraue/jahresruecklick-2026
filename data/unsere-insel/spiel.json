@@ -1601,6 +1601,18 @@
         ]
       },
       {
+        "id": "balkon",
+        "name": "Ein Balkon voller Blumen",
+        "preis": 30,
+        "wunsch": "Blumen, Lichter und wir zwei draußen, bis es dunkel wird.",
+        "erfuellt": "Jetzt blüht er! Komm raus, ich hab Limo gemacht.",
+        "tun": "Blumen gießen",
+        "saetze": [
+          "Du gießt die Blumen. Eine Biene bedankt sich.",
+          "Alles blüht. So schön war der Balkon noch nie."
+        ]
+      },
+      {
         "id": "stange",
         "name": "Pole-Dance-Stange",
         "preis": 40,
@@ -1626,6 +1638,18 @@
         ]
       },
       {
+        "id": "musikzimmer",
+        "name": "Ein Musikzimmer",
+        "preis": 80,
+        "wunsch": "Eine Ecke nur für Musik. Da schreib ich Lieder für dich.",
+        "erfuellt": "Hörst du das? Hier entsteht das nächste Lied.",
+        "tun": "Musik machen",
+        "saetze": [
+          "Du klimperst ein paar Töne. Anna summt von nebenan mit.",
+          "Drei Akkorde, und schon klingt es nach euch beiden."
+        ]
+      },
+      {
         "id": "segelboot",
         "name": "Ein Segelboot am Steg",
         "preis": 100,
@@ -1633,6 +1657,18 @@
         "erfuellt": "Leinen los, Clemens!",
         "tun": "Zum Boot",
         "gutschein": "Gemeinsam Segelboot fahren"
+      },
+      {
+        "id": "zuerich",
+        "name": "Unsere Wohnung in Zürich",
+        "preis": 150,
+        "wunsch": "Ein Zuhause für uns zwei. In Zürich.",
+        "erfuellt": "Die Kartons stehen bereit. Zürich, wir kommen!",
+        "tun": "Kartons ansehen",
+        "saetze": [
+          "Auf dem obersten Karton steht: Küche. Darunter: Clemis Kram.",
+          "Obenauf liegt ein Schlüssel. Noch passt er nirgends. Bald schon."
+        ]
       },
       {
         "id": "weltreise",
@@ -1929,6 +1965,77 @@
         "sie": "sitzen",
         "er": "sitzen"
       }
+    ]
+  },
+  "wohnung": {
+    "dinge": [
+      {
+        "id": "couch",
+        "tun": "Auf die Couch fallen",
+        "saetze": [
+          "Die riesige Couch. Einmal hingelegt, steht man nie wieder auf.",
+          "Hier passt ihr beide quer drauf. Und die Chips auch."
+        ]
+      },
+      {
+        "id": "balkon",
+        "tun": "In die Sonne setzen",
+        "saetze": [
+          "Die Sonne im Gesicht, die Stadt unter dir. So lässt es sich aushalten.",
+          "Ein Stuhl für dich, einer für Anna. Mehr braucht es nicht."
+        ]
+      },
+      {
+        "id": "bett",
+        "tun": "Aufs Bett fallen",
+        "saetze": [
+          "Nur fünf Minuten. Das sagst du jedes Mal.",
+          "Annas Kissen liegt schon wieder auf deiner Seite."
+        ]
+      },
+      {
+        "id": "klamotten",
+        "tun": "Annas Sachen ansehen",
+        "saetze": [
+          "So viele Farben. Und trotzdem: „Ich hab nichts anzuziehen.“",
+          "Zwischen Annas Sachen hängt ein Pulli von dir. Der gehört jetzt ihr."
+        ]
+      },
+      {
+        "id": "ente",
+        "tun": "Ente drücken",
+        "saetze": [
+          "Quiek! Die Ente hat alles gesehen und verrät nichts.",
+          "Quiek! Einmal reicht. Na gut, noch einmal."
+        ]
+      }
+    ]
+  },
+  "strassenmusik": {
+    "tun": "Straßenmusik machen",
+    "taler": 8,
+    "start": [
+      {
+        "wer": "anna",
+        "text": "Straßenmusik, Clemi! Ich spiel mein Lied und du machst mit.",
+        "sie": "gitarre",
+        "bild": "sie",
+        "gefuehl": "note"
+      },
+      {
+        "wer": "anna",
+        "text": "Der Hut steht schon. Mal sehen, was zusammenkommt.",
+        "sie": "gitarre",
+        "bild": "beide"
+      }
+    ],
+    "fertig": [
+      "Hörst du, wie es im Hut klimpert?",
+      "Das kommt alles in unsere Reisekasse."
+    ],
+    "voll": [
+      "Für heute ist genug gespielt. Morgen ist der Hut wieder leer.",
+      "Die Leute summen euer Lied noch. Morgen gibt es die Zugabe."
     ]
   }
 }

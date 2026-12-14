@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import * as THREE from 'three'
 import { CURVE } from '../config'
 import { curveUniforms } from '../materials/curve'
-import { CAM, HOME } from './config'
+import { CAM, HOME, FLAT } from './config'
 import { runtime } from './runtime'
 import { isUnlocked, useGift, type Page } from './store'
 import { DOCK_MEET, DOCK_START, blocked, groundAt, heightAt, islandColliders } from './world'
@@ -244,7 +244,10 @@ export function CameraRig() {
     // ---------------- im Haus: feste Kamera, keine Biegung
     if (game.scene === 'home') {
       curveUniforms.uCurve.value = 0
-      const tx = HOME.x + (p.x - HOME.x) * 0.3
+      // in der großen Wohnung fährt die Kamera mit: halb auf das Zimmer, halb auf ihn
+      const rel = p.x - HOME.x
+      const zimmer = game.room === 'home' ? (FLAT.rooms.find((r) => rel < r.x1) ?? FLAT.rooms[FLAT.rooms.length - 1]) : null
+      const tx = HOME.x + (zimmer ? Math.min(FLAT.x1 - 3.0, Math.max(FLAT.x0 + 3.0, ((zimmer.x0 + zimmer.x1) / 2) * 0.55 + rel * 0.45)) : rel * 0.3)
       if (!s.wasHome) s.homeX = tx
       s.wasHome = true
       s.homeX = THREE.MathUtils.damp(s.homeX, tx, 4, dt)
