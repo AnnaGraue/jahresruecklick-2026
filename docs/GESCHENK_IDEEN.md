@@ -9,43 +9,35 @@ Aufwand: **klein** = etwa eine Stunde Arbeit von Claude, **mittel** = eine läng
 
 - Pause zwischen den Missionen: Die nächste gibt es erst bei Anna, oder sie kommt nach 4 Minuten winkend angelaufen. „Später“ geht auch.
 - Dumpfer Ton für Knöpfe, eigene Erfolgsmelodien, neue Musik (je Tageszeit und Viertel anders).
-- Level mit eigenen Bildern und einzelnen Herzen, Erklärung „So sammelst du Herzen“.
+- Level mit eigenen Bildern und einzelnen Herzen, Erklärung „So sammelst du Herzen“. Levelnamen: Herzklopfen, Total verknallt, Verliebt, Große Liebe, Angekommen.
 - Brief als Umschlag mit Siegel, Handschrift, Briefmarke und Poststempel. Zettel und Flaschenpost als Papier.
-- Freunde: Begrüßung mit Steckbrief, Auswahl in jedem Gespräch, je ein Wunsch, eigene Beschäftigungen, Plausch untereinander.
-- Kuss und Hand in Hand ab Level 1, alle Gesten eine Stufe früher.
-- Kuss und Umarmung: Figuren stehen weiter auseinander und stecken nicht mehr ineinander.
+- Freunde: Begrüßung mit Steckbrief, Auswahl in jedem Gespräch, je ein Wunsch, eigene Beschäftigungen, Plausch untereinander. Geprüft, Leistung passt.
+- Kuss und Umarmung: Figuren stehen weiter auseinander und stecken nicht mehr ineinander. Sprechblase sitzt in Nahaufnahmen höher.
+- **Steuerung:** Daumen-Knüppel (immer zur Kamera), ruhigere Kamera, Tippen geht auch über dem Horizont.
+- **Reisekasse und „Pläne für uns“:** Taler verdienen (Tauschkiste vor dem Haus, Unkraut, Wünsche), sechs Pläne am Brett im Haus (Chips, Kakao, Stange, Hühner, Segelboot, Weltreise), zwei davon mit echtem Gutschein.
+- **Garten:** Gemüse oder Blumen wählen, wächst in echter Zeit, Unkraut kommt nach, Blumen überall auf der Wiese pflanzen.
+- **Annas Tageswunsch:** Gedankenwolke über ihr, höchstens zwei am Tag, erfüllt = Herz und 6 Taler. Beginnt nach der ersten Station.
+- **Anna tut Dinge von selbst:** Gitarre (leise Akkorde), tanzen, Yoga, strecken, Kakao, am Wasser sitzen oder schauen, manchmal joggen. Knopf „Zuhören“, „Mittanzen“, „Dazusetzen“ …
+- **Liebesbriefe:** neun Entwürfe, kommen im Abstand von 10 bis 42 Stunden in den Briefkasten vor dem Haus (Herz schwebt darüber), bleiben in der Sammlung.
+- **Gutschein-Truhen:** ab und zu funkelt eine Truhe auf der Wiese: zufälliger Gutschein (Planetarium, Kino, Botanischer Garten, Sauna und Zürichsee, Fahrradtour, Wanderung) und Taler. Alle Gutscheine stehen in der Sammlung.
+- **Tiere:** Katze vor dem Haus zum Streicheln, Schmetterlinge, Vögel, Enten auf dem Teich, Hasen auf einer Wiese.
+- **Abend:** Sternschnuppe als Lichtspur über dem Bild; bei der ersten am Tag schreibt er einen Wunsch auf (bleibt auf dem Gerät, steht in der Sammlung). Regenbogen am Tag nach Regen. Glühwürmchen, Sterne und Laternen gab es schon.
 
-## 1b. Angefangen, aber noch nicht fertig geprüft (zuerst erledigen)
+Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) sind **Entwürfe** in `data/unsere-insel/spiel.json` und warten auf Annas Blick.
 
-Diese Dinge sind im Code gespeichert, aber **noch nicht in der Vorschau** und noch nicht zu Ende getestet:
-
-1. **Freunde** (Begrüßung, Steckbrief, Auswahl, Wünsche, Beschäftigungen, Plausch): gebaut und einmal durchgespielt. Offen: Leistungstest in München wiederholen (zuletzt 169 Zeichenaufrufe statt höchstens 150, weil zu viele Freunde zusammenstanden; die Begrenzung auf vier sichtbare Freunde ist eingebaut, aber noch nicht nachgemessen).
-2. **Kuss und Umarmung**: neuer Abstand (1,40 und 1,16 statt 0,74 und 0,66) ist eingebaut. Offen: Bilder ansehen (Testlauf `u8.cjs`), auch in den Filmszenen der Stationen.
-3. **Gefühlsblasen in Nahaufnahmen** werden ausgeblendet. Offen: ansehen.
-4. **Levelnamen, frühere Gesten, Valle blond und groß, Gespräch über das erste Date**: eingetragen. Offen: ansehen.
-5. Danach: bauen, sichern, Vorschau neu hochladen, Konzeptdatei ergänzen.
-
-Aus dem Nachtplan noch gar nicht begonnen: **Tiere** (Nr. 8) und **Sammeln mit Zweck** (jetzt Nr. 4 und 5: Reisekasse, Pflanzen, Unkraut).
-
-## 2. Von Anna entschieden, noch zu bauen (Reihenfolge = Vorschlag)
+## 2. Noch zu bauen (Reihenfolge = Vorschlag)
 
 | Nr. | Was | Aufwand |
 |---|---|---|
-| 1 | **Steuerung** einfacher machen (erst erklären, dann bauen, siehe Abschnitt 5) | mittel |
-| 2 | **Annas Tageswunsch** als Denkblase (Kakao, Hand in Hand, Selfie am See …), höchstens ein bis zwei am Tag, erfüllt = Herz | klein |
-| 3 | **Anna tut Dinge von selbst**, er kann mitmachen („Dazusetzen“, „Mitspielen“, „Mitgießen“) | mittel |
-| 4 | **Reisekasse und Brett „Pläne für uns“** statt Laden: Taler sparen, gemeinsame Pläne erfüllen (Haus größer, Fotowand, Balkon, Segelboot am Steg …) | mittel bis groß |
-| 5 | **Welt läuft weiter**: Blumen überall pflanzen, Gemüsebeet, Pflanzen wachsen in echter Zeit, Unkraut kommt und wird gerupft | mittel |
-| 6 | **Liebesbriefe im Briefkasten**, unregelmäßig (nicht jeden Tag) | klein |
-| 7 | **Fotoalbum im Haus** zum Durchblättern, füllt sich von selbst mit jeder gefundenen Erinnerung | klein bis mittel |
-| 8 | **Tiere**: Katze am Haus (streicheln), Schmetterlinge, Vögel, Enten am Fluss, Hasen | mittel |
-| 9 | **Abendstimmung**: Laternen, Glühwürmchen, Sternschnuppen. Bei einer Sternschnuppe schreckt er auf, Nahaufnahme, kleine Szene, er tippt einen Wunsch ein. Regenbogen nach Regen | mittel |
-| 10 | **Schatztruhen mit echten Gutscheinen**: Planetarium, Kino, botanischer Garten, Zürich auschecken, Sauna und in den Zürichsee springen, Segelboot fahren, Fahrradtour durch die Berge, Wanderung, große Auslandsreise gemeinsam planen | klein je Truhe |
-| 11 | **Mannheim-Haus größer**, damit Advent und Bagel getrennt Platz haben. Später selbst ausbaubar (Anna erzählt dazu noch mehr) | mittel |
-| 12 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (Haus steht, Eltern laufen herum) und Berlin. Sichtbar, aber noch nicht spielbar („kommt noch“) | mittel |
-| 13 | **Aufgaben der Freunde in der Welt**: Valle (Job in Zürich, einem Kollegen helfen, dann Segelboot, kleine Action-Aufgaben), Nick (Besuch in Leipzig) | mittel je Freund |
-| 14 | **Erstes Date am Neckar** als eigene erste Station (bisher nur ein Gespräch mit Anna) | mittel |
-| 15 | **Marktstand mit erfundener Figur**: nur, wenn er zur Reisekasse passt (Fundstücke abgeben, Taler bekommen) | klein |
+| 1 | **Karte Stufe A**: Orte nach echten Himmelsrichtungen, Luisenpark und Garten neben dem Mannheim-Haus, kleine Einführung von Anna, zwei bis drei Wahrzeichen | mittel |
+| 2 | **Fotoalbum im Haus** zum Durchblättern, füllt sich von selbst mit jeder gefundenen Erinnerung | klein bis mittel |
+| 3 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
+| 4 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
+| 5 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
+| 6 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
+| 7 | **Erstes Date am Neckar** als eigene erste Station | mittel |
+| 8 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
+| 9 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
 
 Nicht bauen: drei Stufen für Können (zu umfangreich).
 
@@ -151,25 +143,28 @@ Figuren in Berlin (für später, Texte sind dann Entwürfe):
 
 **Entschieden:** Karte so wenig wie möglich umbauen (Stufe A). Einführung von Anna klein halten.
 
-## 5. Steuerung: Vorschlag (noch nicht gebaut)
+## 5. Steuerung
 
-Heute: Er tippt auf eine Stelle, die Figur läuft hin. Die Kamera dreht man mit den Pfeilen unten.
-Schwierig daran: Man tippt leicht daneben (auf Häuser, Wasser, Figuren), und Laufen und Kamera sind zwei getrennte Dinge.
-
-Vorschlag: **Daumen-Steuerknüppel.** Finger irgendwo in der unteren Bildhälfte aufsetzen und ziehen, die Figur läuft in diese Richtung, solange der Finger unten ist. Die Kamera dreht sich sanft mit. Kurzes Tippen auf eine Stelle bleibt zusätzlich möglich. Die Pfeile unten können dann wegfallen oder kleiner werden.
+Gebaut: Daumen-Knüppel in der unteren Bildhälfte, Richtung immer zur Kamera; die Kamera dreht nur sanft mit und bleibt stehen, wenn er auf sie zuläuft. Tippen auf eine Stelle bleibt möglich.
 
 ## 6. Offene Fragen an Anna
 
-- Was genau wirkt bei Sprechblasen und Nahaufnahmen noch fehlerhaft (welche Szene, was sieht man)?
-- Passen die neuen Levelnamen?
-- Reisekasse: Welche gemeinsamen Pläne sollen auf das Brett?
-- Mehr zum Haus-Ausbau (Anna wollte dazu noch erzählen).
-- Wie bekommt Clemens das Spiel vor Weihnachten (Link mit Passwort)?
+- Passen die Entwürfe: Levelnamen, Pläne und Preise, Tageswünsche, neun Liebesbriefe (mit den Kosenamen), sechs Gutscheine, Sätze beim Mitmachen?
+- Hat die Katze einen Namen? Welche Farbe soll sie haben (jetzt: rotgetigert)?
+- Name und Aussehen des Cousins in Berlin, Namen und Aussehen von Clemens' Eltern.
+- Mehr zum Haus-Ausbau.
+- Übergabe: Kann das Webhosting einen Ordner mit Passwort schützen?
 
 ## 7. Technischer Stand (für die nächste Sitzung)
 
 - Code: `src/gift/`, Inhalte: `data/unsere-insel/spiel.json` und `2026.json`. Bauen: `npm run build:geschenk`.
-- Freunde: `Residents.tsx` (Verhalten), `actions.ts` → `talkToPerson`, `ui/Friends.tsx` (Steckbrief), Texte unter `personen` und `freunde`.
+- Freunde: `Residents.tsx`, `actions.ts` → `talkToPerson`, `ui/Friends.tsx`.
 - Pause und Annas Ruf: `ui/Hud.tsx` → `Director`, `Anna.tsx`, `actions.ts` → `offerMission`.
 - Level: `ui/Level.tsx`, `store.ts` → `levelInfo`, `DUO`.
-- Budget im Blick behalten: unter 150 Zeichenaufrufe, unter 300 000 Dreiecke (München im Herbst ist die schwerste Stelle).
+- Reisekasse: `plans.ts`, `Kasse.tsx`, `ui/Plans.tsx`. Garten: `garden.ts`, `Life.tsx` → `Garden`.
+- Tageswunsch: `wishes.ts` (Zustand `tw`), Mitmachen: `Anna.tsx` (`runtime.annaDo`) und `actions.ts` → `joinAnna`.
+- Post und Truhen: `post.ts`, `Post.tsx` (Zustand `mail`, `chest`). Tiere: `animals.ts`, `Animals.tsx`. Himmel: `Sky.tsx`, `ui/Star.tsx`.
+- Herzen: feste Punkte in `store.ts` → `maxPoints`; Kennungen `er:`, `st:`, `fr:`, `pl:`, `tw:`, `lb:`.
+- Budget: unter 150 Zeichenaufrufe, unter 300 000 Dreiecke. Zuletzt gemessen an der schwersten Stelle: 137 Aufrufe, 291 000 Dreiecke.
+- Testen: Der Testserver darf nicht dauerhaft im Hintergrund laufen. Immer nur für einen Testlauf starten und danach beenden.
+- Noch nicht geprüft: echtes Handy, Ton, das Hauptspiel „Insel 2026“ (`npm run build`) nach den letzten Änderungen.

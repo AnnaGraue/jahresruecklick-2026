@@ -35,7 +35,8 @@ function pick(last: string): string {
  */
 export function syncWish(): DayWish | null {
   const s = useGift.getState()
-  if (s.stage === 'intro') return null
+  // erst nach der ersten Station, damit der Anfang ruhig bleibt
+  if (s.stage === 'intro' || !s.done.length) return null
   let tw = s.tw
   if (tw.date !== today()) tw = { date: today(), id: pick(tw.last), n: 0, next: 0, told: false, last: tw.last }
   else if (!tw.id && tw.n < PER_DAY && Date.now() > tw.next) tw = { ...tw, id: pick(tw.last), told: false }

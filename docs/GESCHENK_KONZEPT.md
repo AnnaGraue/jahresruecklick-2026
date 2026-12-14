@@ -482,3 +482,17 @@ Farben des Viertels, Freunde als Punkte, Truhe und X der Schatzsuche.
 - Auf der Terrasse am Zürichberg sitzen die beiden vor der Bank mit Blick über die Stadt (`onTerrace`).
 - Die Fahrradklingel am Kollersee ist die Aktion der gefundenen Fahrrad-Erinnerung („Klingeln“).
 - Gemessen (Playwright, 390×844): höchstens 145 Zeichenaufrufe und 298k Dreiecke (München, Herbst, Suche).
+
+## 21. Inselleben zum Wiederkommen (Stand 14.12.2026)
+
+Damit Clemens auch nach der Geschichte gern auf die Insel kommt, läuft dort jetzt einiges nach der echten Uhr:
+
+- **Reisekasse und „Pläne für uns“** (statt eines Ladens): Taler für Fundstücke, Unkraut und erfüllte Wünsche; am Brett im Haus sechs gemeinsame Pläne, zwei davon mit Gutschein, der in echt gilt.
+- **Garten**: Gemüse oder Blumen, wächst in echter Zeit, Unkraut kommt nach; Blumen kann er überall auf der Wiese pflanzen.
+- **Annas Tageswunsch**: höchstens zwei am Tag, Gedankenwolke über ihr; erfüllt gibt es ein Herz und Taler.
+- **Anna hat ein eigenes Leben**: Gitarre, tanzen, Yoga, Kakao, aufs Wasser schauen, joggen. Er kann jederzeit mitmachen.
+- **Post**: Liebesbriefe in unregelmäßigen Abständen im Briefkasten; Truhen mit Gutscheinen irgendwo auf der Wiese.
+- **Tiere und Himmel**: Katze, Schmetterlinge, Vögel, Enten, Hasen; nachts Sternschnuppen mit eigenem Wunsch, nach Regen ein Regenbogen.
+
+Alles beginnt erst nach der ersten Station, damit der Anfang ruhig bleibt. Herzen aus Tageswünschen kommen zu den festen Herzen obendrauf.
+Die Liste, was noch kommt, steht in `docs/GESCHENK_IDEEN.md`.
