@@ -34,6 +34,20 @@ export function groundHit(camera: THREE.Camera, ndc: THREE.Vector2): THREE.Vecto
   return null
 }
 
+/**
+ * Tipp über dem Horizont (Himmel, Baumkronen): kein Bodenpunkt – dann gilt die Richtung.
+ * Liefert einen Punkt `ahead` Meter vor `from` in Blickrichtung des Tipps.
+ */
+export function directionHit(camera: THREE.Camera, ndc: THREE.Vector2, from: THREE.Vector3, ahead = 12): THREE.Vector3 | null {
+  ray.setFromCamera(ndc, camera)
+  const d = ray.ray.direction
+  const len = Math.hypot(d.x, d.z)
+  if (len < 0.05) return null
+  const x = from.x + (d.x / len) * ahead
+  const z = from.z + (d.z / len) * ahead
+  return new THREE.Vector3(x, heightAt(x, z), z)
+}
+
 /** Etwas zum Antippen unter dem Finger? Geprüft auf dem Bildschirm, inklusive Biegung. */
 export function pickInteractable(camera: THREE.Camera, ndc: THREE.Vector2, width: number, height: number): Interactable | null {
   let best: Interactable | null = null
@@ -47,7 +61,7 @@ export function pickInteractable(camera: THREE.Camera, ndc: THREE.Vector2, width
     const cy = v.y
     v.set(s.x, y0 + s.h, s.z).project(camera)
     const halfH = Math.abs(v.y - cy) * (height / 2)
-    const radiusPx = Math.max(40, halfH * 1.1)
+    const radiusPx = Math.max(30, halfH * 1.05)
     const dx = (ndc.x - cx) * (width / 2)
     const dy = (ndc.y - cy) * (height / 2)
     const d = Math.hypot(dx, dy)

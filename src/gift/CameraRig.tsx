@@ -315,11 +315,12 @@ export function CameraRig() {
         runtime.camYaw += d * (1 - Math.exp(-7 * dt))
         if (Math.abs(d) < 0.02) s.recenterTo = null
       } else if (game.settings.autoCam && runtime.speed > 0.4 && t > runtime.manualUntil) {
-        // immer hinter ihn schwenken – auch wenn er auf die Kamera zuläuft, dann nur gemächlicher
+        // sanft hinter ihn schwenken. Läuft er auf die Kamera zu, bleibt sie ruhig stehen:
+        // so dreht sich die Welt nie plötzlich um, und „unten“ bleibt „zu mir her“.
         const diff = wrap(runtime.playerYaw - runtime.camYaw)
-        const want = diff * (1 - Math.exp(-CAM.yawFollow * dt))
-        const max = CAM.yawFollowMax * dt * (0.7 + 0.3 * Math.max(0, Math.cos(diff)))
-        runtime.camYaw += THREE.MathUtils.clamp(want, -max, max)
+        const front = THREE.MathUtils.clamp((Math.cos(diff) + 0.5) / 0.5, 0, 1)
+        const k = runtime.joy.active ? CAM.yawFollowJoy : CAM.yawFollow
+        runtime.camYaw += Math.sin(diff) * front * k * dt
       }
     }
     runtime.camYaw = wrap(runtime.camYaw)

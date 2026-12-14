@@ -30,10 +30,10 @@ export const CAM = {
   ],
   lookHeight: 1.4,
   lookAhead: 3,
-  /** wie schnell die Kamera von selbst in Laufrichtung dreht */
-  yawFollow: 1.5,
-  /** höchstens so schnell dreht sie dabei (rad/s), damit nichts schwindelig macht */
-  yawFollowMax: 1.7,
+  /** wie schnell die Kamera von selbst in Laufrichtung dreht (rad/s bei 90° zur Seite), beim Antippen */
+  yawFollow: 1.0,
+  /** … und mit dem Daumen-Knüppel: gemächlicher, damit Seitwärtslaufen ein weiter Bogen wird */
+  yawFollowJoy: 0.3,
   /** Drehen mit den Pfeiltasten (rad/s) */
   turnSpeed: 2.0,
   /** so lange lässt die Automatik nach dem Drehen von Hand die Finger von der Kamera (s) */

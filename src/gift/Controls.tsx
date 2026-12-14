@@ -6,7 +6,7 @@ import { flat } from '../materials/toon'
 import { interact } from './actions'
 import { line, pull } from './fishing'
 import { PLAYER } from './config'
-import { groundHit, pickInteractable } from './pick'
+import { directionHit, groundHit, pickInteractable } from './pick'
 import { runtime } from './runtime'
 import { busy, useGift } from './store'
 
@@ -87,11 +87,13 @@ export function Controls() {
           runtime.pending = hit.id
         }
       } else {
-        const g = groundHit(camera, ndc)
+        // Tipp in den Himmel oder auf eine Baumkrone am Horizont: einfach in diese Richtung loslaufen
+        const ground = groundHit(camera, ndc)
+        const g = ground ?? directionHit(camera, ndc, p)
         if (!g) return
         runtime.target = g
         runtime.pending = null
-        runtime.tapAt = g.clone()
+        runtime.tapAt = ground ? g.clone() : null
       }
       runtime.tapTime = performance.now()
       pop(1.1)

@@ -27,7 +27,6 @@ export function angleDamp(from: number, to: number, lambda: number, dt: number) 
 export function Player() {
   const pose = useMemo(makePose, [])
   const puffs = useRef<THREE.InstancedMesh>(null)
-  const joyRef = useRef<{ yaw: number; ang: number } | null>(null)
   const st = useRef({ stuck: 0, pageKey: '', pageAt: 0, swum: 0, hand: 0, lastNear: null as string | null, nearAt: 0, puff: Array.from({ length: PUFFS }, () => ({ x: 0, z: 0, age: 9 })), puffIdx: 0 })
   const puffGeo = useMemo(() => new THREE.IcosahedronGeometry(0.18, 0), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -63,7 +62,6 @@ export function Player() {
     let desiredYaw = runtime.playerYaw
     let speedTarget = 0
     const joy = runtime.joy
-    if (!joy.active) joyRef.current = null
     // wer losläuft, holt die Angel ein
     if (line.phase !== 'aus' && !acting && ((joy.active && Math.hypot(joy.x, joy.y) > 0.18) || runtime.target)) cancelLine()
     if (acting || line.phase !== 'aus') {
@@ -83,14 +81,9 @@ export function Player() {
       runtime.target = null
       runtime.pending = null
       const len = Math.min(1, Math.hypot(joy.x, joy.y))
-      // Die Daumen-Richtung gilt zur Kamera, wie sie beim Ansetzen stand. So läuft er geradeaus weiter,
-      // während die Kamera hinter ihn schwenkt. Ändert der Daumen deutlich die Richtung, gilt die neue Sicht.
-      const ang = Math.atan2(joy.x, joy.y)
-      const ref = joyRef.current
-      let turn = ref ? Math.abs(ang - ref.ang) : 9
-      if (turn > Math.PI) turn = Math.PI * 2 - turn
-      if (!ref || turn > 0.6) joyRef.current = { yaw: runtime.camYaw, ang }
-      const refYaw = joyRef.current!.yaw
+      // Die Daumen-Richtung gilt immer zur Kamera, wie sie gerade steht: oben = von der Kamera weg.
+      // (Die Kamera dreht nur sanft mit und bleibt stehen, wenn er auf sie zuläuft – so kippt nie die Richtung.)
+      const refYaw = runtime.camYaw
       const fx = Math.sin(refYaw)
       const fz = Math.cos(refYaw)
       const wx = fx * joy.y - fz * joy.x

@@ -71,7 +71,7 @@ export function Pad() {
           {item.label}
         </button>
       )}
-      {!item && hintWalk && <div className="hint g-hint">Tippe, wohin du laufen willst – oder zieh mit dem Daumen</div>}
+      {!item && hintWalk && <div className="hint g-hint">Zieh mit dem Daumen, um zu laufen – oder tippe, wohin du willst</div>}
       {!item && !hintWalk && hintRod && !home && <div className="hint g-hint">Geh ans Wasser: am Strand oder auf dem Steg kannst du angeln</div>}
       {!home && (
         <div className="side-btns">
