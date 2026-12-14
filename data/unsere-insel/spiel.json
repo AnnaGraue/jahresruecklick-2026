@@ -1206,7 +1206,8 @@
     "schluessel": "Unter dem X liegt ein goldener Schlüssel. Wozu der wohl passt?",
     "titel": "Annas Schatz",
     "brief": "Du hast ihn gefunden! In dieser Truhe liegt das Wertvollste, was ich habe: unsere Zeit. Gutschein für einen ganzen Tag nur für uns zwei. Du suchst aus, ich komm mit.",
-    "offen": "Die Truhe ist leer. Der Schatz gehört jetzt dir."
+    "offen": "Die Truhe ist leer. Der Schatz gehört jetzt dir.",
+    "gutschein": "Ein ganzer Tag nur für uns zwei. Du suchst aus"
   },
   "zusammen": {
     "reden": "Reden",
@@ -1770,5 +1771,91 @@
         "Hier könnte ich stundenlang stehen."
       ]
     }
+  },
+  "liebespost": {
+    "da": "Post für dich! Schau mal in den Briefkasten.",
+    "holen": "Post holen",
+    "leer": [
+      "Heute ist keine Post da. Vielleicht morgen?",
+      "Der Briefkasten ist leer. Anna schreibt bestimmt bald wieder."
+    ],
+    "knopf": "Aufheben",
+    "stempel": "Inselpost",
+    "ort": "Nur für dich",
+    "gruss": "Deine Anna",
+    "herz": "Brief von Anna: +1 Herz",
+    "briefe": [
+      {
+        "anrede": "Lieber Clemens,",
+        "text": "ich wollte dir nur schnell schreiben, dass ich an dich denke. Einfach so, ohne Grund. Oder doch, es gibt einen: Mit dir ist mein Leben schöner geworden. Das merke ich jeden Tag."
+      },
+      {
+        "anrede": "Mein Clemi,",
+        "text": "weißt du noch, die Gitarre am See? Du hast einfach zugehört. Seitdem spiele ich am liebsten für dich. Auch die Lieder, die noch gar nicht fertig sind."
+      },
+      {
+        "anrede": "Clemerello,",
+        "text": "heute gibt es keinen besonderen Anlass. Ich mag dich einfach sehr. Deine Ruhe, dein Lachen und dass du dir jeden Pflanzennamen anhörst, den ich dir erzähle. Danke dafür."
+      },
+      {
+        "anrede": "Lieber Clemens,",
+        "text": "wenn ich müde bin, denke ich an unsere Abende auf der Couch. Chips, eine Decke und du. Mehr brauche ich gar nicht. Bald wieder, ja?"
+      },
+      {
+        "anrede": "Clementino,",
+        "text": "ich habe ein neues Lied angefangen. Es ist noch nicht fertig, aber die erste Zeile handelt von dir. Die zweite auch. Ich glaube, das wird ein langes Lied."
+      },
+      {
+        "anrede": "Mein Clemi,",
+        "text": "danke, dass du mich so nimmst, wie ich bin. Mit meinem Tanzen, meinen tausend Ideen und meinem Kakao. Bei dir darf ich einfach ich sein."
+      },
+      {
+        "anrede": "Lieber Clemens,",
+        "text": "ich freue mich auf alles, was noch kommt. Auf Reisen, auf faule Sonntage und auf Spaziergänge ohne Ziel. Hauptsache, du bist dabei."
+      },
+      {
+        "anrede": "Cleminetto,",
+        "text": "falls du heute einen schweren Tag hast: Ich bin da. Und falls du einen schönen hast: Ich bin auch da. So oder so, du hast mich."
+      },
+      {
+        "anrede": "Mein Clemi,",
+        "text": "manchmal schaue ich dich an und denke: Wie schön, dass es dich gibt. Das sage ich viel zu selten laut. Deshalb steht es jetzt hier."
+      }
+    ]
+  },
+  "truhen": {
+    "hinweis": "Irgendwo auf der Insel funkelt etwas …",
+    "oeffnen": "Truhe öffnen",
+    "kicker": "In der Truhe",
+    "talerTitel": "Ein Säckchen Taler",
+    "talerText": "Für die Reisekasse. Damit kommen wir unseren Plänen ein Stück näher.",
+    "taler": 5,
+    "talerLeer": 12,
+    "gutscheine": [
+      {
+        "id": "planetarium",
+        "titel": "Ein Abend im Planetarium"
+      },
+      {
+        "id": "kino",
+        "titel": "Kino. Du suchst den Film aus"
+      },
+      {
+        "id": "botanisch",
+        "titel": "Ein Nachmittag im Botanischen Garten"
+      },
+      {
+        "id": "sauna",
+        "titel": "Sauna in Zürich und danach in den See springen"
+      },
+      {
+        "id": "radtour",
+        "titel": "Eine Fahrradtour durch die Berge"
+      },
+      {
+        "id": "wanderung",
+        "titel": "Eine Wanderung, nur wir zwei"
+      }
+    ]
   }
 }

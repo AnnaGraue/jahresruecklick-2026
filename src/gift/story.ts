@@ -238,7 +238,7 @@ export const spiel = spielJson as unknown as {
   see: { klingel: string[] }
   /** oben auf dem Berg: beide sitzen und schauen */
   aussicht: Line[]
-  schatz: { zu: string; schluessel: string; titel: string; brief: string; offen: string }
+  schatz: { zu: string; schluessel: string; titel: string; brief: string; offen: string; gutschein: string }
   /** was Anna bei den gemeinsamen Aktionen sagt */
   zusammen: { kuss: string[]; umarmen: string[]; hand: string[]; handEnde: string[]; kopfstand: string[]; tanzen: string[]; sitzen: Line[]; selfie: string[] }
   /** freie Gespräche mit Anna; 'ab' = erst, wenn dieses Kapitel geschafft ist */
@@ -247,6 +247,10 @@ export const spiel = spielJson as unknown as {
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
   /** was Anna sagt, wenn er ihr etwas schenkt */
   danke: Record<string, string>
+  /** Liebesbriefe, die in Abständen im Briefkasten liegen */
+  liebespost: { da: string; holen: string; leer: string[]; knopf: string; stempel: string; ort: string; gruss: string; herz: string; briefe: { anrede: string; text: string }[] }
+  /** Truhen, die ab und zu irgendwo auf der Insel stehen: ein Gutschein (gilt in echt) und ein paar Taler */
+  truhen: { hinweis: string; oeffnen: string; kicker: string; talerTitel: string; talerText: string; taler: number; talerLeer: number; gutscheine: { id: string; titel: string }[] }
   /** Annas Wunsch des Tages */
   tageswunsch: { titel: string; frage: string; erfuellt: string; taler: number; wuensche: DayWish[] }
   /** was Anna von selbst tut, wenn sie irgendwo stehen bleibt; er kann mitmachen */

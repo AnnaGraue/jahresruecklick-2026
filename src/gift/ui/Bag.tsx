@@ -21,6 +21,9 @@ export function Bag() {
   const notes = useGift((s) => s.notes)
   const hearts = useGift((s) => s.hearts)
   const taler = useGift((s) => s.taler)
+  const plans = useGift((s) => s.plans)
+  const chestGot = useGift((s) => s.chest.got)
+  const mailRead = useGift((s) => s.mail.read)
   const outside = useGift((s) => s.scene === 'island')
   const [tab, setTab] = useState<Tab>('tasche')
   const [pick, setPick] = useState<string | null>(null)
@@ -41,6 +44,12 @@ export function Bag() {
   const zettel = notes.filter((n) => n.startsWith('z')).sort()
   const flaschen = notes.filter((n) => n.startsWith('f')).sort()
   const noteText = (id: string) => (id[0] === 'z' ? spiel.zettel : spiel.flaschenpost)[Number(id.slice(1))] ?? ''
+  // Gutscheine: aus erfüllten Plänen, aus Truhen und aus dem Schatz
+  const vouchers = [
+    ...spiel.kasse.plaene.filter((pl) => pl.gutschein && plans.includes(pl.id)).map((pl) => pl.gutschein!),
+    ...spiel.truhen.gutscheine.filter((g) => chestGot.includes(g.id)).map((g) => g.titel),
+    ...(notes.includes('schatz') ? [spiel.schatz.gutschein] : []),
+  ]
   return (
     <div className="sheet-layer" onPointerUp={(e) => e.target === e.currentTarget && close()}>
       <div className="sheet bag">
@@ -138,6 +147,40 @@ export function Bag() {
 
         {tab === 'sammlung' && (
           <>
+            <div className="bag-label">
+              Briefe von {anna} {mailRead.length}/{spiel.liebespost.briefe.length}
+            </div>
+            {mailRead.length ? (
+              <div className="bag-grid">
+                {mailRead.map((i) => (
+                  <button
+                    key={i}
+                    className="slot"
+                    onClick={() => {
+                      pop(1.3)
+                      useGift.setState({ bagOpen: false, love: i })
+                    }}
+                  >
+                    <Icon id="brief" size={40} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="bag-empty">Manchmal liegt ein Brief im Briefkasten vor dem Haus.</p>
+            )}
+            {vouchers.length > 0 && (
+              <>
+                <div className="bag-label">Gutscheine (gelten in echt)</div>
+                <div className="voucher-list">
+                  {vouchers.map((v) => (
+                    <div key={v} className="voucher">
+                      <Icon id="gutschein" size={30} />
+                      <span>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="bag-label">Fische</div>
             <div className="bag-grid fish-grid">
               {FISH.map((f) => {

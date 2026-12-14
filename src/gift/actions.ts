@@ -11,6 +11,7 @@ import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel
 import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type Choice, type DuoId, type Page } from './store'
 import { THINGS, thingName } from './things'
 import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './plans'
+import { CHEST_SPOTS, MAILBOX, openGiftChest, openMailbox } from './post'
 import { currentWish, wishHit, wishTold } from './wishes'
 import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
@@ -104,6 +105,10 @@ export function interactables(): Interactable[] {
     const label = id === 'huehner' && !eggReady(s) ? 'Hühner besuchen' : planById.get(id)!.tun
     list.push({ id: 'plan:' + id, label, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
   }
+  // Briefkasten am Haus und die Truhe, die ab und zu irgendwo steht
+  if (s.stage !== 'intro' && Math.abs(MAILBOX.x - p.x) < 7 && Math.abs(MAILBOX.z - p.z) < 7) list.push({ id: 'post', label: s.mail.wait >= 0 ? spiel.liebespost.holen : 'Briefkasten', x: MAILBOX.x, z: MAILBOX.z, h: 1.3, r: 0.4, stand: towards(MAILBOX, p, 1.05) })
+  const gc = CHEST_SPOTS[s.chest.spot]
+  if (gc && Math.abs(gc.x - p.x) < 9 && Math.abs(gc.z - p.z) < 9) list.push({ id: 'gtruhe', label: spiel.truhen.oeffnen, x: gc.x, z: gc.z, h: 0.9, r: 0.6, stand: towards(gc, p, 1.35) })
   // kleine Extras: Schatztruhe am Leuchtturm, das X im Sand
   if (Math.abs(TREASURE.chest.x - p.x) < 9 && Math.abs(TREASURE.chest.z - p.z) < 9) list.push({ id: 'truhe', label: s.notes.includes('schatz') ? 'Truhe ansehen' : 'Truhe öffnen', x: TREASURE.chest.x, z: TREASURE.chest.z, h: 0.9, r: 0.6, stand: towards(TREASURE.chest, p, 1.35) })
   if (!s.notes.includes('schluessel') && Math.abs(TREASURE.mark.x - p.x) < 7 && Math.abs(TREASURE.mark.z - p.z) < 7) list.push({ id: 'kreuz', label: 'Beim X graben', x: TREASURE.mark.x, z: TREASURE.mark.z, h: 0.4, r: 0.6, stand: towards(TREASURE.mark, p, 0.95) })
@@ -189,6 +194,8 @@ export function interact(id: string) {
     return usePlan(id.slice(5), (text) => say([{ wer: 'erzaehler', text }], sp ? { x: sp.x, z: sp.z, h: sp.h } : null))
   }
   if (id === 'truhe') return openChest()
+  if (id === 'post') return openMailbox((text) => say([{ wer: 'erzaehler', text }], { x: MAILBOX.x, z: MAILBOX.z, h: 1.3 }))
+  if (id === 'gtruhe') return openGiftChest()
   if (id === 'kreuz') return digKey()
   if (id.startsWith('pflanze:')) {
     const pl = plantSpots.find((x) => x.id === id.slice(8))

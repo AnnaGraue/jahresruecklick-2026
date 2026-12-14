@@ -27,6 +27,7 @@ import { Player } from './Player'
 import { runtime } from './runtime'
 import { Sites } from './Sites'
 import { useGift } from './store'
+import { Post } from './Post'
 import { EdgeArrow, HeartTrail, HiddenHearts } from './Trail'
 import * as world from './world'
 
@@ -85,6 +86,7 @@ export function Scene() {
         <Sites />
         <Garden />
         <IslandPlans />
+        <Post />
         <HeartTrail />
         <HiddenHearts />
         <WeatherParticles />

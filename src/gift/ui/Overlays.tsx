@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { pop, shutter, unlockAudio } from '../../audio/sound'
 import { levelUp, paper } from '../sounds'
 import { closeLetter, closeReward, missionSteps } from '../actions'
+import { closeLove } from '../post'
 import { datumText, photoUrl, spiel } from '../story'
 import { levelInfo, useGift } from '../store'
 import { HeartIcon } from './Hud'
@@ -45,19 +46,27 @@ export function StartScreen() {
 
 /** Annas Brief: erst der Umschlag mit Siegel, ein Tipp öffnet ihn, dann liegt das Blatt da */
 export function Letter() {
-  const letter = useGift((s) => s.letter)
+  const mission = useGift((s) => s.letter)
+  const love = useGift((s) => s.love)
   const [step, setStep] = useState<'zu' | 'auf' | 'lesen'>('zu')
   useEffect(() => {
     setStep('zu')
-  }, [letter])
+  }, [mission, love])
   useEffect(() => {
     if (step !== 'auf') return
     const id = window.setTimeout(() => setStep('lesen'), 950)
     return () => window.clearTimeout(id)
   }, [step])
-  if (!letter) return null
   const p = spiel.post
-  const when = datumText(letter.datum).replace(/^\d+\. /, '')
+  const lp = spiel.liebespost
+  const lb = love !== null ? lp.briefe[love] : null
+  // ein Liebesbrief aus dem Briefkasten sieht genauso aus wie die Briefe zu den Stationen
+  const letter = lb
+    ? { ort: lp.ort, when: new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }), anrede: lb.anrede, brief: lb.text, knopf: lp.knopf, close: closeLove }
+    : mission
+      ? { ort: mission.ort, when: datumText(mission.datum).replace(/^\d+\. /, ''), anrede: p.anrede, brief: mission.brief, knopf: p.knopf, close: closeLetter }
+      : null
+  if (!letter) return null
   const open = () => {
     if (step !== 'zu') return
     paper()
@@ -104,17 +113,17 @@ export function Letter() {
             <div className="letter-mark" aria-hidden>
               <span>{p.stempel}</span>
               <b>{letter.ort}</b>
-              <span>{when}</span>
+              <span>{letter.when}</span>
             </div>
-            <div className="letter-hello">{p.anrede}</div>
+            <div className="letter-hello">{letter.anrede}</div>
             <p className="letter-text">{letter.brief}</p>
             <div className="letter-bye">
               {p.gruss}
               <HeartIcon size={20} />
             </div>
           </div>
-          <button className="sheet-close letter-go" onClick={closeLetter}>
-            {p.knopf}
+          <button className="sheet-close letter-go" onClick={letter.close}>
+            {letter.knopf}
           </button>
         </div>
       )}

@@ -75,7 +75,7 @@ function buildBench() {
 
 const GOLD = '#ffd23f'
 
-function buildChest() {
+export function buildChest() {
   const body: Geo[] = [B(1.0, 0.5, 0.66, '#a8713f', [0, 0.25, 0]), B(1.04, 0.09, 0.7, GOLD, [0, 0.47, 0])]
   for (const x of [-0.32, 0.32]) body.push(B(0.1, 0.52, 0.7, GOLD, [x, 0.25, 0]))
   // der Schatz: Münzen und ein Herz, zu sehen, sobald der Deckel offen ist

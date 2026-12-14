@@ -76,6 +76,12 @@ interface GiftState {
   daily: { date: string; idx: number }
   /** Annas Tageswunsch: id = offener Wunsch, n = heute schon erfüllt, next = frühestens dann der nächste, told = sie hat ihn schon gesagt */
   tw: { date: string; id: string; n: number; next: number; told: boolean; last: string }
+  /** Liebesbriefe: read = schon gelesen, wait = liegt im Briefkasten (-1 = keiner), next = frühestens dann kommt der nächste */
+  mail: { read: number[]; wait: number; next: number }
+  /** Gutschein-Truhe: spot = wo sie steht (-1 = keine), next = frühestens dann die nächste, got = gefundene Gutscheine */
+  chest: { spot: number; next: number; got: string[]; told: boolean }
+  /** aufgeschlagener Liebesbrief */
+  love: number | null
   /** Werkzeuge, die er schon bekommen hat */
   tools: ToolId[]
   /** Werkzeug in der Hand */
@@ -167,6 +173,9 @@ export const useGift = create<GiftState>()(
       settings: { sound: true, music: true, autoCam: true, reducedMotion: prefersReducedMotion },
       hints: [],
       annaTut: null,
+      love: null,
+      mail: { read: [], wait: -1, next: 0 },
+      chest: { spot: -1, next: 0, got: [], told: false },
       daily: { date: '', idx: -1 },
       tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' },
       tools: [],
@@ -246,7 +255,7 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, mail: { read: [], wait: -1, next: 0 }, chest: { spot: -1, next: 0, got: [], told: false }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
     }),
     {
       name: 'unsere-insel',
@@ -261,6 +270,8 @@ export const useGift = create<GiftState>()(
         hints: s.hints,
         daily: s.daily,
         tw: s.tw,
+        mail: s.mail,
+        chest: s.chest,
         tools: s.tools,
         tool: s.tool,
         bag: s.bag,
@@ -287,7 +298,7 @@ export const useGift = create<GiftState>()(
             STAMPS.some((st) => 'st:' + st.id === id) ||
             allMemories.some((m) => memKey(m.id) === id) ||
             // Herzen von Freunden, erfüllten Plänen und Tageswünschen
-            /^(fr|pl|tw):/.test(id),
+            /^(fr|pl|tw|lb):/.test(id),
         )
         if (s.stage !== 'intro') {
           if (searchChapter(s)) s.stage = 'suche'
@@ -318,7 +329,7 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.plansOpen || s.tradeOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || s.love !== null || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.plansOpen || s.tradeOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3
@@ -327,7 +338,7 @@ const LEVEL_AT = [0, 0.06, 0.2, 0.36, 0.55]
 
 /** alle Herzen, die es fest zu holen gibt (Tageswünsche kommen obendrauf) */
 const maxPoints = () =>
-  chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length + spiel.personen.filter((p) => p.wunsch).length + spiel.kasse.plaene.length
+  chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length + spiel.personen.filter((p) => p.wunsch).length + spiel.kasse.plaene.length + spiel.liebespost.briefe.length
 
 export function levelInfo(done: number, hearts: number) {
   const max = maxPoints()

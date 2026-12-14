@@ -142,5 +142,7 @@ export const STAMPS: Stamp[] = [
   { id: 'tw1', name: 'Von den Augen abgelesen', text: '{anna} einen Tageswunsch erfüllt', icon: 'herz', ok: (s) => c(s, 'tageswunsch') >= 1 },
   { id: 'tw5', name: 'Wunscherfüller', text: 'Fünf Tageswünsche erfüllt', icon: 'herz', ok: (s) => c(s, 'tageswunsch') >= 5 },
   { id: 'mit3', name: 'Immer dabei', text: 'Dreimal bei {anna} mitgemacht', icon: 'note', ok: (s) => c(s, 'mitmachen') >= 3 },
+  { id: 'brief1', name: 'Sie hat geschrieben', text: 'Einen Liebesbrief aus dem Briefkasten geholt', icon: 'brief', ok: (s) => c(s, 'liebesbrief') >= 1 },
+  { id: 'truhe1', name: 'Glückspilz', text: 'Eine Truhe mit einem Gutschein gefunden', icon: 'gutschein', ok: (s) => c(s, 'truhe') >= 1 },
   { id: 'schatz', name: 'Schatzfinder', text: 'Die Truhe am Leuchtturm geöffnet', icon: 'schatz', ok: (s) => c(s, 'schatz') >= 1 },
 ]
