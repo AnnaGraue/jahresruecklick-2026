@@ -156,6 +156,8 @@ function Garden() {
       st.current.next = clock.elapsedTime + 5
       growWeeds(now)
     }
+    // nur so viele zeichnen, wie es Beete und frei gepflanzte Blumen gibt
+    S.count = B.count = P.count = Math.min(N, plots.length + s.wild.length)
     for (let i = 0; i < N; i++) {
       const pl = i < plots.length ? plots[i] : null
       const wild = pl ? undefined : s.wild[i - plots.length]

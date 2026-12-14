@@ -185,3 +185,8 @@ export function coins(n = 3) {
     tone(f * 1.5, f * 1.5, 0.05, 0.02, 'sine', i * 0.06)
   }
 }
+
+/** Schnurren: tiefes, flatterndes Brummen */
+export function purr() {
+  for (let i = 0; i < 22; i++) tone(52 + (i % 2) * 6, 48, 0.05, 0.06, 'sawtooth', i * 0.055)
+}

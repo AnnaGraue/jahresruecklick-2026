@@ -59,6 +59,9 @@ export const runtime = {
   annaAct: null as { kind: Act; until: number } | null,
   /** was Anna gerade von selbst tut (Gitarre, tanzen, aufs Wasser schauen …); er kann mitmachen */
   annaDo: null as { kind: Act; until: number; joined?: boolean } | null,
+  /** nur zum Ausprobieren: sofort eine Sternschnuppe bzw. den Regenbogen zeigen */
+  starNow: false,
+  rainbow: false,
   /** Annas offener Tageswunsch (Kennung) – für die Gedankenblase */
   wish: null as string | null,
   /** gemeinsame Aktion: Anna kommt auf `dist` Meter heran, dann geht es los */

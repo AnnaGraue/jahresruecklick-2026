@@ -80,6 +80,13 @@ interface GiftState {
   mail: { read: number[]; wait: number; next: number }
   /** Gutschein-Truhe: spot = wo sie steht (-1 = keine), next = frühestens dann die nächste, got = gefundene Gutscheine */
   chest: { spot: number; next: number; got: string[]; told: boolean }
+  /** Sternschnuppe gesehen (Zeitpunkt; 0 = keine): Er darf sich etwas wünschen */
+  star: number
+  starOpen: boolean
+  /** zählt jede Sternschnuppe: lässt die Lichtspur über das Bild ziehen */
+  starFx: number
+  /** Wünsche an die Sternschnuppen (bleiben nur auf diesem Gerät) */
+  starWishes: { date: string; text: string }[]
   /** aufgeschlagener Liebesbrief */
   love: number | null
   /** Werkzeuge, die er schon bekommen hat */
@@ -174,6 +181,10 @@ export const useGift = create<GiftState>()(
       hints: [],
       annaTut: null,
       love: null,
+      star: 0,
+      starFx: 0,
+      starOpen: false,
+      starWishes: [],
       mail: { read: [], wait: -1, next: 0 },
       chest: { spot: -1, next: 0, got: [], told: false },
       daily: { date: '', idx: -1 },
@@ -255,7 +266,7 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, mail: { read: [], wait: -1, next: 0 }, chest: { spot: -1, next: 0, got: [], told: false }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, mail: { read: [], wait: -1, next: 0 }, chest: { spot: -1, next: 0, got: [], told: false }, starWishes: [], tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
     }),
     {
       name: 'unsere-insel',
@@ -272,6 +283,7 @@ export const useGift = create<GiftState>()(
         tw: s.tw,
         mail: s.mail,
         chest: s.chest,
+        starWishes: s.starWishes,
         tools: s.tools,
         tool: s.tool,
         bag: s.bag,
@@ -329,7 +341,7 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || s.love !== null || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.plansOpen || s.tradeOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || s.love !== null || s.starOpen || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.plansOpen || s.tradeOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3

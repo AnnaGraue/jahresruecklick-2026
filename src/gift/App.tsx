@@ -8,6 +8,7 @@ import { GamePop } from './ui/Games'
 import { BigMap } from './ui/MapView'
 import { Fade, Letter, MissionSheet, PhotoPop, Reward, Settings, StartScreen } from './ui/Overlays'
 import { Pad, TouchLayer } from './ui/Pad'
+import { StarStreak, StarWish } from './ui/Star'
 import { FilmBars, JourneySheet, TogetherSheet } from './ui/Together'
 
 export function App() {
@@ -33,6 +34,8 @@ export function App() {
       <PlansSheet />
       <TradeSheet />
       <TogetherSheet />
+      <StarStreak />
+      <StarWish />
       <Settings />
       <StartScreen />
       <Fade />

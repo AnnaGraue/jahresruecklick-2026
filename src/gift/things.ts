@@ -144,5 +144,7 @@ export const STAMPS: Stamp[] = [
   { id: 'mit3', name: 'Immer dabei', text: 'Dreimal bei {anna} mitgemacht', icon: 'note', ok: (s) => c(s, 'mitmachen') >= 3 },
   { id: 'brief1', name: 'Sie hat geschrieben', text: 'Einen Liebesbrief aus dem Briefkasten geholt', icon: 'brief', ok: (s) => c(s, 'liebesbrief') >= 1 },
   { id: 'truhe1', name: 'Glückspilz', text: 'Eine Truhe mit einem Gutschein gefunden', icon: 'gutschein', ok: (s) => c(s, 'truhe') >= 1 },
+  { id: 'katze3', name: 'Katzenfreund', text: 'Die Katze vor dem Haus dreimal gestreichelt', icon: 'herz', ok: (s) => c(s, 'katze') >= 3 },
+  { id: 'stern1', name: 'Sternschnuppe', text: 'Dir bei einer Sternschnuppe etwas gewünscht', icon: 'stern', ok: (s) => c(s, 'sternschnuppe') >= 1 },
   { id: 'schatz', name: 'Schatzfinder', text: 'Die Truhe am Leuchtturm geöffnet', icon: 'schatz', ok: (s) => c(s, 'schatz') >= 1 },
 ]

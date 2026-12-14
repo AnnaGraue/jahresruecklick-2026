@@ -24,6 +24,7 @@ export function Bag() {
   const plans = useGift((s) => s.plans)
   const chestGot = useGift((s) => s.chest.got)
   const mailRead = useGift((s) => s.mail.read)
+  const starWishes = useGift((s) => s.starWishes)
   const outside = useGift((s) => s.scene === 'island')
   const [tab, setTab] = useState<Tab>('tasche')
   const [pick, setPick] = useState<string | null>(null)
@@ -176,6 +177,19 @@ export function Bag() {
                     <div key={v} className="voucher">
                       <Icon id="gutschein" size={30} />
                       <span>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {starWishes.length > 0 && (
+              <>
+                <div className="bag-label">{spiel.sternschnuppe.sammlung}</div>
+                <div className="voucher-list">
+                  {starWishes.map((w, i) => (
+                    <div key={i} className="voucher wish">
+                      <Icon id="stern" size={28} />
+                      <span>{w.text}</span>
                     </div>
                   ))}
                 </div>

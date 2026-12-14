@@ -251,6 +251,10 @@ export const spiel = spielJson as unknown as {
   liebespost: { da: string; holen: string; leer: string[]; knopf: string; stempel: string; ort: string; gruss: string; herz: string; briefe: { anrede: string; text: string }[] }
   /** Truhen, die ab und zu irgendwo auf der Insel stehen: ein Gutschein (gilt in echt) und ein paar Taler */
   truhen: { hinweis: string; oeffnen: string; kicker: string; talerTitel: string; talerText: string; taler: number; talerLeer: number; gutscheine: { id: string; titel: string }[] }
+  /** Sternschnuppe: Er darf sich etwas wünschen und den Wunsch aufschreiben */
+  sternschnuppe: { knopf: string; titel: string; frage: string; platz: string; senden: string; lieber: string; danach: string; sammlung: string }
+  /** Tiere auf der Insel */
+  tiere: { katze: string[]; streicheln: string }
   /** Annas Wunsch des Tages */
   tageswunsch: { titel: string; frage: string; erfuellt: string; taler: number; wuensche: DayWish[] }
   /** was Anna von selbst tut, wenn sie irgendwo stehen bleibt; er kann mitmachen */

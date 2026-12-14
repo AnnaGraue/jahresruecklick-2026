@@ -347,6 +347,12 @@ const DRAW: Record<string, ReactNode> = {
       <path d="M20 42c0-9 5-15 12-15s12 6 12 15Z" fill="#8fd16a" />
     </>
   ),
+  stern: (
+    <>
+      <path d="M24 5l5.4 11.6 12.6 1.6-9.3 8.7 2.4 12.6L24 33.300000000000004 12.9 39.5l2.4-12.6-9.3-8.7 12.6-1.6Z" fill="#ffd23f" stroke="#f6a23a" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M17.5 17.5l3-5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".75" />
+    </>
+  ),
   brief: (
     <>
       <rect x="5" y="11" width="38" height="27" rx="4" fill="#fff8e4" stroke="#d9c7a5" strokeWidth="1.5" />

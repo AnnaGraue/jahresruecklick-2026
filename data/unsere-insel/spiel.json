@@ -1857,5 +1857,23 @@
         "titel": "Eine Wanderung, nur wir zwei"
       }
     ]
+  },
+  "tiere": {
+    "katze": [
+      "Die Katze schnurrt.",
+      "Sie reibt ihren Kopf an deiner Hand.",
+      "Sie blinzelt dich ganz langsam an. Das heißt: Ich mag dich."
+    ],
+    "streicheln": "Streicheln"
+  },
+  "sternschnuppe": {
+    "knopf": "Eine Sternschnuppe! Wünsch dir was",
+    "titel": "Wünsch dir was",
+    "frage": "Was wünschst du dir?",
+    "platz": "Dein Wunsch …",
+    "senden": "Wünschen",
+    "lieber": "Lieber nur schauen",
+    "danach": "Dein Wunsch ist unterwegs zu den Sternen. Ich drück ganz fest die Daumen.",
+    "sammlung": "Deine Wünsche an die Sterne"
   }
 }
