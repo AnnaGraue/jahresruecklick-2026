@@ -191,10 +191,6 @@
 }
 
 /* in Filmszenen sitzt die Blase klar über dem unteren Balken */
-.g-dialog.in-film {
-  padding-bottom: calc(5vh + var(--safe-bottom) + 8px);
-}
-
 .choices {
   display: flex;
   flex-direction: column;
@@ -1757,33 +1753,6 @@ button.level:active {
 }
 
 /* ------------------------------------------------------------ Filmszenen */
-
-.film-bars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.film-bars i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 6.5vh;
-  background: #2b2118;
-  transform: translateY(-101%);
-  transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1);
-}
-
-.film-bars i:last-child {
-  top: auto;
-  bottom: 0;
-  height: 5vh;
-  transform: translateY(101%);
-}
-
-.film-bars.on i {
-  transform: none;
-}
 
 .selfie-flash {
   position: absolute;

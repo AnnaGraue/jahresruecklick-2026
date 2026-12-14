@@ -88,19 +88,10 @@ export function TogetherSheet() {
   )
 }
 
-/** Filmszene: schmale Balken oben und unten, wie im Kino; dazu der Blitz beim Selfie */
+/** Der Blitz beim Selfie. (Die dunklen Kino-Balken in Nahaufnahmen gibt es nicht mehr: Das Bild bleibt randlos.) */
 export function FilmBars() {
-  const film = useGift((s) => s.film)
   const flash = useGift((s) => s.flash)
-  return (
-    <>
-      <div className={`film-bars ${film ? 'on' : ''}`} aria-hidden>
-        <i />
-        <i />
-      </div>
-      {flash > 0 && <div className="selfie-flash" key={flash} aria-hidden />}
-    </>
-  )
+  return flash > 0 ? <div className="selfie-flash" key={flash} aria-hidden /> : null
 }
 
 /** „Unsere Reise“: Level, was als Nächstes dazukommt, alle Stationen der Reihe nach und was er schon gesammelt hat */
