@@ -538,9 +538,12 @@ function letGo(sayIt: boolean) {
 
 /** Anna kommt heran, dann läuft `run`; `done` gibt die Steuerung wieder frei */
 function duoStart(id: string, gap: number, run: (done: () => void) => void) {
+  // nur draußen bei Anna: Im Haus käme sie nie an, und die Aktion bliebe hängen
+  if (useGift.getState().scene !== 'island') return useGift.setState({ duoOpen: false })
   useGift.setState({ duoOpen: false, duo: id })
   runtime.handInHand = false
   runtime.target = null
+  runtime.pending = null
   runtime.duo = {
     dist: gap,
     since: performance.now(),

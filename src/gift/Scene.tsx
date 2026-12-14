@@ -45,6 +45,7 @@ function DebugStats() {
   useEffect(() => {
     ;(window as unknown as { __gift: Record<string, unknown> }).__gift.scene = scene
     ;(window as unknown as { __gift: Record<string, unknown> }).__gift.camera = camera
+    ;(window as unknown as { __gift: Record<string, unknown> }).__gift.gl = gl
     const d = document.createElement('div')
     d.id = 'debug-stats'
     d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;font:12px/1.3 monospace;background:rgba(0,0,0,.55);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'
