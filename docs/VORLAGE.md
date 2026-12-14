@@ -17,7 +17,7 @@ Kurze Anleitung für eine neue Sitzung, die aus „Unsere Insel“ ein Spiel fü
 | Aussehen der Figuren (Haare, Kleidung, Farben) | `spiel.json` → `spieler`, `anna`, `personen[].look`; Bauteile in `Figure.tsx`, `hair.ts`, `face.ts` |
 | Orte auf der Insel (Lage, Häuser, Gegenstände) | `quarters.ts` (Lage und Stücke), `Quarters.tsx` (Bauformen), `Rooms.tsx` (Innenräume) |
 | Orte in der Ferne | `vorfreude.ts`, `Vorfreude.tsx` |
-| Minispiele je Station | `ui/Game.tsx`, Aufruf in `actions.ts` |
+| Minispiele je Station | `ui/Games.tsx`, Aufruf in `actions.ts` |
 
 Technik, die gleich bleiben kann: Welt und Wege (`world.ts`), Kamera, Steuerung, Himmel und Wetter, Garten, Angeln, Fundstücke, Reisekasse, Karte, Album, Musik und Töne.
 
@@ -27,7 +27,7 @@ Das Spiel ist als Liebesgeschichte gebaut. Für einen Bruder müssen diese Teile
 
 - Aktionen zu zweit: Kuss, Hand in Hand, Umarmen (`store.ts` → `DUO`, `actions.ts`). Bleiben können: Reden, Schenken, Hinsetzen, Tanzen, Selfie, Kopfstand.
 - Levelnamen („Total verknallt“ …), Liebesbriefe, Tageswünsche mit Kuss, Sätze mit Kosenamen: alles in `spiel.json`.
-- Herzen als Währung: können bleiben (Herz = Zuneigung) oder zu Sternen werden (`ui/`, `Trail.tsx`).
+- Herzen als Währung: können bleiben (Herz = Zuneigung) oder zu Sternen werden (`ui/Icons.tsx`, `ui/Hud.tsx`, `Trail.tsx`).
 - Die Wohnung als Zuhause, die Pläne „für uns“ und die Vorfreude-Orte sind sehr persönlich und brauchen neue Ideen.
 
 ## Technisches zum Umbenennen
