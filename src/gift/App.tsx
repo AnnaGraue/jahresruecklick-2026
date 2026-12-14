@@ -1,6 +1,7 @@
 import { Scene } from './Scene'
 import { Bag, CardPop, Toasts } from './ui/Bag'
 import { ProfileCard } from './ui/Friends'
+import { PlansSheet, TradeSheet } from './ui/Plans'
 import { DialogBubble } from './ui/Dialog'
 import { Director, Hud } from './ui/Hud'
 import { GamePop } from './ui/Games'
@@ -29,6 +30,8 @@ export function App() {
       <BigMap />
       <MissionSheet />
       <JourneySheet />
+      <PlansSheet />
+      <TradeSheet />
       <TogetherSheet />
       <Settings />
       <StartScreen />

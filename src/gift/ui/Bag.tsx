@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { pop } from '../../audio/sound'
 import { annaNear, giveToAnna } from '../actions'
-import { closeCard, equip } from '../inventory'
+import { plantHere } from '../garden'
+import { closeCard, equip, toast } from '../inventory'
 import { spiel } from '../story'
 import { useGift } from '../store'
 import { FISH, STAMPS, THINGS, TOOLS, TOOL_ORDER, thingName } from '../things'
@@ -19,6 +20,8 @@ export function Bag() {
   const fish = useGift((s) => s.fish)
   const notes = useGift((s) => s.notes)
   const hearts = useGift((s) => s.hearts)
+  const taler = useGift((s) => s.taler)
+  const outside = useGift((s) => s.scene === 'island')
   const [tab, setTab] = useState<Tab>('tasche')
   const [pick, setPick] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -79,7 +82,12 @@ export function Bag() {
                 )
               })}
             </div>
-            <div className="bag-label">Gesammelt</div>
+            <div className="bag-label">
+              Gesammelt
+              <span className="bag-taler">
+                {taler} <Icon id="taler" size={20} />
+              </span>
+            </div>
             {items.length ? (
               <div className="bag-grid">
                 {items.map((id) => (
@@ -103,6 +111,18 @@ export function Bag() {
               <div className="bag-detail">
                 <b>{thingName(pick)}</b>
                 <span>{picked.text}</span>
+                {pick === 'samen' && outside && tools.includes('schaufel') && (
+                  <button
+                    className="gift-btn"
+                    onClick={() => {
+                      useGift.setState({ bagOpen: false })
+                      const hint = plantHere()
+                      if (hint) toast(hint, 'samen')
+                    }}
+                  >
+                    {spiel.garten2.hier}
+                  </button>
+                )}
                 {picked.gift &&
                   (near ? (
                     <button className="gift-btn" onClick={() => giveToAnna(pick)}>
@@ -192,7 +212,7 @@ export function CardPop() {
   if (!card) return null
   return (
     <div className="overlay card-layer" onPointerUp={closeCard}>
-      <div className={`got-card ${card.icon === 'zettel' || card.icon === 'flasche' ? 'note' : ''}`}>
+      <div className={`got-card ${card.icon === 'zettel' || card.icon === 'flasche' || card.icon === 'gutschein' ? 'note' : ''}`}>
         <div className="got-rays" aria-hidden />
         <div className="got-icon">
           <Icon id={card.icon} size={132} />

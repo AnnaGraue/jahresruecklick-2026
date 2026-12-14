@@ -8,7 +8,7 @@ import type { ToolId } from './tools3d'
 export const TOOLS: Record<ToolId, { name: string; artikel: string; text: string }> = {
   giesskanne: { name: 'Gießkanne', artikel: 'eine', text: 'Nimm sie in die Hand und gieße Blumen, die den Kopf hängen lassen.' },
   angel: { name: 'Angel', artikel: 'eine', text: 'Stell dich an den Strand oder auf den Steg und wirf sie aus. Wenn der Schwimmer untertaucht: schnell einholen!' },
-  schaufel: { name: 'Schaufel', artikel: 'eine', text: 'Damit pflanzt du Samen im Garten neben dem Haus.' },
+  schaufel: { name: 'Schaufel', artikel: 'eine', text: 'Damit pflanzt du Samen im Garten neben dem Haus. Blumen kannst du pflanzen, wo du willst.' },
 }
 export const TOOL_ORDER: ToolId[] = ['giesskanne', 'angel', 'schaufel']
 
@@ -18,6 +18,8 @@ export interface Thing {
   text: string
   /** kann man Anna schenken */
   gift?: boolean
+  /** so viele Taler gibt es dafür in der Tauschkiste */
+  wert?: number
 }
 
 export interface Fish {
@@ -46,22 +48,26 @@ export const FISH: Fish[] = [
 export const fishById = new Map(FISH.map((f) => [f.id, f]))
 
 export const THINGS: Record<string, Thing> = {
-  apfel: { name: 'Apfel', plural: 'Äpfel', text: 'Frisch vom Baum geschüttelt.', gift: true },
-  muschel: { name: 'Muschel', plural: 'Muscheln', text: 'Am Strand gefunden. Wenn du sie ans Ohr hältst, rauscht das Meer.', gift: true },
-  blume: { name: 'Blume', plural: 'Blumen', text: 'Selbst gepflanzt, gegossen und gepflückt.', gift: true },
-  schnecke: { name: 'Schneckenhaus', plural: 'Schneckenhäuser', text: 'Leer, aber hübsch gedreht.', gift: true },
-  seestern: { name: 'Seestern', plural: 'Seesterne', text: 'Fünf Arme und kein bisschen eilig.', gift: true },
-  seeglas: { name: 'Seeglas', plural: 'Seeglas', text: 'Vom Meer rund und matt geschliffen.', gift: true },
-  treibholz: { name: 'Treibholz', plural: 'Treibholz', text: 'Weit gereist und glatt wie Seide.', gift: true },
-  perle: { name: 'Perle', plural: 'Perlen', text: 'Im Sand vergraben. Was für ein Fund!', gift: true },
-  feder: { name: 'Feder', plural: 'Federn', text: 'Federleicht. Wer die wohl verloren hat?', gift: true },
-  pilz: { name: 'Pilz', plural: 'Pilze', text: 'Stand ganz allein im Gras.', gift: true },
-  kleeblatt: { name: 'Kleeblatt', plural: 'Kleeblätter', text: 'Vier Blätter. Das bringt Glück.', gift: true },
-  zapfen: { name: 'Tannenzapfen', plural: 'Tannenzapfen', text: 'Riecht nach Wald.', gift: true },
-  samen: { name: 'Samentütchen', plural: 'Samentütchen', text: 'Mit der Schaufel im Garten neben dem Haus einpflanzen.' },
+  apfel: { name: 'Apfel', plural: 'Äpfel', text: 'Frisch vom Baum geschüttelt.', gift: true, wert: 1 },
+  muschel: { name: 'Muschel', plural: 'Muscheln', text: 'Am Strand gefunden. Wenn du sie ans Ohr hältst, rauscht das Meer.', gift: true, wert: 2 },
+  blume: { name: 'Blume', plural: 'Blumen', text: 'Selbst gepflanzt, gegossen und gepflückt.', gift: true, wert: 3 },
+  schnecke: { name: 'Schneckenhaus', plural: 'Schneckenhäuser', text: 'Leer, aber hübsch gedreht.', gift: true, wert: 2 },
+  seestern: { name: 'Seestern', plural: 'Seesterne', text: 'Fünf Arme und kein bisschen eilig.', gift: true, wert: 3 },
+  seeglas: { name: 'Seeglas', plural: 'Seeglas', text: 'Vom Meer rund und matt geschliffen.', gift: true, wert: 3 },
+  treibholz: { name: 'Treibholz', plural: 'Treibholz', text: 'Weit gereist und glatt wie Seide.', gift: true, wert: 2 },
+  perle: { name: 'Perle', plural: 'Perlen', text: 'Im Sand vergraben. Was für ein Fund!', gift: true, wert: 8 },
+  feder: { name: 'Feder', plural: 'Federn', text: 'Federleicht. Wer die wohl verloren hat?', gift: true, wert: 2 },
+  pilz: { name: 'Pilz', plural: 'Pilze', text: 'Stand ganz allein im Gras.', gift: true, wert: 2 },
+  kleeblatt: { name: 'Kleeblatt', plural: 'Kleeblätter', text: 'Vier Blätter. Das bringt Glück.', gift: true, wert: 5 },
+  zapfen: { name: 'Tannenzapfen', plural: 'Tannenzapfen', text: 'Riecht nach Wald.', gift: true, wert: 1 },
+  samen: { name: 'Samentütchen', plural: 'Samentütchen', text: 'Im Garten neben dem Haus einpflanzen. Oder gleich hier: Blumen wachsen überall auf der Wiese.' },
   bagel: { name: 'Bagel', plural: 'Bagels', text: 'Selbst belegt in unserer Küche.', gift: true },
-  stiefel: { name: 'Alter Stiefel', plural: 'Alte Stiefel', text: 'Geangelt. Immerhin kein Loch im Wasser.', gift: true },
-  ...Object.fromEntries(FISH.map((f) => ['fisch:' + f.id, { name: f.name, plural: f.name, text: f.text, gift: true }])),
+  stiefel: { name: 'Alter Stiefel', plural: 'Alte Stiefel', text: 'Geangelt. Immerhin kein Loch im Wasser.', gift: true, wert: 1 },
+  gemuese: { name: 'Gemüse', plural: 'Gemüse', text: 'Aus dem eigenen Beet. Schmeckt doppelt so gut.', gift: true, wert: 4 },
+  ei: { name: 'Ei', plural: 'Eier', text: 'Von unseren eigenen Hühnern. Noch warm.', gift: true, wert: 5 },
+  kakao: { name: 'Kakao', plural: 'Kakao', text: 'Selbst gemacht in der Kakao-Ecke. Am besten gleich verschenken.', gift: true },
+  // Fische: je seltener, desto mehr Taler
+  ...Object.fromEntries(FISH.map((f) => ['fisch:' + f.id, { name: f.name, plural: f.name, text: f.text, gift: true, wert: f.weight >= 20 ? 3 : f.weight >= 8 ? 5 : f.weight >= 4 ? 8 : 15 }])),
 }
 
 /** Bild-Kennung für ein Ding (siehe ui/Icons.tsx) */
@@ -129,5 +135,9 @@ export const STAMPS: Stamp[] = [
   { id: 'selfie', name: 'Bitte lächeln', text: 'Ein Selfie zu zweit gemacht', icon: 'kamera', ok: (s) => c(s, 'selfie') >= 1 },
   { id: 'aussicht', name: 'Gipfelglück', text: 'Oben auf dem Zürichberg die Aussicht genossen', icon: 'berg', ok: (s) => c(s, 'aussicht') >= 1 },
   { id: 'koi', name: 'Koi-Freund', text: 'Die Kois im botanischen Garten gefüttert', icon: 'fisch:goldfisch', ok: (s) => c(s, 'koi') >= 1 },
+  { id: 'taler30', name: 'Sparfuchs', text: '30 Taler für die Reisekasse verdient', icon: 'taler', ok: (s) => c(s, 'taler') >= 30 },
+  { id: 'plan1', name: 'Gesagt, getan', text: 'Einen Plan vom Brett erfüllt', icon: 'taler', ok: (s) => c(s, 'plan') >= 1 },
+  { id: 'unkraut8', name: 'Unkraut-Schreck', text: 'Achtmal Unkraut gerupft', icon: 'unkraut', ok: (s) => c(s, 'unkraut') >= 8 },
+  { id: 'ernte3', name: 'Eigene Ernte', text: 'Dreimal Gemüse geerntet', icon: 'gemuese', ok: (s) => c(s, 'ernte') >= 3 },
   { id: 'schatz', name: 'Schatzfinder', text: 'Die Truhe am Leuchtturm geöffnet', icon: 'schatz', ok: (s) => c(s, 'schatz') >= 1 },
 ]

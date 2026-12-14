@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber'
+import { HomePlans } from './Kasse'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { PALETTE } from '../config'
@@ -501,6 +502,7 @@ function RoomInterior({ id }: { id: string }) {
       {inside.map((m) => (
         <Keepsake key={m.key} k={m.key} />
       ))}
+      {id === 'home' && <HomePlans />}
     </group>
   )
 }

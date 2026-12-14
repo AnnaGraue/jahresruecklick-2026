@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { safeStorage } from '../lib/storage'
-import { allMemories, chapters, memKey, memoriesOf, type Chapter, type Emote, type GameKind, type Photo, type SceneAct, type Shot, type Who } from './story'
+import { allMemories, chapters, memKey, memoriesOf, spiel, type Chapter, type Emote, type GameKind, type Photo, type SceneAct, type Shot, type Who } from './story'
 import { STAMPS } from './things'
 import type { ToolId } from './tools3d'
 import { heartSpots } from './world'
@@ -94,6 +94,17 @@ interface GiftState {
   notes: string[]
   /** Zähler für Stempel */
   counts: Record<string, number>
+  /** Taler in der Reisekasse */
+  taler: number
+  /** erfüllte Pläne vom Brett */
+  plans: string[]
+  /** Unkraut im Garten: t = Zeitpunkt des letzten Wachsens, on = belegte Stellen */
+  weeds: { t: number; on: number[] }
+  /** frei gepflanzte Blumen irgendwo auf der Insel */
+  wild: { x: number; z: number; art: number; t: number; w: number }[]
+  /** Brett „Pläne für uns“ bzw. Tauschkiste ist offen */
+  plansOpen: boolean
+  tradeOpen: boolean
 
   near: string | null
   dialog: Dialog | null
@@ -162,6 +173,12 @@ export const useGift = create<GiftState>()(
       fish: {},
       notes: [],
       counts: {},
+      taler: 0,
+      plans: [],
+      weeds: { t: 0, on: [] },
+      wild: [],
+      plansOpen: false,
+      tradeOpen: false,
 
       near: null,
       dialog: null,
@@ -223,7 +240,7 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {} }),
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
     }),
     {
       name: 'unsere-insel',
@@ -247,13 +264,24 @@ export const useGift = create<GiftState>()(
         fish: s.fish,
         notes: s.notes,
         counts: s.counts,
+        taler: s.taler,
+        plans: s.plans,
+        weeds: s.weeds,
+        wild: s.wild,
       }),
       // Spielstand aufräumen, falls sich die Kapitel geändert haben
       merge: (saved, current) => {
         const s = { ...current, ...(saved as Partial<GiftState>) }
         s.settings = { ...current.settings, ...((saved as Partial<GiftState>)?.settings ?? {}) }
         s.done = (s.done ?? []).filter((id) => chapters.some((c) => c.id === id))
-        s.hearts = (s.hearts ?? []).filter((id) => heartSpots.some((h) => h.id === id) || STAMPS.some((st) => 'st:' + st.id === id) || allMemories.some((m) => memKey(m.id) === id))
+        s.hearts = (s.hearts ?? []).filter(
+          (id) =>
+            heartSpots.some((h) => h.id === id) ||
+            STAMPS.some((st) => 'st:' + st.id === id) ||
+            allMemories.some((m) => memKey(m.id) === id) ||
+            // Herzen von Freunden, erfüllten Plänen und Tageswünschen
+            /^(fr|pl|tw):/.test(id),
+        )
         if (s.stage !== 'intro') {
           if (searchChapter(s)) s.stage = 'suche'
           else if (s.done.length >= chapters.length) s.stage = 'frei'
@@ -283,15 +311,19 @@ export const isUnlocked = (id: string) => useGift.getState().done.includes(id)
 
 /** Irgendein Fenster offen? Dann ruht die Steuerung. */
 export function busy(s = useGift.getState()) {
-  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
+  return s.phase !== 'play' || !!s.dialog || !!s.letter || !!s.photos || !!s.reward || !!s.game || !!s.unlock || !!s.card || !!s.profile || s.duoOpen || !!s.duo || s.journeyOpen || s.plansOpen || s.tradeOpen || s.mapOpen || s.missionOpen || s.settingsOpen || s.bagOpen || s.fade
 }
 
 const POINTS_PER_CHAPTER = 3
 /** Anteil aller Punkte, ab dem ein Level beginnt: die Geschichte allein führt bis kurz vor das letzte */
 const LEVEL_AT = [0, 0.06, 0.2, 0.36, 0.55]
 
+/** alle Herzen, die es fest zu holen gibt (Tageswünsche kommen obendrauf) */
+const maxPoints = () =>
+  chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length + spiel.personen.filter((p) => p.wunsch).length + spiel.kasse.plaene.length
+
 export function levelInfo(done: number, hearts: number) {
-  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length
+  const max = maxPoints()
   const points = done * POINTS_PER_CHAPTER + hearts
   const steps = LEVEL_AT.map((f) => Math.round(f * max))
   let level = 0
@@ -313,7 +345,7 @@ export function levelInfo(done: number, hearts: number) {
 
 /** ab so vielen Herzen beginnt jedes Level */
 export function levelSteps() {
-  const max = chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length
+  const max = maxPoints()
   return LEVEL_AT.map((f) => Math.round(f * max))
 }
 

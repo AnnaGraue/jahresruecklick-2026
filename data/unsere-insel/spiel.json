@@ -1524,5 +1524,99 @@
       "titel": "Ein Dankeschön",
       "text": "Ein Herz für eure Freundschaft"
     }
+  },
+  "kasse": {
+    "name": "Reisekasse",
+    "tafel": "Pläne für uns",
+    "einleitung": "Alles, was wir uns vornehmen. Stück für Stück.",
+    "leer": "Noch ist das Glas leer. Aber nicht mehr lange.",
+    "erfuellen": "Machen wir!",
+    "kiste": {
+      "name": "Tauschkiste",
+      "text": "Leg rein, was du gesammelt hast. Dafür wandern Taler in unsere Reisekasse.",
+      "leer": "Deine Tasche ist leer. Am Strand und auf den Wiesen liegt immer etwas.",
+      "tipp": "Manches wünschen sich auch die Freunde. Heb dir ruhig etwas auf."
+    },
+    "gutschein": {
+      "kicker": "Gutschein für dich",
+      "text": "Der gilt in echt. Zeig ihn mir, dann machen wir das.",
+      "von": "Deine Anna"
+    },
+    "plaene": [
+      {
+        "id": "chips",
+        "name": "Chips-Abend auf der Couch",
+        "preis": 10,
+        "wunsch": "Du, ich, die riesige Couch und eine Tüte Chips.",
+        "erfuellt": "Bester Abend. Rück mal ein Stück, Clemi.",
+        "tun": "Chips naschen",
+        "saetze": [
+          "Nur noch eine Handvoll. Und noch eine.",
+          "Die Tüte ist schon wieder halb leer.",
+          "Couch, Chips, Decke. So muss das."
+        ]
+      },
+      {
+        "id": "kakao",
+        "name": "Kakao-Ecke",
+        "preis": 20,
+        "wunsch": "Kakao geht immer. Am liebsten mit dir.",
+        "erfuellt": "Jetzt gibt es Kakao, wann immer wir wollen.",
+        "tun": "Kakao machen",
+        "saetze": [
+          "Ein Kakao für Anna. Der kommt immer gut an."
+        ]
+      },
+      {
+        "id": "stange",
+        "name": "Pole-Dance-Stange",
+        "preis": 40,
+        "wunsch": "Die muss her. Unbedingt.",
+        "erfuellt": "Sie steht! Ich zeig dir gleich was.",
+        "tun": "An die Stange",
+        "saetze": [
+          "Du hängst dich dran. Elegant ist anders. Aber mutig.",
+          "Einmal rum und fast oben geblieben.",
+          "Das sah bei Anna irgendwie leichter aus."
+        ]
+      },
+      {
+        "id": "huehner",
+        "name": "Eigene Hühner",
+        "preis": 60,
+        "wunsch": "Jeden Morgen ein Ei von unseren eigenen Hühnern.",
+        "erfuellt": "Sie sind da! Ich hab ihnen schon Namen gegeben.",
+        "tun": "Ei holen",
+        "saetze": [
+          "Noch kein Ei. Die Damen lassen sich Zeit.",
+          "Die Hühner gucken dich an, als wüssten sie mehr."
+        ]
+      },
+      {
+        "id": "segelboot",
+        "name": "Ein Segelboot am Steg",
+        "preis": 100,
+        "wunsch": "Wir zwei auf dem Wasser, Wind in den Haaren.",
+        "erfuellt": "Leinen los, Clemens!",
+        "tun": "Zum Boot",
+        "gutschein": "Gemeinsam Segelboot fahren"
+      },
+      {
+        "id": "weltreise",
+        "name": "Die große Reise",
+        "preis": 200,
+        "wunsch": "Einmal weit weg. Nur wir zwei.",
+        "erfuellt": "Koffer gepackt. Wohin zuerst?",
+        "tun": "Koffer ansehen",
+        "gutschein": "Eine große Reise zusammen planen"
+      }
+    ]
+  },
+  "garten2": {
+    "frage": "Was soll hier wachsen?",
+    "blume": "Blumen",
+    "gemuese": "Gemüse",
+    "unkraut": "Unkraut rupfen",
+    "hier": "Hier pflanzen"
   }
 }

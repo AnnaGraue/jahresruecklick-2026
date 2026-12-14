@@ -361,13 +361,106 @@ const DRAW: Record<string, ReactNode> = {
       <path d="M14 26V13a3 3 0 0 1 6 0v8-13a3 3 0 0 1 6 0v12-10a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-5 14-13 14-7 0-11-4-14-10l-5-9c-1-3 2-5 4-3Z" fill="#f6cfae" stroke="#d9a47c" strokeWidth="1.5" />
     </>
   ),
+  taler: (
+    <>
+      <circle cx="24" cy="25.5" r="17" fill="#d99a00" />
+      <circle cx="24" cy="23" r="17" fill="#ffd23f" />
+      <circle cx="24" cy="23" r="12.5" fill="none" stroke="#f0b000" strokeWidth="2" />
+      <path d="M24 31c-4.200-3.400-6.800-5.800-6.800-8.700 0-2 1.600-3.400 3.400-3.400 1.400 0 2.600.7 3.400 2 .8-1.300 2-2 3.400-2 1.800 0 3.400 1.400 3.400 3.400 0 2.900-2.600 5.300-6.800 8.700Z" fill="#ff4f6d" />
+      <path d="M13 17c2-4 6-6.500 10-6.500" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".75" />
+    </>
+  ),
+  gutschein: (
+    <>
+      <path d="M5 14a3 3 0 0 1 3-3h32a3 3 0 0 1 3 3v6a4 4 0 0 0 0 8v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6a4 4 0 0 0 0-8Z" fill="#fff8e4" stroke="#e3c98f" strokeWidth="1.6" />
+      <path d="M31 12v24" stroke="#e3c98f" strokeWidth="1.6" strokeDasharray="2.500 2.500" />
+      <path d="M19 30.500c-4.200-3.400-6.800-5.800-6.800-8.700 0-2 1.600-3.400 3.400-3.400 1.400 0 2.600.7 3.400 2 .8-1.300 2-2 3.400-2 1.800 0 3.400 1.400 3.400 3.400 0 2.900-2.600 5.300-6.800 8.700Z" fill="#ff4f6d" />
+      <path d="M35 19l1 2.600 2.600 1-2.600 1-1 2.600-1-2.600-2.600-1 2.600-1Z" fill="#ffd23f" />
+    </>
+  ),
+  unkraut: (
+    <>
+      <ellipse cx="24" cy="40" rx="14" ry="4" fill="#8a5f3c" />
+      <path d="M24 40C23 30 17 26 10 24c3 6 6 10 14 16ZM24 40c1-12 7-18 15-22-1 9-6 16-15 22ZM24 40c-1-13-2-20-1-30 5 8 5 19 1 30Z" fill="#6aa84f" />
+      <path d="M24 40c-3-8-9-14-16-13M24 40c2-9 8-16 15-22" fill="none" stroke="#4f8a3a" strokeWidth="1.4" strokeLinecap="round" />
+    </>
+  ),
+  gemuese: (
+    <>
+      <path d="M16 20c6-3 14-1 17 4 2 5-9 17-17 20-3-6-4-19 0-24Z" fill="#ff8a3d" transform="rotate(18 24 30)" />
+      <path d="M22 27l5 2M20 33l5 2" stroke="#e06a1c" strokeWidth="1.800" strokeLinecap="round" />
+      <path d="M27 17c-2-6-1-10 2-13 2 4 2 8 0 13ZM29 18c2-5 6-8 11-8-1 5-5 8-11 8ZM26 18c-4-4-9-5-13-3 3 4 8 5 13 3Z" fill="#6aa84f" />
+    </>
+  ),
+  ei: (
+    <>
+      <path d="M24 6c8 0 13 12 13 21 0 8-5.500 14-13 14s-13-6-13-14C11 18 16 6 24 6Z" fill="#fff3df" stroke="#e3c9a0" strokeWidth="1.600" />
+      <path d="M17 20c1-4 3-7 6-8" fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" />
+    </>
+  ),
+  kakao: (
+    <>
+      <path d="M19 12c-2-3 2-4.500 0-7.500M27 12c-2-3 2-4.500 0-7.500" fill="none" stroke="#d9c7a5" strokeWidth="2.200" strokeLinecap="round" />
+      <path d="M9 17h28v14c0 7-5.500 11-14 11S9 38 9 31Z" fill="#ff6f88" />
+      <path d="M37 21c7-1 8 11 0 12" fill="none" stroke="#ff6f88" strokeWidth="3.600" strokeLinecap="round" />
+      <ellipse cx="23" cy="17.500" rx="13.500" ry="3.600" fill="#7a4a2a" />
+      <circle cx="19" cy="17" r="2.400" fill="#fff8e4" />
+      <circle cx="25.500" cy="18" r="2" fill="#fff8e4" />
+    </>
+  ),
+  'plan:chips': (
+    <>
+      <path d="M8 24h32l-4 16a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3Z" fill="#ff6f88" />
+      <path d="M8 24h32" stroke="#e0486a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12 23c0-6 5-8 8-5 1-6 9-6 10 0 4-3 8 0 7 5Z" fill="#ffd23f" />
+      <path d="M17 19c2-1 4 0 5 2M27 17c2 0 3 2 3 4" fill="none" stroke="#e0a800" strokeWidth="1.600" strokeLinecap="round" />
+    </>
+  ),
+  'plan:stange': (
+    <>
+      <rect x="22" y="4" width="4" height="38" rx="2" fill="#c9d0d8" />
+      <rect x="22.800" y="4" width="1.200" height="38" rx=".6" fill="#fff" opacity=".8" />
+      <ellipse cx="24" cy="42" rx="11" ry="3" fill="#8a8f96" />
+      <path d="M33 14l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200ZM12 22l.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300-2.300-.9 2.300-.9Z" fill="#ffd23f" />
+    </>
+  ),
+  'plan:huehner': (
+    <>
+      <ellipse cx="22" cy="29" rx="13" ry="11" fill="#fff8e4" stroke="#e3c9a0" strokeWidth="1.400" />
+      <circle cx="33" cy="17" r="7" fill="#fff8e4" stroke="#e3c9a0" strokeWidth="1.400" />
+      <path d="M30 10c1-3 3-3 4-1 1-2 4-1 3 2Z" fill="#e8564a" />
+      <path d="M39.500 17l5 1.500-5 2Z" fill="#ff8a3d" />
+      <circle cx="35" cy="16" r="1.300" fill="#3a2a22" />
+      <path d="M9 27c-4-2-5-6-3-9 3 1 5 4 5 7Z" fill="#fff8e4" stroke="#e3c9a0" strokeWidth="1.400" />
+      <path d="M19 40v4M25 40v4" stroke="#ff8a3d" strokeWidth="2.200" strokeLinecap="round" />
+    </>
+  ),
+  'plan:segelboot': (
+    <>
+      <path d="M6 33h36l-5 8H12Z" fill="#c98b4a" />
+      <path d="M24 5v27" stroke="#8a5f3c" strokeWidth="2.400" strokeLinecap="round" />
+      <path d="M26 7c8 5 12 13 13 23H26Z" fill="#fff8e4" stroke="#e3c98f" strokeWidth="1.200" />
+      <path d="M22 11c-6 5-9 11-10 19h10Z" fill="#ff6f88" />
+      <path d="M4 44c4-3 7-3 11 0s7 3 11 0 7-3 11 0 5 2 7 1" fill="none" stroke="#3b8fe3" strokeWidth="2.600" strokeLinecap="round" />
+    </>
+  ),
+  'plan:weltreise': (
+    <>
+      <rect x="8" y="15" width="32" height="26" rx="5" fill="#c98b4a" />
+      <path d="M18 15v-4a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4" fill="none" stroke="#8a5f3c" strokeWidth="3" />
+      <path d="M8 26h32" stroke="#8a5f3c" strokeWidth="2.400" />
+      <rect x="21" y="23" width="6" height="6" rx="1.500" fill="#ffd23f" />
+      <circle cx="15" cy="34" r="3.400" fill="#ff4f6d" />
+      <rect x="29" y="31" width="7" height="5" rx="1" fill="#69c3ee" transform="rotate(-10 32 33)" />
+    </>
+  ),
 }
 
 export function Icon({ id, size = 40, dim = false }: { id: string; size?: number; dim?: boolean }) {
   const isFish = id.startsWith('fisch:')
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden style={dim && !isFish ? { filter: 'grayscale(1)', opacity: 0.35 } : undefined}>
-      {isFish ? fish(id.slice(6), dim) : (DRAW[id] ?? DRAW.geschenk)}
+      {isFish ? fish(id.slice(6), dim) : (DRAW[id] ?? DRAW[id === 'plan:kakao' ? 'kakao' : 'geschenk'])}
     </svg>
   )
 }

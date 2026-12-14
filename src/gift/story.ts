@@ -160,6 +160,23 @@ export const allMemories = chapters.flatMap(memoriesOf)
 
 export const chapterById = new Map(chapters.map((c) => [c.id, c]))
 
+/** ein gemeinsamer Plan am Brett: kostet Taler, bringt etwas Neues in die Welt */
+export interface Plan {
+  id: string
+  name: string
+  preis: number
+  /** Annas Zettel am Brett */
+  wunsch: string
+  /** ihr Satz, wenn der Plan erfüllt ist */
+  erfuellt: string
+  /** Knopf am neuen Gegenstand */
+  tun: string
+  /** neutrale Sätze beim Benutzen */
+  saetze?: string[]
+  /** echter Gutschein, der dazugehört */
+  gutschein?: string
+}
+
 export const spiel = spielJson as unknown as {
   titel: string
   untertitel: string
@@ -184,6 +201,18 @@ export const spiel = spielJson as unknown as {
   /** was Anna zu seinen Bagels sagt */
   bagel: { fertig: string[]; wieDamals: string }
   personen: Person[]
+  /** Reisekasse, Tauschkiste und das Brett „Pläne für uns“ */
+  kasse: {
+    name: string
+    tafel: string
+    einleitung: string
+    leer: string
+    erfuellen: string
+    kiste: { name: string; text: string; leer: string; tipp: string }
+    gutschein: { kicker: string; text: string; von: string }
+    plaene: Plan[]
+  }
+  garten2: { frage: string; blume: string; gemuese: string; unkraut: string; hier: string }
   /** Gespräche mit den Freunden: Fragen, die er stellen kann, und feste Sätze */
   freunde: {
     fragen: { geht: string; tun: string; erzaehl: string; wunsch: string; tschuess: string }

@@ -91,7 +91,7 @@ function Grove() {
     const now = Date.now()
     holeSpots.forEach((h, i) => {
       const open = game.done.includes(h.site.id)
-      const stage = plotStage(game.plots[groveKey(h.id)], now)
+      const stage = plotStage(game.plots[groveKey(h.id)], now, true)
       const size = [0, 0.22, 0.42, 0.7, 1][stage]
       k.current[i] = THREE.MathUtils.damp(k.current[i], open ? size : 0, 3, dt)
       if (mounds.current) {

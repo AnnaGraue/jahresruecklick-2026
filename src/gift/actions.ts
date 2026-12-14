@@ -3,13 +3,15 @@ import { HOME } from './config'
 import type { Act } from './Figure'
 import { canFish, cast, line, pull } from './fishing'
 import { groveKey } from './Garden'
-import { addItem, bump, checkStamps, equip, findsLeft, giveTool, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
+import { WEED_SPOTS, pullWeed, waterWild } from './garden'
+import { addItem, bump, checkStamps, equip, findsLeft, giveTool, isVeg, pendingToolGift, pickUp, plotStage, showCard, startAct, toast, today } from './inventory'
 import { runtime } from './runtime'
 import { awaken, fanfare, jingleFound, paper, pour, rustle, thanks, thud } from './sounds'
 import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel, splitText, type Chapter, type GameKind, type Line, type Photo } from './story'
 import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type Choice, type DuoId, type Page } from './store'
 import { THINGS, thingName } from './things'
-import { DOOR, DOOR_STAND, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
+import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './plans'
+import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -55,6 +57,15 @@ export function interactables(): Interactable[] {
       const at = roomSpot(m)
       list.push({ id: m.key, label: memoryLabel(m, s.hearts, 'Was ist das?'), x: at.x, z: at.z, h: 1.3, r: 0.75, stand: towards(at, runtime.player, 1.45) })
     }
+    if (s.room === 'home') {
+      // Brett „Pläne für uns“ mit der Reisekasse daneben
+      const b = { x: HOME.x + BOARD.x, z: HOME.z + BOARD.z }
+      list.push({ id: 'plaene', label: spiel.kasse.tafel, x: b.x, z: b.z, h: 1.8, r: 0.7, stand: { x: b.x - 0.9, z: b.z - 0.75 } })
+      for (const id of s.plans) {
+        const sp = PLAN_SPOTS[id]
+        if (sp?.home) list.push({ id: 'plan:' + id, label: planById.get(id)!.tun, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
+      }
+    }
     return list
   }
   const a = runtime.anna
@@ -84,12 +95,20 @@ export function interactables(): Interactable[] {
     const feed = pl.id === 'seerose' && s.notes.includes('p:seerose')
     list.push({ id: (feed ? 'koi:' : 'pflanze:') + pl.id, label: feed ? 'Kois füttern' : 'Was wächst hier?', x: pl.x, z: pl.z, h: 1.4, r: 0.8, stand: towards(pl, p, pl.id === 'seerose' ? 3.3 : 1.7) })
   }
+  // Tauschkiste vor dem Haus und was durch erfüllte Pläne draußen steht
+  if (Math.abs(CRATE.x - p.x) < 9 && Math.abs(CRATE.z - p.z) < 9) list.push({ id: 'tausch', label: spiel.kasse.kiste.name, x: CRATE.x, z: CRATE.z, h: 0.9, r: 0.6, stand: towards(CRATE, p, 1.35) })
+  for (const id of s.plans) {
+    const sp = PLAN_SPOTS[id]
+    if (!sp || sp.home || Math.abs(sp.x - p.x) > 10 || Math.abs(sp.z - p.z) > 10) continue
+    const label = id === 'huehner' && !eggReady(s) ? 'Hühner besuchen' : planById.get(id)!.tun
+    list.push({ id: 'plan:' + id, label, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
+  }
   // kleine Extras: Schatztruhe am Leuchtturm, das X im Sand
   if (Math.abs(TREASURE.chest.x - p.x) < 9 && Math.abs(TREASURE.chest.z - p.z) < 9) list.push({ id: 'truhe', label: s.notes.includes('schatz') ? 'Truhe ansehen' : 'Truhe öffnen', x: TREASURE.chest.x, z: TREASURE.chest.z, h: 0.9, r: 0.6, stand: towards(TREASURE.chest, p, 1.35) })
   if (!s.notes.includes('schluessel') && Math.abs(TREASURE.mark.x - p.x) < 7 && Math.abs(TREASURE.mark.z - p.z) < 7) list.push({ id: 'kreuz', label: 'Beim X graben', x: TREASURE.mark.x, z: TREASURE.mark.z, h: 0.4, r: 0.6, stand: towards(TREASURE.mark, p, 0.95) })
   for (const h of holeSpots) {
     if (!s.done.includes(h.site.id)) continue
-    const stage = plotStage(s.plots[groveKey(h.id)])
+    const stage = plotStage(s.plots[groveKey(h.id)], Date.now(), true)
     if (stage < 2) list.push({ id: 'loch:' + h.id, label: stage === 0 ? 'Baum pflanzen' : 'Gießen', x: h.x, z: h.z, h: 0.8, r: 0.6, stand: towards(h, p, 1.25) })
   }
   // Fundstücke nur in der Nähe
@@ -107,8 +126,20 @@ export function interactables(): Interactable[] {
     let label = ''
     if (stage === 0 && s.tools.includes('schaufel')) label = 'Pflanzen'
     else if (stage === 1 && s.tools.includes('giesskanne')) label = 'Gießen'
-    else if (stage === 4) label = 'Pflücken'
+    else if (stage === 4) label = isVeg(s.plots[pl.id]?.art) ? 'Ernten' : 'Pflücken'
     if (label) list.push({ id: 'acker:' + pl.id, label, x: pl.x, z: pl.z, h: 0.6, r: 0.45, stand: towards(pl, p, 1.05) })
+  }
+  // Unkraut im Garten und frisch gepflanzte Blumen, die Wasser brauchen
+  if (Math.abs(GARDEN.x - p.x) < 8 && Math.abs(GARDEN.z - p.z) < 8) {
+    for (const i of s.weeds.on) {
+      const w = WEED_SPOTS[i]
+      list.push({ id: 'unkraut:' + i, label: spiel.garten2.unkraut, x: w.x, z: w.z, h: 0.5, r: 0.35, stand: towards(w, p, 0.95) })
+    }
+  }
+  if (s.tools.includes('giesskanne')) {
+    s.wild.forEach((w, i) => {
+      if (!w.w && Math.abs(w.x - p.x) < 6 && Math.abs(w.z - p.z) < 6) list.push({ id: 'wild:' + i, label: 'Gießen', x: w.x, z: w.z, h: 0.5, r: 0.4, stand: towards(w, p, 1.05) })
+    })
   }
   // Bäume nur in der Nähe (per Knopf)
   for (const t of trees) {
@@ -147,6 +178,12 @@ export function interact(id: string) {
   if (id === 'anna') return talkToAnna()
   if (id.startsWith('npc:')) return talkToPerson(id.slice(4))
   if (id.startsWith('koi:')) return feedKois(id.slice(4))
+  if (id === 'plaene') return useGift.setState({ plansOpen: true })
+  if (id === 'tausch') return useGift.setState({ tradeOpen: true })
+  if (id.startsWith('plan:')) {
+    const sp = PLAN_SPOTS[id.slice(5)]
+    return usePlan(id.slice(5), (text) => say([{ wer: 'erzaehler', text }], sp ? { x: sp.x, z: sp.z, h: sp.h } : null))
+  }
   if (id === 'truhe') return openChest()
   if (id === 'kreuz') return digKey()
   if (id.startsWith('pflanze:')) {
@@ -162,6 +199,8 @@ export function interact(id: string) {
     return b && waterBed(b)
   }
   if (id.startsWith('acker:')) return workPlot(id.slice(6))
+  if (id.startsWith('unkraut:')) return pullWeed(Number(id.slice(8)))
+  if (id.startsWith('wild:')) return waterWild(Number(id.slice(5)))
   if (id.startsWith('baum:')) {
     const t = trees.find((x) => x.id === id.slice(5))
     return t && shakeTree(t)
@@ -735,6 +774,8 @@ function grantWish(id: string) {
     text: f.text,
     onEnd: () => {
       bump('wunsch')
+      // ein Dankeschön für die Reisekasse
+      earn(8)
       if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: `Wunsch von ${p.name}`, neu: duoAt(after) } })
     },
   })
@@ -826,7 +867,7 @@ function lookAtPlant(pl: PlantSpot) {
 function plantTree(h: PlantSpot) {
   const s = useGift.getState()
   const key = groveKey(h.id)
-  const stage = plotStage(s.plots[key])
+  const stage = plotStage(s.plots[key], Date.now(), true)
   if (stage === 0) {
     startAct('graben', 1300, h)
     thud()
@@ -1004,20 +1045,36 @@ function workPlot(id: string) {
   const stage = plotStage(s.plots[id])
   if (stage === 0) {
     if (!(s.bag.samen > 0)) return say([{ wer: 'erzaehler', text: 'Du hast keine Samen mehr. Schüttel ein paar Bäume!' }], null)
-    equip('schaufel')
-    startAct('graben', 1300, pl)
-    thud()
-    window.setTimeout(() => thud(1.2), 450)
-    runtime.fx.push({ kind: 'erde', x: pl.x, y: 0.1, z: pl.z, n: 8 })
-    window.setTimeout(() => {
-      const st = useGift.getState()
-      addItem('samen', -1, true)
-      useGift.setState({ plots: { ...st.plots, [id]: { art: Math.floor(Math.random() * 5), t: Date.now(), w: 0 } } })
-      pop(1.5)
-      toast('Gepflanzt! Jetzt braucht es Wasser.', 'samen')
-      bump('pflanzen')
-    }, 1000)
-    return
+    const plant = (veg: boolean) => {
+      equip('schaufel')
+      startAct('graben', 1300, pl)
+      thud()
+      window.setTimeout(() => thud(1.2), 450)
+      runtime.fx.push({ kind: 'erde', x: pl.x, y: 0.1, z: pl.z, n: 8 })
+      window.setTimeout(() => {
+        const st = useGift.getState()
+        addItem('samen', -1, true)
+        useGift.setState({ plots: { ...st.plots, [id]: { art: veg ? 10 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 5), t: Date.now(), w: 0 } } })
+        pop(1.5)
+        toast('Gepflanzt! Jetzt braucht es Wasser.', 'samen')
+        bump('pflanzen')
+      }, 1000)
+    }
+    // Blumen (blühen schnell, zum Verschenken) oder Gemüse (braucht länger, bringt mehr)
+    const g = spiel.garten2
+    return say(
+      [
+        {
+          wer: 'erzaehler',
+          text: g.frage,
+          choices: [
+            { text: g.blume, reply: [], run: () => plant(false) },
+            { text: g.gemuese, reply: [], run: () => plant(true) },
+          ],
+        },
+      ],
+      { x: pl.x, z: pl.z, h: 0.8 },
+    )
   }
   if (stage === 1) {
     equip('giesskanne')
@@ -1043,8 +1100,13 @@ function workPlot(id: string) {
       useGift.setState({ plots: rest })
       runtime.fx.push({ kind: 'funkeln', x: pl.x, y: 0.5, z: pl.z, n: 6 })
       pop(1.6)
-      addItem('blume')
-      bump('pfluecken')
+      if (isVeg(st.plots[id]?.art)) {
+        addItem('gemuese', 2)
+        bump('ernte')
+      } else {
+        addItem('blume')
+        bump('pfluecken')
+      }
     }, 450)
   }
 }

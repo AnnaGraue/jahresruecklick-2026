@@ -263,13 +263,20 @@ export function pickUp(id: string) {
 
 // ---------------------------------------------------------------- Garten
 
-const GROW_1 = 30_000
-const GROW_2 = 75_000
+/** so lange dauert es nach dem Gießen bis zur Knospe und bis zur Blüte bzw. Ernte (ms, echte Zeit – auch wenn das Spiel zu ist) */
+const GROW = {
+  baum: [30_000, 75_000],
+  blume: [2 * 60_000, 6 * 60_000],
+  gemuese: [8 * 60_000, 25 * 60_000],
+}
+/** Gemüse hat Sorten ab 10 */
+export const isVeg = (art: number | undefined) => (art ?? 0) >= 10
 
-/** 0 = leer · 1 = Keimling (durstig) · 2 = wächst · 3 = Knospe · 4 = blüht */
-export function plotStage(p: { t: number; w: number } | undefined, now = Date.now()) {
+/** 0 = leer · 1 = Keimling (durstig) · 2 = wächst · 3 = Knospe · 4 = blüht bzw. reif. `tree`: Setzlinge im botanischen Garten */
+export function plotStage(p: { art?: number; t: number; w: number } | undefined, now = Date.now(), tree = false) {
   if (!p) return 0
   if (!p.w) return 1
+  const [a, b] = tree ? GROW.baum : isVeg(p.art) ? GROW.gemuese : GROW.blume
   const age = now - p.w
-  return age < GROW_1 ? 2 : age < GROW_2 ? 3 : 4
+  return age < a ? 2 : age < b ? 3 : 4
 }

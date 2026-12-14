@@ -1,4 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { IslandPlans } from './Kasse'
 import { useEffect } from 'react'
 import { Harbor } from '../scene/Harbor'
 import { PALETTE } from '../config'
@@ -83,6 +84,7 @@ export function Scene() {
         <Fishing />
         <Sites />
         <Garden />
+        <IslandPlans />
         <HeartTrail />
         <HiddenHearts />
         <WeatherParticles />

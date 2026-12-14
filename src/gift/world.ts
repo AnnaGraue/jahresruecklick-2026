@@ -644,6 +644,8 @@ const HOME_BLOCKS: [number, number, number][] = [
   [-3.0, -0.3, 0.4],
 ]
 export const homeColliders: Collider[] = HOME_BLOCKS.map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r }))
+/** was durch erfüllte Pläne dazukommt (Brett, Stange …): füllt `plans.ts` */
+export const homeExtra: Collider[] = []
 /** Plätze in der Wohnung, an denen Erinnerungen liegen: Name → [x, z, Höhe] */
 export const HOME_SPOTS: Record<string, [number, number, number]> = {
   tisch: [-2.05, 0.9, 1.3],
@@ -697,7 +699,7 @@ const ROOM_BLOCKS: Record<string, [number, number, number][]> = {
     [2.6, -2.4, 0.7],
   ],
 }
-export const roomColliders = (room: string): Collider[] => (room === 'home' ? homeColliders : (ROOM_BLOCKS[room] ?? []).map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r })))
+export const roomColliders = (room: string): Collider[] => (room === 'home' ? [...homeColliders, ...homeExtra] : (ROOM_BLOCKS[room] ?? []).map(([x, z, r]) => ({ x: HOME.x + x, z: HOME.z + z, r })))
 /** Platz einer Erinnerung im Haus (Raumkoordinaten) */
 export const roomSpot = (m: MemorySpot): Vec => {
   const at = (m.home ? HOME_SPOTS[m.mem.platz] : m.site.q.spots[m.mem.platz]) ?? [0, -0.5]

@@ -9,10 +9,11 @@ import { hasApples } from './actions'
 import { G } from './config'
 import { appleGeo, flowerBaseGeo, petalsGeo, shellGeo, sproutGeo } from './flora'
 import { ball, box, cone, fuse, place, tint, tube } from './geo'
-import { findsLeft, plotStage } from './inventory'
+import { findsLeft, isVeg, plotStage } from './inventory'
 import { runtime } from './runtime'
 import { useGift } from './store'
 import { GARDEN, beds, fencePosts, heightAt, plots, polar, sites, trees } from './world'
+import { WEED_SPOTS, WILD_MAX, growWeeds } from './garden'
 
 const dummy = new THREE.Object3D()
 const col = new THREE.Color()
@@ -110,46 +111,106 @@ function Beds() {
 
 // ---------------------------------------------------------------- Garten
 
+const VEG_COLORS = [0xff8a3d, 0xe8564a, 0xffa23f]
+const VEG_SCALE: [number, number, number][] = [
+  [0.62, 1.35, 0.62],
+  [0.95, 0.9, 0.95],
+  [1.5, 1.0, 1.5],
+]
+
 function Garden() {
   const sprouts = useRef<THREE.InstancedMesh>(null)
   const bases = useRef<THREE.InstancedMesh>(null)
   const petals = useRef<THREE.InstancedMesh>(null)
-  const geo = useMemo(() => ({ sprout: sproutGeo(), base: flowerBaseGeo(true), petals: petalsGeo('stern') }), [])
-  const st = useRef({ next: 0, grow: plots.map(() => 0) })
+  const veg = useRef<THREE.InstancedMesh>(null)
+  const weeds = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(
+    () => ({
+      sprout: sproutGeo(),
+      base: flowerBaseGeo(true),
+      petals: petalsGeo('stern'),
+      veg: tint(place(new THREE.IcosahedronGeometry(0.2, 1), { p: [0, 0.16, 0] }), '#ffffff'),
+      // Löwenzahn: ein paar Blätter flach am Boden, in der Mitte ein gelber Kopf
+      weed: fuse([
+        ...[0, 1, 2, 3, 4].map((i) => tint(place(new THREE.ConeGeometry(0.09, 0.5, 4), { p: [Math.cos(i * 1.257) * 0.2, 0.1, Math.sin(i * 1.257) * 0.2], r: [Math.PI / 2 - 0.5, 0, 0], s: [1, 1, 0.35] }), i % 2 ? '#5d9a45' : '#6aa84f')).map((g, i) => place(g, { r: [0, -i * 1.257 + Math.PI / 2, 0] })),
+        tint(place(new THREE.CylinderGeometry(0.02, 0.025, 0.3, 5), { p: [0, 0.15, 0] }), '#6aa84f'),
+        tint(place(new THREE.IcosahedronGeometry(0.1, 1), { p: [0, 0.33, 0], s: [1, 0.6, 1] }), '#ffd23f'),
+      ]),
+    }),
+    [],
+  )
+  // die sechs Beete im Garten, dahinter die frei gepflanzten Blumen
+  const N = plots.length + WILD_MAX
+  const st = useRef({ next: 0, grow: Array.from({ length: N }, () => 0), weed: WEED_SPOTS.map(() => 0) })
   useFrame(({ clock }, dt) => {
     const S = sprouts.current
     const B = bases.current
     const P = petals.current
-    if (!S || !B || !P) return
+    const V = veg.current
+    const W = weeds.current
+    if (!S || !B || !P || !V || !W) return
     const s = useGift.getState()
     const now = Date.now()
-    plots.forEach((pl, i) => {
-      const data = s.plots[pl.id]
+    // Unkraut wächst nach der Uhr
+    if (clock.elapsedTime > st.current.next) {
+      st.current.next = clock.elapsedTime + 5
+      growWeeds(now)
+    }
+    for (let i = 0; i < N; i++) {
+      const pl = i < plots.length ? plots[i] : null
+      const wild = pl ? undefined : s.wild[i - plots.length]
+      const data = pl ? s.plots[pl.id] : wild
+      const at = pl ?? wild
       const stage = plotStage(data, now)
+      const isV = isVeg(data?.art)
       // weiches Wachsen
       const size = [0, 0.9, 1.5, 1.15, 1.75][stage]
       st.current.grow[i] = THREE.MathUtils.damp(st.current.grow[i], size, 4, dt)
       const g = st.current.grow[i]
       const sway = Math.sin(clock.elapsedTime * 1.7 + i) * 0.05
-      dummy.position.set(pl.x, 0.14, pl.z)
+      const y = pl ? 0.14 : at ? heightAt(at.x, at.z) + 0.02 : 0
+      dummy.position.set(at ? at.x : 0, y, at ? at.z : 0)
       dummy.rotation.set(sway, i * 1.3, sway * 0.6)
       dummy.scale.setScalar(stage === 1 || stage === 2 ? g : 0)
       dummy.updateMatrix()
       S.setMatrixAt(i, dummy.matrix)
-      dummy.scale.setScalar(stage >= 3 ? g : 0)
+      dummy.scale.setScalar(stage >= 3 ? (isV ? g * 0.7 : g) : 0)
       dummy.updateMatrix()
       B.setMatrixAt(i, dummy.matrix)
       // Knospe: Blüte noch klein und grün
-      dummy.scale.setScalar(stage === 4 ? g : stage === 3 ? g * 0.45 : 0)
+      dummy.scale.setScalar(isV ? 0 : stage === 4 ? g : stage === 3 ? g * 0.45 : 0)
       if (stage === 3) dummy.position.y += 0.22 * g
       dummy.updateMatrix()
       P.setMatrixAt(i, dummy.matrix)
       P.setColorAt(i, col.setHex(stage === 4 ? BLOOMS[(data?.art ?? 0) % BLOOMS.length] : 0x9fd36f))
+      if (pl) {
+        // Gemüse: erst klein und grün, dann reif und bunt
+        const k = (data?.art ?? 10) - 10
+        const vs = VEG_SCALE[k] ?? VEG_SCALE[0]
+        const f = isV ? (stage === 4 ? 1 : stage === 3 ? 0.5 : 0) : 0
+        dummy.position.set(pl.x, 0.12, pl.z)
+        dummy.rotation.set(0, i * 1.3, 0)
+        dummy.scale.set(vs[0] * f, vs[1] * f, vs[2] * f)
+        dummy.updateMatrix()
+        V.setMatrixAt(i, dummy.matrix)
+        V.setColorAt(i, col.setHex(stage === 4 ? (VEG_COLORS[k] ?? VEG_COLORS[0]) : 0x8fc46a))
+      }
+    }
+    WEED_SPOTS.forEach((w, i) => {
+      st.current.weed[i] = THREE.MathUtils.damp(st.current.weed[i], s.weeds.on.includes(i) ? 1 : 0, 5, dt)
+      dummy.position.set(w.x, 0.02, w.z)
+      dummy.rotation.set(0, i * 2.3, Math.sin(clock.elapsedTime * 1.3 + i) * 0.04)
+      dummy.scale.setScalar(st.current.weed[i] * (1 + (i % 3) * 0.12))
+      dummy.updateMatrix()
+      W.setMatrixAt(i, dummy.matrix)
     })
     S.instanceMatrix.needsUpdate = true
     B.instanceMatrix.needsUpdate = true
     P.instanceMatrix.needsUpdate = true
+    V.instanceMatrix.needsUpdate = true
+    W.instanceMatrix.needsUpdate = true
     if (P.instanceColor) P.instanceColor.needsUpdate = true
+    if (V.instanceColor) V.instanceColor.needsUpdate = true
   })
   const wood = toon(PALETTE.holz)
   const soil = toon('#8a5f3c')
@@ -194,9 +255,11 @@ function Garden() {
         </mesh>
         <TagBoard text="Garten" y={1.2} color={PALETTE.holz} />
       </group>
-      <instancedMesh ref={sprouts} args={[geo.sprout, solid(), plots.length]} frustumCulled={false} />
-      <instancedMesh ref={bases} args={[geo.base, solid(), plots.length]} frustumCulled={false} />
-      <instancedMesh ref={petals} args={[geo.petals, solid(), plots.length]} frustumCulled={false} />
+      <instancedMesh ref={sprouts} args={[geo.sprout, solid(), N]} frustumCulled={false} />
+      <instancedMesh ref={bases} args={[geo.base, solid(), N]} frustumCulled={false} />
+      <instancedMesh ref={petals} args={[geo.petals, solid(), N]} frustumCulled={false} />
+      <instancedMesh ref={veg} args={[geo.veg, solid(), plots.length]} frustumCulled={false} />
+      <instancedMesh ref={weeds} args={[geo.weed, solid(), WEED_SPOTS.length]} frustumCulled={false} />
     </group>
   )
 }
