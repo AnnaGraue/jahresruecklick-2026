@@ -497,7 +497,7 @@ function Props() {
       ]),
     [],
   )
-  const glow = useMemo(() => place(box(0.26, 0.36, 0.26, 0.05), { p: [0, 2.52, 0] }), [])
+  const glow = useMemo(() => place(box(0.26, 0.36, 0.26, 0.05, 1), { p: [0, 2.52, 0] }), [])
   const spots = useMemo(() => sites.map((s) => polar(s.phi + 0.105, G.ring + 2.3)), [])
   const lamps = useRef<THREE.InstancedMesh>(null)
   const glows = useRef<THREE.InstancedMesh>(null)

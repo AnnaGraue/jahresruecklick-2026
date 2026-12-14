@@ -1,6 +1,6 @@
 import { chime } from '../audio/sound'
 import { collectHeart } from './actions'
-import { bump, toast, today } from './inventory'
+import { bump, isVeg, toast, today } from './inventory'
 import { earn, hasPlan } from './plans'
 import { runtime } from './runtime'
 import { spiel, type DayWish } from './story'
@@ -21,6 +21,11 @@ function possible(w: DayWish) {
   if (w.ab && levelInfo(s.done.length, s.hearts.length).level < w.ab) return false
   if (w.plan && !hasPlan(w.plan)) return false
   if (w.werkzeug && !s.tools.includes(w.werkzeug)) return false
+  // eine Blume muss er erst ziehen: Das geht nur mit Samen, oder wenn schon etwas wächst
+  if (w.art === 'gib' && w.was === 'blume') {
+    const grows = s.wild.length > 0 || Object.values(s.plots).some((q) => !isVeg(q.art))
+    if (!((s.bag.blume ?? 0) > 0 || (s.bag.samen ?? 0) > 0 || grows)) return false
+  }
   return true
 }
 
@@ -40,6 +45,11 @@ export function syncWish(): DayWish | null {
   let tw = s.tw
   if (tw.date !== today()) tw = { date: today(), id: pick(tw.last), n: 0, next: 0, told: false, last: tw.last }
   else if (!tw.id && tw.n < PER_DAY && Date.now() > tw.next) tw = { ...tw, id: pick(tw.last), told: false }
+  else {
+    // geht ihr Wunsch gerade gar nicht (kein Werkzeug, keine Samen …), wünscht sie sich etwas anderes
+    const now = byId.get(tw.id)
+    if (now && !possible(now)) tw = { ...tw, id: pick(tw.id), told: false }
+  }
   if (tw !== s.tw) useGift.setState({ tw })
   const w = byId.get(tw.id) ?? null
   runtime.wish = w ? w.id : null

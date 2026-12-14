@@ -28,6 +28,14 @@ Aufwand: **klein** = etwa eine Stunde Arbeit von Claude, **mittel** = eine läng
 - **Fotoalbum:** in der Tasche unter „Sammlung“. Je offenem Ort eine Reihe; jedes gefundene Foto klebt von selbst ein, fehlende sind gestrichelte Felder mit Fragezeichen. Antippen zeigt die Fotos groß zum Durchblättern.
 - **Leistung:** Figuren der Freunde und Namensschilder werden auf große Entfernung nicht mehr gezeichnet. Höchstwert im Test jetzt 152 Zeichenaufrufe (vorher 166, Ziel unter 150), Dreiecke unter 300.000.
 
+- **Sternschnuppe als Szene:** Ist Anna in der Nähe, setzen sich beide hin und schauen in den Himmel, dann schreibt er seinen Wunsch auf.
+- **Erstes Date am Neckar** als erste Station (Nordwesten, am Fluss): Bank am Ufer, Steine am Wasser. Noch ohne Fotos.
+- **Wohnung in Mannheim größer:** Wohnzimmer mit großer Couch und Küche, Balkon, Schlafzimmer, Annas Zimmer, Bad. Fünf Dinge zum Anfassen (Couch, Balkon, Bett, Annas Sachen, Ente).
+- **Neun Pläne** (neu: Balkon voller Blumen 30, Musikzimmer 80, Wohnung in Zürich 150) und **Straßenmusik** am Marktplatz (einmal am Tag, 8 Taler).
+- **Vorfreude-Orte:** zwei kleine Inseln in der Ferne, schwimmend erreichbar. Berlin (Norden: Altbau, Turm, Weihnachtsbaum, Annas Mama, Paul und Mo winken) und Frankreich (Süden neben dem Steg: Haus, Lavendel, Tiny House im Bau).
+- **Aufgaben der Freunde:** nach dem erfüllten Wunsch. Valle: drei Lichter in Zürich anzünden. Nick: drei Plätze zum Nichtstun testen und einen aussuchen. Je ein Herz und 12 Taler.
+- **Keine Sackgassen (geprüft am 14.12.):** Den Blumen-Wunsch gibt es erst mit Schaufel und Samen; ein Wunsch, der gerade nicht geht, wird getauscht. Was sich Freunde wünschen, liegt jeden Tag mindestens einmal da. Im Winter wird es zwei Stunden früher dunkel (Sterne ab etwa 19 Uhr statt 21 Uhr).
+
 Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) sind **Entwürfe** in `data/unsere-insel/spiel.json` und warten auf Annas Blick.
 
 ## 2. Noch zu bauen (Reihenfolge = Vorschlag)
@@ -35,13 +43,9 @@ Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) s
 | Nr. | Was | Aufwand |
 |---|---|---|
 | 1 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
-| 2 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
-| 3 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
-| 4 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
-| 5 | **Erstes Date am Neckar** als eigene erste Station | mittel |
-| 6 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
-| 7 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
 | 8 | **Karte Stufe B** (nach Weihnachten): Insel länglich mit Buchten, größere Wälder, weitere Merkpunkte | mittel |
+
+Nummern 2 bis 7 sind gebaut (siehe oben).
 
 Nicht bauen: drei Stufen für Können (zu umfangreich).
 
@@ -155,6 +159,8 @@ Gebaut: Daumen-Knüppel in der unteren Bildhälfte, Richtung immer zur Kamera; d
 
 ## 6. Offene Fragen an Anna
 
+- Neue Entwürfe vom 14.12.: Station „Am Neckar“ (auch der Monat: jetzt Juni 2026), Sätze in der Wohnung, drei neue Pläne mit Preisen, Straßenmusik, Schilder und Wink-Sätze in Berlin und Frankreich, Aufgaben von Valle und Nick.
+- Liegt Frankreich im Süden neben dem Steg richtig? Passt das Tiny House?
 - Passen die Entwürfe: Levelnamen, Pläne und Preise, Tageswünsche, neun Liebesbriefe (mit den Kosenamen), sechs Gutscheine, Sätze beim Mitmachen?
 - Hat die Katze einen Namen? Welche Farbe soll sie haben (jetzt: rotgetigert)?
 - Name und Aussehen des Cousins in Berlin, Namen und Aussehen von Clemens' Eltern.
@@ -171,6 +177,8 @@ Gebaut: Daumen-Knüppel in der unteren Bildhälfte, Richtung immer zur Kamera; d
 - Tageswunsch: `wishes.ts` (Zustand `tw`), Mitmachen: `Anna.tsx` (`runtime.annaDo`) und `actions.ts` → `joinAnna`.
 - Post und Truhen: `post.ts`, `Post.tsx` (Zustand `mail`, `chest`). Tiere: `animals.ts`, `Animals.tsx`. Himmel: `Sky.tsx`, `ui/Star.tsx`.
 - Herzen: feste Punkte in `store.ts` → `maxPoints`; Kennungen `er:`, `st:`, `fr:`, `pl:`, `tw:`, `lb:`.
-- Budget: unter 150 Zeichenaufrufe, unter 300 000 Dreiecke. Zuletzt gemessen an der schwersten Stelle: 137 Aufrufe, 291 000 Dreiecke.
+- Budget: unter 150 Zeichenaufrufe, unter 300 000 Dreiecke. Zuletzt gemessen (14.12., alle Orte, nah und weit): höchstens 278 000 Dreiecke; Aufrufe meist 100 bis 140, an zwei Stellen 148 bis 150 (Berlin-Insel mit drei Figuren, Inselmitte mit vielen Freunden).
+- Wohnung: `config.ts` → `FLAT`, `Rooms.tsx` → `flatShell`/`flatRooms`, Wände in `world.ts` → `HOME_WALLS`. Vorfreude-Orte: `vorfreude.ts`, `Vorfreude.tsx`, `world.ts` → `ISLETS`. Aufgaben der Freunde: `actions.ts` → `TASK_SPOTS`, `visitTarget`, `grantTask` (Zustand `counts['auf:<id>']`, Herz `af:<id>`). Straßenmusik: `actions.ts` → `busk`.
+- Zweites Spiel auf dieser Grundlage: siehe `docs/VORLAGE.md`.
 - Testen: Der Testserver darf nicht dauerhaft im Hintergrund laufen. Immer nur für einen Testlauf starten und danach beenden.
 - Noch nicht geprüft: echtes Handy, Ton, das Hauptspiel „Insel 2026“ (`npm run build`) nach den letzten Änderungen.

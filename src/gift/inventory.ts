@@ -197,6 +197,9 @@ const MEADOW_FINDS: [string, number][] = [
   ['kleeblatt', 12],
 ]
 
+/** diese Dinge wünschen sich Freunde: Davon gibt es jeden Tag mindestens eins */
+const SURE = ['treibholz', 'muschel', 'feder', 'pilz', 'zapfen']
+
 /** Zahl zwischen 0 und 1 aus einem Text (immer dieselbe für denselben Text) */
 function hash01(text: string) {
   let h = 2166136261
@@ -226,6 +229,13 @@ export function findsToday(): Find[] {
       v -= w
     }
     list.push({ ...sp, kind })
+  }
+  // was sich Freunde wünschen, liegt jeden Tag mindestens einmal irgendwo (sonst wartet er vielleicht tagelang)
+  const count = (k: string) => list.filter((f) => f.kind === k).length
+  for (const [k, beach] of [['treibholz', true], ['muschel', true], ['feder', false], ['pilz', false], ['zapfen', false]] as [string, boolean][]) {
+    if (count(k)) continue
+    const i = list.findIndex((f) => !f.buried && !!f.beach === beach && (!SURE.includes(f.kind) || count(f.kind) > 1))
+    if (i >= 0) list[i] = { ...list[i], kind: k }
   }
   findCache = { date, list }
   return list

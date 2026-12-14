@@ -81,7 +81,18 @@ export function hourNow() {
   const d = new Date()
   return d.getHours() + d.getMinutes() / 60
 }
-export function daytime(h = hourNow()): Daytime {
+/**
+ * Stunde für den Himmel: Im Winter wird es früher dunkel und später hell, im Frühling und Herbst ein bisschen.
+ * Sonst sähe er im Dezember abends nie die Sterne (und nie eine Sternschnuppe).
+ */
+export function skyHour() {
+  const h = hourNow()
+  if (force.hour !== null && !Number.isNaN(force.hour)) return h
+  const season = seasonOfMonth(new Date().getMonth() + 1)
+  const k = season === 'winter' ? 2 : season === 'sommer' ? 0 : 1
+  return h >= 12 ? Math.min(23.99, h + k) : Math.max(0, h - k * 0.75)
+}
+export function daytime(h = skyHour()): Daytime {
   if (h < 5.5 || h >= 21) return 'nacht'
   if (h < 9) return 'morgen'
   if (h < 17.5) return 'tag'
@@ -171,7 +182,7 @@ let checked = -10
 /** Einmal pro Bild: Ziel bestimmen und weich dorthin gleiten */
 export function updateAtmosphere(dt: number, indoor: boolean) {
   // Tageszeit
-  const h = ((hourNow() % 24) + 24) % 24
+  const h = ((skyHour() % 24) + 24) % 24
   let i = 1
   while (i < KEYS.length - 1 && KEYS[i][0] <= h) i++
   const [h0, l0] = KEYS[i - 1]

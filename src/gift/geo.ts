@@ -78,7 +78,11 @@ export const ball = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, s
 export const tube = (r0: number, r1: number, h: number, n = 10) => new THREE.CylinderGeometry(r0, r1, h, seg(n))
 export const pill = (r: number, len: number, seg = 10) => new THREE.CapsuleGeometry(r, len, 5, seg)
 export const ring = (r: number, t: number, n = 18, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, seg(8, 4), seg(n, 8), arc)
-export const box = (w: number, h: number, d: number, r = 0.03) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01))
+/** Kasten mit runden Kanten; je kleiner die Rundung, desto weniger Flächen braucht sie (spart viele Dreiecke) */
+export const box = (w: number, h: number, d: number, r = 0.03, n?: number) => {
+  const rr = Math.min(r, w / 2.01, h / 2.01, d / 2.01)
+  return new RoundedBoxGeometry(w, h, d, n ?? (rr <= 0.02 ? 1 : rr <= 0.05 ? 2 : 3), rr)
+}
 export const cone = (r: number, h: number, seg = 10) => new THREE.ConeGeometry(r, h, seg)
 /** Drehkörper aus [Radius, Höhe]-Punkten */
 export const lathe = (pts: [number, number][], n = 24) =>

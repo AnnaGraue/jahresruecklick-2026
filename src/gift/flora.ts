@@ -163,7 +163,7 @@ export function sproutGeo(): Geo {
 }
 
 export function appleGeo(): Geo {
-  return fuse([tint(place(ball(0.13, 10, 8), { s: [1, 0.9, 1] }), '#e8473f'), tint(place(tube(0.012, 0.012, 0.08, 4), { p: [0, 0.13, 0] }), '#7d5a3c'), tint(place(ico(0.04, 0), { p: [0.04, 0.16, 0], s: [1.4, 0.25, 0.8] }), '#62b344')])
+  return fuse([tint(place(ball(0.13, 8, 6), { s: [1, 0.9, 1] }), '#e8473f'), tint(place(tube(0.012, 0.012, 0.08, 4), { p: [0, 0.13, 0] }), '#7d5a3c'), tint(place(ico(0.04, 0), { p: [0.04, 0.16, 0], s: [1.4, 0.25, 0.8] }), '#62b344')])
 }
 
 /** Muschel: drei Formen */
