@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { IslandPlans } from './Kasse'
+import { Vorfreude } from './Vorfreude'
 import { Waymarks } from './Waymarks'
 import { useEffect } from 'react'
 import { Harbor } from '../scene/Harbor'
@@ -85,6 +86,7 @@ export function Scene() {
         <Hut kind="home" wall="#fbeed3" roof={PALETTE.dach} accent="#6fa8c9" />
         <Landmarks />
         <Waymarks />
+        <Vorfreude />
         <Nature />
         <Life />
         <Fishing />

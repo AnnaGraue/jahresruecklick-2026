@@ -101,6 +101,19 @@ export interface Person {
   tun: { akt: SceneAct; text: string }[]
   /** kleiner Wunsch: er bringt etwas vorbei */
   wunsch: { frage: string; ding: string; anzahl: number; ja: string; danke: string[]; danach: string }
+  /** kleine Aufgabe in der Welt (nach dem Wunsch): Ziele ablaufen, dann zurückkommen */
+  aufgabe?: {
+    frage: string
+    ja: string
+    /** die Ziele in der Welt; wo sie liegen, steht in actions.ts (TASK_SPOTS) */
+    ziele: { tun: string; satz: string }[]
+    fehlt: string
+    fertig: string
+    /** am Ende darf er noch etwas aussuchen */
+    wahl?: { frage: string; antworten: { text: string; reaktion: string }[] }
+    danke: string[]
+    danach: string
+  }
 }
 
 /** Eine einzelne Erinnerung, die er im Viertel (oder im Haus) findet */
@@ -203,6 +216,11 @@ export const spiel = spielJson as unknown as {
   /** was Anna zu seinen Bagels sagt */
   bagel: { fertig: string[]; wieDamals: string }
   personen: Person[]
+  /** Vorfreude-Orte in der Ferne: Schild, Dinge zum Ansehen, Leute zum Winken */
+  vorfreude: {
+    winken: string
+    orte: { id: string; name: string; schild: string; saetze: string[]; dinge?: { id: string; tun: string; saetze: string[] }[]; leute?: { id: string; satz: string }[] }[]
+  }
   /** Straßenmusik am Marktplatz: einmal am Tag gibt es Taler in den Hut */
   strassenmusik: { tun: string; taler: number; start: Line[]; fertig: string[]; voll: string[] }
   /** Kleinigkeiten in der Wohnung: was er dort tun kann und was dann erzählt wird */
@@ -221,7 +239,7 @@ export const spiel = spielJson as unknown as {
   garten2: { frage: string; blume: string; gemuese: string; unkraut: string; hier: string }
   /** Gespräche mit den Freunden: Fragen, die er stellen kann, und feste Sätze */
   freunde: {
-    fragen: { geht: string; tun: string; erzaehl: string; wunsch: string; tschuess: string }
+    fragen: { geht: string; tun: string; erzaehl: string; wunsch: string; aufgabe: string; tschuess: string }
     bringen: string
     fehlt: string
     nein: string
@@ -233,6 +251,7 @@ export const spiel = spielJson as unknown as {
     gestoert: string[]
     steckbrief: { kicker: string; zuhause: string; erkennst: string; liebt: string; wunsch: string; erfuellt: string }
     geschenk: { titel: string; text: string }
+    aufgabe: { gemerkt: string; zurueck: string; kicker: string; text: string }
   }
   /** Pflanzen im botanischen Garten: was Anna dazu sagt */
   pflanzen: { id: string; name: string; text: string }[]

@@ -516,6 +516,48 @@
           "Danke dir! Nimm das hier, als Dankeschön."
         ],
         "danach": "Ein Apfel ist schon weg. Die anderen halten bis Leipzig. Vielleicht."
+      },
+      "aufgabe": {
+        "frage": "Du kennst die Insel besser als ich. Wo sitzt man hier am besten und tut nichts?",
+        "ja": "Teste drei Plätze: die große Eiche, den Steinkreis und die Brücke.",
+        "ziele": [
+          {
+            "tun": "Platz testen",
+            "satz": "Schatten, Schaukel, Ruhe. Ein starker Kandidat."
+          },
+          {
+            "tun": "Platz testen",
+            "satz": "Warme Steine, weiter Blick. Auch nicht schlecht."
+          },
+          {
+            "tun": "Platz testen",
+            "satz": "Unter dir plätschert der Fluss. Hier vergisst man die Zeit."
+          }
+        ],
+        "fehlt": "Lass dir Zeit. Gründliches Nichtstun will gut getestet sein.",
+        "fertig": "Alle drei getestet!",
+        "wahl": {
+          "frage": "Und? Welcher Platz gewinnt?",
+          "antworten": [
+            {
+              "text": "Die Eiche",
+              "reaktion": "Schaukel im Schatten. Gekauft."
+            },
+            {
+              "text": "Der Steinkreis",
+              "reaktion": "Warme Steine und Meerblick. Gekauft."
+            },
+            {
+              "text": "Die Brücke",
+              "reaktion": "Wasser unter den Füßen. Gekauft."
+            }
+          ]
+        },
+        "danke": [
+          "Bester Platztester, den ich kenne.",
+          "Danke dir! Da findest du mich ab jetzt öfter."
+        ],
+        "danach": "Mein neuer Lieblingsplatz wird jeden Tag ein bisschen besser."
       }
     },
     {
@@ -1127,6 +1169,31 @@
           "Danke, mein Lieber. Hier, für dich."
         ],
         "danach": "Der Apfelpunsch ist fertig. Der erste Becher gehört dir und Anna."
+      },
+      "aufgabe": {
+        "frage": "Ich hab eine Idee! Wir machen Zürich heller. Zündest du drei Lichter für mich an?",
+        "ja": "Stark! Die Laterne in der Gasse, die am Uferweg und der Tannenbaum.",
+        "ziele": [
+          {
+            "tun": "Laterne anzünden",
+            "satz": "Die Laterne in der Gasse leuchtet warm."
+          },
+          {
+            "tun": "Laterne anzünden",
+            "satz": "Jetzt glitzert das Licht auf dem See."
+          },
+          {
+            "tun": "Lichter anknipsen",
+            "satz": "Der Tannenbaum funkelt. Valle wird Augen machen."
+          }
+        ],
+        "fehlt": "Noch nicht alle drei? Kein Stress. Ich zähle von hier aus mit.",
+        "fertig": "Alle Lichter brennen!",
+        "danke": [
+          "Schau dir das an! Genau so hab ich mir das vorgestellt.",
+          "Danke, mein Lieber. Zürich leuchtet nur wegen dir."
+        ],
+        "danach": "Die Lichter brennen noch. Ich schau jeden Abend hin."
       }
     }
   ],
@@ -1524,6 +1591,7 @@
       "tun": "Was machst du gerade?",
       "erzaehl": "Erzähl mir was",
       "wunsch": "Kann ich was für dich tun?",
+      "aufgabe": "Was hast du noch vor?",
       "tschuess": "Bis später!"
     },
     "bringen": "Hier, für dich:",
@@ -1556,6 +1624,12 @@
     "geschenk": {
       "titel": "Ein Dankeschön",
       "text": "Ein Herz für eure Freundschaft"
+    },
+    "aufgabe": {
+      "gemerkt": "Gemerkt: Aufgabe für",
+      "zurueck": "Alles geschafft! Zurück zu",
+      "kicker": "Aufgabe geschafft",
+      "text": "Noch ein Herz für eure Freundschaft"
     }
   },
   "kasse": {
@@ -2036,6 +2110,69 @@
     "voll": [
       "Für heute ist genug gespielt. Morgen ist der Hut wieder leer.",
       "Die Leute summen euer Lied noch. Morgen gibt es die Zugabe."
+    ]
+  },
+  "vorfreude": {
+    "winken": "Winken",
+    "orte": [
+      {
+        "id": "berlin",
+        "name": "Berlin",
+        "schild": "Schild lesen",
+        "saetze": [
+          "Auf dem Schild steht in Annas Schrift: „Berlin. Weihnachten bei meiner Mama!“",
+          "Darunter, kleiner: „Hier kommt noch mehr. Versprochen.“"
+        ],
+        "dinge": [
+          {
+            "id": "baum",
+            "tun": "Baum ansehen",
+            "saetze": [
+              "Ein Weihnachtsbaum, schon geschmückt. Bald sitzt ihr davor."
+            ]
+          }
+        ],
+        "leute": [
+          {
+            "id": "mama",
+            "satz": "Annas Mama winkt dir fröhlich zu. An Weihnachten seht ihr euch."
+          },
+          {
+            "id": "paul",
+            "satz": "Paul winkt zurück. Seine Geschichte kommt noch."
+          },
+          {
+            "id": "mo",
+            "satz": "Mo winkt mit beiden Armen. Seine Geschichte kommt noch."
+          }
+        ]
+      },
+      {
+        "id": "frankreich",
+        "name": "Frankreich",
+        "schild": "Schild lesen",
+        "saetze": [
+          "Auf dem Schild steht in Annas Schrift: „Frankreich. Silvester bei deinen Eltern!“",
+          "Darunter, kleiner: „Hier kommt noch mehr. Versprochen.“"
+        ],
+        "dinge": [
+          {
+            "id": "tiny",
+            "tun": "Tiny House ansehen",
+            "saetze": [
+              "Dein Tiny House, mitten im Bau. Jedes Brett von dir.",
+              "Noch ist es nicht fertig. Aber man sieht schon, wie schön es wird."
+            ]
+          },
+          {
+            "id": "lavendel",
+            "tun": "Am Lavendel riechen",
+            "saetze": [
+              "Lavendel. So riecht der Süden."
+            ]
+          }
+        ]
+      }
     ]
   }
 }

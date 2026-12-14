@@ -178,6 +178,9 @@ const lobes: Disc[] = sites.flatMap((s) => (s.q.land ?? DEFAULT_LAND).map(([lx, 
 export const ISLETS = {
   herz: { ...polar(rad(84), 76), r: 7 },
   turm: { ...polar(rad(297), 72), r: 5.6 },
+  /** Vorfreude-Orte: schon zu sehen, die Geschichten kommen noch */
+  berlin: { ...polar(rad(176), 76), r: 8.5 },
+  frankreich: { ...polar(rad(16), 76), r: 8.5 },
 }
 const islets: Disc[] = Object.values(ISLETS)
 /** weiche Vereinigung zweier Abstände */
@@ -465,7 +468,7 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     for (const lz of [8.4, 11.2, 13.6, 16.4, 19.2, 22]) occupied.push({ ...fromSite(s, 0, lz), r: 2.6 })
   }
   // Brücke, Leuchtturm und das Herz auf der kleinen Insel bleiben frei
-  occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 }, { ...TREASURE.chest, r: 1.6 })
+  occupied.push({ x: BRIDGE.x, z: BRIDGE.z, r: 6.5 }, { x: ISLETS.turm.x, z: ISLETS.turm.z, r: 2.6 }, { x: ISLETS.herz.x, z: ISLETS.herz.z, r: 1.6 }, { ...TREASURE.chest, r: 1.6 }, { x: ISLETS.berlin.x, z: ISLETS.berlin.z, r: 10 }, { x: ISLETS.frankreich.x, z: ISLETS.frankreich.z, r: 10 })
   // der Weg auf den Berg und die Kuppe bleiben frei
   for (const b of bergs) {
     occupied.push({ x: b.x, z: b.z, r: BERG_TOP + 1 })

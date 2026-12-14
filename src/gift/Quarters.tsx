@@ -74,7 +74,7 @@ export function lights(kit: Kit, a: P3, b: P3, n: number, sag = 0.45, seed = 0) 
 
 // ---------------------------------------------------------------- einzelne Kulissen
 
-const BUILD: Record<string, (k: Kit) => void> = {
+export const BUILD: Record<string, (k: Kit) => void> = {
   schild: (k) => {
     k.solid.push(C(0.07, 0.09, 1.5, DARKWOOD, [0, 0.75, 0], 7))
   },

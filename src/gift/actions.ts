@@ -14,7 +14,8 @@ import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './p
 import { CAT, petCat } from './animals'
 import { CHEST_SPOTS, MAILBOX, openGiftChest, openMailbox } from './post'
 import { currentWish, wishHit, wishTold } from './wishes'
-import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, pieces, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec, PLAZA_SPOT } from './world'
+import { SPOTS, isleSpot, walkerAt, type PlaceId } from './vorfreude'
+import { BRIDGE, DOOR, DOOR_STAND, ISLETS, OAK, STONE_RING, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, pieces, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec, PLAZA_SPOT } from './world'
 
 /**
  * Alles, was im Spiel „passiert“: ansprechen, anschauen, Haus betreten,
@@ -120,6 +121,30 @@ export function interactables(): Interactable[] {
     const label = id === 'huehner' && !eggReady(s) ? 'Hühner besuchen' : planById.get(id)!.tun
     list.push({ id: 'plan:' + id, label, x: sp.x, z: sp.z, h: sp.h, r: sp.r, stand: sp.stand })
   }
+  // Aufgaben der Freunde: die Ziele, die noch offen sind
+  for (const per of spiel.personen) {
+    if (!per.aufgabe || (s.counts['auf:' + per.id] ?? 0) !== 1) continue
+    TASK_SPOTS[per.id]?.forEach((at, i) => {
+      if (s.counts[`auf:${per.id}:${i}`] || Math.abs(at.x - p.x) > 8 || Math.abs(at.z - p.z) > 8) return
+      list.push({ id: `ziel:${per.id}:${i}`, label: per.aufgabe!.ziele[i].tun, x: at.x, z: at.z, h: 1.6, r: at.r, stand: towards(at, p, at.r + 0.9) })
+    })
+  }
+  // Vorfreude-Orte: Schild lesen, Dinge ansehen, den Leuten winken
+  for (const ort of spiel.vorfreude.orte) {
+    const id = ort.id as PlaceId
+    const c = ISLETS[id]
+    if (!c || Math.abs(c.x - p.x) > 14 || Math.abs(c.z - p.z) > 14) continue
+    for (const d of [{ id: 'schild', tun: ort.schild }, ...(ort.dinge ?? [])]) {
+      const sp = SPOTS[id][d.id]
+      if (!sp) continue
+      const at = isleSpot(id, sp.at[0], sp.at[1])
+      list.push({ id: `vor:${id}:${d.id}`, label: d.tun, x: at.x, z: at.z, h: Math.min(sp.h, 2), r: Math.max(0.5, sp.r), stand: towards(at, p, sp.r + 1.0) })
+    }
+    for (const l of ort.leute ?? []) {
+      const w = walkerAt[l.id]
+      if (w?.shown) list.push({ id: 'wink:' + l.id, label: spiel.vorfreude.winken, x: w.x, z: w.z, h: 2.1, r: 0.55, stand: towards(w, p, 2.2) })
+    }
+  }
   // Straßenmusik am Marktplatz
   if (BUSK && s.done.includes(BUSK.site.id) && Math.abs(BUSK.x - p.x) < 8 && Math.abs(BUSK.z - p.z) < 8) list.push({ id: 'musik', label: spiel.strassenmusik.tun, x: BUSK.x, z: BUSK.z, h: 0.8, r: 0.6, stand: towards(BUSK, p, 1.5) })
   // Briefkasten am Haus und die Truhe, die ab und zu irgendwo steht
@@ -213,6 +238,9 @@ export function interact(id: string) {
   }
   if (id.startsWith('ding:')) return touchThing(id.slice(5))
   if (id === 'musik') return busk()
+  if (id.startsWith('vor:')) return lookAhead(id.split(':')[1] as PlaceId, id.split(':')[2])
+  if (id.startsWith('wink:')) return waveTo(id.slice(5))
+  if (id.startsWith('ziel:')) return visitTarget(id.split(':')[1], Number(id.split(':')[2]))
   if (id === 'truhe') return openChest()
   if (id === 'post') return openMailbox((text) => say([{ wer: 'erzaehler', text }], { x: MAILBOX.x, z: MAILBOX.z, h: 1.3 }))
   if (id === 'gtruhe') return openGiftChest()
@@ -776,6 +804,30 @@ function playGame(kind: GameKind, focus: { x: number; z: number; h: number } | n
   })
 }
 
+/** Vorfreude-Orte: das Schild und die Dinge dort erzählen nur einen kleinen Satz */
+function lookAhead(place: PlaceId, thing: string) {
+  const ort = spiel.vorfreude.orte.find((o) => o.id === place)
+  const sp = SPOTS[place]?.[thing]
+  if (!ort || !sp) return
+  const at = isleSpot(place, sp.at[0], sp.at[1])
+  const lines = thing === 'schild' ? ort.saetze : (ort.dinge?.find((d) => d.id === thing)?.saetze ?? [])
+  if (!lines.length) return
+  const focus = { x: at.x, z: at.z, h: Math.min(sp.h, 2) }
+  // das Schild liest er ganz, bei den Dingen wechselt der Satz
+  if (thing === 'schild') say(lines.map((text) => ({ wer: 'erzaehler', text }) as Page), focus)
+  else say([{ wer: 'erzaehler', text: nextOf(`vor:${place}:${thing}`, lines) }], focus)
+}
+
+/** den Leuten in der Ferne winken: sie winken zurück */
+function waveTo(id: string) {
+  const w = walkerAt[id]
+  const satz = spiel.vorfreude.orte.flatMap((o) => o.leute ?? []).find((l) => l.id === id)?.satz
+  if (!w || !satz) return
+  w.waveUntil = runtime.time + 3.2
+  startAct('freude', 1200, w)
+  window.setTimeout(() => say([{ wer: 'erzaehler', text: satz }], { x: w.x, z: w.z, h: 1.9 }), 600)
+}
+
 /** der Hut am Marktplatz */
 const BUSK = pieces.find((pc) => pc.kind === 'strassenhut')
 
@@ -877,7 +929,10 @@ function talkToPerson(id: string) {
   const what = `${w.anzahl} ${thingName(w.ding, w.anzahl)}`
   const rest = p.gespraeche.slice(1)
   const told = s.counts['gesch:' + id] ?? 0
-  const mood = wish === 2 ? [w.danach, ...p.geht] : p.geht
+  const a = p.aufgabe
+  const task = s.counts['auf:' + id] ?? 0
+  const seen = a ? a.ziele.filter((_, i) => s.counts[`auf:${id}:${i}`]).length : 0
+  const mood = task === 2 && a ? [a.danach, w.danach, ...p.geht] : wish === 2 ? [w.danach, ...p.geht] : p.geht
   const asked = s.counts['geht:' + id] ?? 0
   const choices: Choice[] = [
     { text: f.fragen.geht, reply: says(mood[asked % mood.length], 'lachen'), run: () => count('geht:' + id, asked + 1) },
@@ -902,6 +957,31 @@ function talkToPerson(id: string) {
     choices.push({ text: `${f.bringen} ${what}`, reply: toPages(w.danke.map((text, i) => ({ wer: id, text, gefuehl: i ? 'herz' : 'lachen' }))), run: () => grantWish(id) })
   } else if (wish === 1) {
     choices.push({ text: `${f.fehlt} ${what} (${have}/${w.anzahl})`, reply: says(f.fehltAntwort) })
+  } else if (a && task === 0) {
+    // nach dem Wunsch: eine kleine Aufgabe in der Welt
+    const ask = says(a.frage, 'frage')
+    ask[ask.length - 1].choices = [
+      {
+        text: f.ja,
+        reply: says(a.ja, 'lachen'),
+        run: () => {
+          count('auf:' + id, 1)
+          toast(`${f.aufgabe.gemerkt} ${p.name}`, 'freunde')
+        },
+      },
+      { text: f.nein, reply: says(f.neinAntwort) },
+    ]
+    choices.push({ text: f.fragen.aufgabe, reply: ask })
+  } else if (a && task === 1 && seen < a.ziele.length) {
+    choices.push({ text: `${a.ziele[0].tun} (${seen}/${a.ziele.length})`, reply: says(a.fehlt) })
+  } else if (a && task === 1) {
+    const danke = toPages(a.danke.map((text, i) => ({ wer: id, text, gefuehl: i ? 'herz' : 'lachen' })))
+    let reply = danke
+    if (a.wahl) {
+      reply = says(a.wahl.frage, 'frage')
+      reply[reply.length - 1].choices = a.wahl.antworten.map((w2) => ({ text: w2.text, reply: [...says(w2.reaktion, 'lachen'), ...danke], run: () => grantTask(id) }))
+    }
+    choices.push({ text: a.fertig, reply, run: a.wahl ? undefined : () => grantTask(id) })
   } else {
     choices.push({ text: f.fragen.tschuess, reply: says(nextOf('tschuess', f.tschuessAntwort), 'lachen') })
   }
@@ -935,6 +1015,63 @@ function grantWish(id: string) {
       // ein Dankeschön für die Reisekasse
       earn(8)
       if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: `Wunsch von ${p.name}`, neu: duoAt(after) } })
+    },
+  })
+}
+
+/** wo die Ziele der Aufgaben liegen (in der Reihenfolge von `aufgabe.ziele` in spiel.json) */
+const TASK_SPOTS: Record<string, (Vec & { r: number; act: Act })[]> = {
+  valle: ['laterne', 'laterne', 'tannenbaum'].map((kind, i) => {
+    const pc = pieces.filter((x) => x.site.id === 'zuerich' && x.kind === kind)[kind === 'laterne' ? i : 0]
+    return { x: pc?.x ?? 0, z: pc?.z ?? 0, r: 0.6 + (pc?.r ?? 0), act: 'freude' as Act }
+  }),
+  nick: [
+    { x: OAK.x, z: OAK.z, r: 1.3, act: 'sitzen' },
+    { x: STONE_RING.x, z: STONE_RING.z, r: 0.9, act: 'sitzen' },
+    { x: BRIDGE.x, z: BRIDGE.z, r: 0.2, act: 'schauen' },
+  ],
+}
+
+/** ein Ziel einer Aufgabe: kurzer Satz, Funkeln, und am Ende der Hinweis zurückzugehen */
+function visitTarget(id: string, i: number) {
+  const p = personById.get(id)
+  const z = p?.aufgabe?.ziele[i]
+  const at = TASK_SPOTS[id]?.[i]
+  if (!p || !z || !at) return
+  const s = useGift.getState()
+  if ((s.counts['auf:' + id] ?? 0) !== 1 || s.counts[`auf:${id}:${i}`]) return
+  useGift.setState({ counts: { ...s.counts, [`auf:${id}:${i}`]: 1 } })
+  const n = p.aufgabe!.ziele.filter((_, k) => k === i || s.counts[`auf:${id}:${k}`]).length
+  startAct(at.act, 1500, at)
+  sparkle()
+  runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.6, z: at.z, n: 14 })
+  window.setTimeout(() => {
+    say([{ wer: 'erzaehler', text: z.satz }], { x: at.x, z: at.z, h: 1.8 }, () => toast(n >= p.aufgabe!.ziele.length ? `${spiel.freunde.aufgabe.zurueck} ${p.name}` : `${n} von ${p.aufgabe!.ziele.length}`, 'freunde'))
+  }, 900)
+}
+
+/** Aufgabe geschafft: noch ein Herz für die Freundschaft und ein paar Taler */
+function grantTask(id: string) {
+  const p = personById.get(id)
+  const s = useGift.getState()
+  if (!p?.aufgabe || (s.counts['auf:' + id] ?? 0) !== 1) return
+  const before = levelInfo(s.done.length, s.hearts.length).level
+  const hearts = s.hearts.includes('af:' + id) ? s.hearts : [...s.hearts, 'af:' + id]
+  const after = levelInfo(s.done.length, hearts.length).level
+  useGift.setState({ hearts, heartBump: s.heartBump + 1, counts: { ...s.counts, ['auf:' + id]: 2 } })
+  thanks()
+  const at = runtime.npcs[id]
+  if (at) runtime.fx.push({ kind: 'funkeln', x: at.x, y: 1.4, z: at.z, n: 12 })
+  const f = spiel.freunde.aufgabe
+  showCard({
+    icon: 'freunde',
+    kicker: f.kicker,
+    title: `${p.name} sagt Danke`,
+    text: f.text,
+    onEnd: () => {
+      bump('aufgabe')
+      earn(12)
+      if (after > before) useGift.setState({ reward: { levelUp: spiel.levels[after], text: `Aufgabe von ${p.name}`, neu: duoAt(after) } })
     },
   })
 }

@@ -353,7 +353,7 @@ const LEVEL_AT = [0, 0.06, 0.2, 0.36, 0.55]
 
 /** alle Herzen, die es fest zu holen gibt (Tageswünsche kommen obendrauf) */
 const maxPoints = () =>
-  chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length + spiel.personen.filter((p) => p.wunsch).length + spiel.kasse.plaene.length + spiel.liebespost.briefe.length
+  chapters.length * POINTS_PER_CHAPTER + heartSpots.length + STAMPS.length + allMemories.length + spiel.personen.filter((p) => p.wunsch).length + spiel.personen.filter((p) => p.aufgabe).length + spiel.kasse.plaene.length + spiel.liebespost.briefe.length
 
 export function levelInfo(done: number, hearts: number) {
   const max = maxPoints()

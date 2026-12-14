@@ -446,6 +446,30 @@ export function drawMap(g: CanvasRenderingContext2D, size: number, big: boolean,
       g.fillStyle = C.text
       g.fillText(name, lx, ly + 0.5)
     }
+    // Vorfreude-Orte in der Ferne: kleiner und blasser, weil dort noch nichts zu tun ist
+    for (const o of spiel.vorfreude.orte) {
+      const c = ISLETS[o.id as keyof typeof ISLETS]
+      if (!c) continue
+      g.font = '700 10.5px Nunito, sans-serif'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      const w = g.measureText(o.name).width + 12
+      // im Norden neben die Insel (darunter stehen schon die Namen der Orte), im Süden darüber
+      const north = c.z < 0
+      const lx = Math.min(size - w / 2 - 4, Math.max(w / 2 + 4, X(c) - (north ? w / 2 + 13 : 0)))
+      const ly = Math.min(size - 11, Math.max(11, Y(c) + (north ? 0 : -17)))
+      g.globalAlpha = 0.9
+      g.fillStyle = C.cream
+      g.strokeStyle = '#c9b79a'
+      g.lineWidth = 1.2
+      g.beginPath()
+      g.roundRect(lx - w / 2, ly - 8, w, 16, 8)
+      g.fill()
+      g.stroke()
+      g.fillStyle = C.text
+      g.fillText(o.name, lx, ly + 0.5)
+      g.globalAlpha = 1
+    }
   }
   // er selbst: Pfeil in Blickrichtung
   const p = me
