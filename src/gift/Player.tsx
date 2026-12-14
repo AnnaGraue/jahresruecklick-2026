@@ -10,6 +10,7 @@ import { cancelLine, line } from './fishing'
 import { bump, toast } from './inventory'
 import { plop, splash } from './sounds'
 import { runtime } from './runtime'
+import { wishHand } from './wishes'
 import { spiel } from './story'
 import { busy, isUnlocked, useGift } from './store'
 import { heartSpots, heightAt, isDeep, resolvePosition } from './world'
@@ -122,6 +123,7 @@ export function Player() {
         if (s.hand >= 20) {
           s.hand -= 20
           bump('handmeter', 20)
+          wishHand(20)
         }
       }
       if (runtime.swimming) {

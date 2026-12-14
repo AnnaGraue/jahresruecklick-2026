@@ -1618,5 +1618,157 @@
     "gemuese": "Gemüse",
     "unkraut": "Unkraut rupfen",
     "hier": "Hier pflanzen"
+  },
+  "tageswunsch": {
+    "titel": "Annas Tageswunsch",
+    "frage": "Weißt du, worauf ich heute Lust hätte?",
+    "erfuellt": "Tageswunsch erfüllt",
+    "taler": 6,
+    "wuensche": [
+      {
+        "id": "kuss",
+        "art": "duo",
+        "was": "kuss",
+        "kurz": "Ein Kuss",
+        "wunsch": "Auf einen Kuss von dir.",
+        "danke": "Genau den hab ich gebraucht."
+      },
+      {
+        "id": "umarmen",
+        "art": "duo",
+        "was": "umarmen",
+        "ab": 1,
+        "kurz": "Eine lange Umarmung",
+        "wunsch": "Auf eine richtig lange Umarmung.",
+        "danke": "Mhm. Jetzt ist alles gut."
+      },
+      {
+        "id": "hand",
+        "art": "hand",
+        "kurz": "Ein Spaziergang, Hand in Hand",
+        "wunsch": "Auf einen Spaziergang mit dir. Hand in Hand.",
+        "danke": "So könnte ich ewig mit dir laufen."
+      },
+      {
+        "id": "blume",
+        "art": "gib",
+        "was": "blume",
+        "kurz": "Eine Blume",
+        "wunsch": "Auf eine Blume von dir. Einfach so.",
+        "danke": "Oh, die ist so schön! Danke, Clemi."
+      },
+      {
+        "id": "apfel",
+        "art": "gib",
+        "was": "apfel",
+        "kurz": "Ein Apfel vom Baum",
+        "wunsch": "Auf einen frischen Apfel vom Baum.",
+        "danke": "Mmh, knackig. Den teilen wir uns."
+      },
+      {
+        "id": "kakao",
+        "art": "gib",
+        "was": "kakao",
+        "plan": "kakao",
+        "kurz": "Ein warmer Kakao",
+        "wunsch": "Auf einen warmen Kakao. Machst du mir einen?",
+        "danke": "Kakao von dir schmeckt am besten."
+      },
+      {
+        "id": "fisch",
+        "art": "gib",
+        "was": "fisch",
+        "werkzeug": "angel",
+        "kurz": "Ein selbst gefangener Fisch",
+        "wunsch": "Auf Fisch! Fängst du uns einen?",
+        "danke": "Den hast du für mich gefangen? Ich bin beeindruckt!"
+      },
+      {
+        "id": "tanzen",
+        "art": "duo",
+        "was": "tanzen",
+        "ab": 2,
+        "kurz": "Zusammen tanzen",
+        "wunsch": "Auf Tanzen! Mit dir, jetzt gleich.",
+        "danke": "Mit dir tanzen macht mich so glücklich."
+      },
+      {
+        "id": "sitzen",
+        "art": "duo",
+        "was": "sitzen",
+        "ab": 1,
+        "kurz": "Zusammen hinsetzen",
+        "wunsch": "Mich mit dir hinzusetzen und einfach zu schauen.",
+        "danke": "Einfach nur da sein mit dir. Das mag ich so."
+      },
+      {
+        "id": "selfie",
+        "art": "duo",
+        "was": "selfie",
+        "ab": 3,
+        "kurz": "Ein Selfie von uns",
+        "wunsch": "Auf ein Selfie von uns beiden.",
+        "danke": "Das kommt in unser Album."
+      },
+      {
+        "id": "mit",
+        "art": "mit",
+        "kurz": "Bei ihr mitmachen",
+        "wunsch": "Dass du einfach mitmachst, wenn ich gerade was mache.",
+        "danke": "Zusammen ist alles schöner."
+      }
+    ]
+  },
+  "annaTut": {
+    "gitarre": {
+      "knopf": "Zuhören",
+      "danach": [
+        "Das Lied ist noch nicht fertig. Aber es handelt von dir.",
+        "Ich schreib gerade an einem neuen Lied. Du hörst es als Erster.",
+        "Für dich spiel ich am liebsten."
+      ]
+    },
+    "tanzen": {
+      "knopf": "Mittanzen",
+      "danach": [
+        "Du tanzt einfach mit! Ich lieb das.",
+        "Noch ein Lied? Ich kann nicht aufhören."
+      ]
+    },
+    "yoga": {
+      "knopf": "Mitmachen",
+      "danach": [
+        "Einatmen, ausatmen. Tut gut, oder?",
+        "Du wackelst! Aber süß."
+      ]
+    },
+    "strecken": {
+      "knopf": "Mitmachen",
+      "danach": [
+        "Ah, das tut gut nach dem Laufen.",
+        "Einmal lang machen. So."
+      ]
+    },
+    "trinken": {
+      "knopf": "Mittrinken",
+      "danach": [
+        "Willst du einen Schluck? Ist noch warm.",
+        "Kakao und du. Mehr brauch ich nicht."
+      ]
+    },
+    "sitzen": {
+      "knopf": "Dazusetzen",
+      "danach": [
+        "Schön, dass du dich zu mir setzt.",
+        "Ich hab gerade an uns gedacht."
+      ]
+    },
+    "schauen": {
+      "knopf": "Dazustellen",
+      "danach": [
+        "Schau mal, wie weit man von hier sehen kann.",
+        "Hier könnte ich stundenlang stehen."
+      ]
+    }
   }
 }

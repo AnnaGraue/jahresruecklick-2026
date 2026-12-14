@@ -7,7 +7,7 @@ import spielJson from '../../data/unsere-insel/spiel.json'
  */
 /** 'anna', 'clemens', 'erzaehler' oder die Kennung einer Person aus `spiel.personen` */
 export type Who = string
-export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage' | 'ruf' | 'punkte' | 'hallo'
+export type Emote = 'herz' | 'lachen' | 'rot' | 'note' | 'frage' | 'ruf' | 'punkte' | 'hallo' | 'wunsch'
 export type Frisur = 'dutt' | 'kurz' | 'wuschel' | 'locken' | 'lang' | 'schulterlang'
 
 export interface Look {
@@ -247,9 +247,28 @@ export const spiel = spielJson as unknown as {
   geschenke: { werkzeug: 'giesskanne' | 'angel' | 'schaufel'; text: string }[]
   /** was Anna sagt, wenn er ihr etwas schenkt */
   danke: Record<string, string>
+  /** Annas Wunsch des Tages */
+  tageswunsch: { titel: string; frage: string; erfuellt: string; taler: number; wuensche: DayWish[] }
+  /** was Anna von selbst tut, wenn sie irgendwo stehen bleibt; er kann mitmachen */
+  annaTut: Record<string, { knopf: string; danach: string[] }>
   /** Zettel in den Bäumen */
   zettel: string[]
   flaschenpost: string[]
+}
+
+/** Ein Wunsch von Anna: gib = etwas schenken, duo = etwas zusammen tun, hand = Hand in Hand gehen, mit = bei ihr mitmachen */
+export interface DayWish {
+  id: string
+  art: 'gib' | 'duo' | 'hand' | 'mit'
+  /** welches Ding bzw. welche gemeinsame Aktion */
+  was?: string
+  /** erst ab diesem Level, mit diesem erfüllten Plan oder mit diesem Werkzeug */
+  ab?: number
+  plan?: string
+  werkzeug?: 'giesskanne' | 'angel' | 'schaufel'
+  kurz: string
+  wunsch: string
+  danke: string
 }
 
 export const personById = new Map(spiel.personen.map((p) => [p.id, p]))

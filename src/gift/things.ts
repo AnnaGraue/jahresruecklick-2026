@@ -139,5 +139,8 @@ export const STAMPS: Stamp[] = [
   { id: 'plan1', name: 'Gesagt, getan', text: 'Einen Plan vom Brett erfüllt', icon: 'taler', ok: (s) => c(s, 'plan') >= 1 },
   { id: 'unkraut8', name: 'Unkraut-Schreck', text: 'Achtmal Unkraut gerupft', icon: 'unkraut', ok: (s) => c(s, 'unkraut') >= 8 },
   { id: 'ernte3', name: 'Eigene Ernte', text: 'Dreimal Gemüse geerntet', icon: 'gemuese', ok: (s) => c(s, 'ernte') >= 3 },
+  { id: 'tw1', name: 'Von den Augen abgelesen', text: '{anna} einen Tageswunsch erfüllt', icon: 'herz', ok: (s) => c(s, 'tageswunsch') >= 1 },
+  { id: 'tw5', name: 'Wunscherfüller', text: 'Fünf Tageswünsche erfüllt', icon: 'herz', ok: (s) => c(s, 'tageswunsch') >= 5 },
+  { id: 'mit3', name: 'Immer dabei', text: 'Dreimal bei {anna} mitgemacht', icon: 'note', ok: (s) => c(s, 'mitmachen') >= 3 },
   { id: 'schatz', name: 'Schatzfinder', text: 'Die Truhe am Leuchtturm geöffnet', icon: 'schatz', ok: (s) => c(s, 'schatz') >= 1 },
 ]

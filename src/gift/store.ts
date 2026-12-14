@@ -74,6 +74,8 @@ interface GiftState {
   settings: Settings
   hints: string[]
   daily: { date: string; idx: number }
+  /** Annas Tageswunsch: id = offener Wunsch, n = heute schon erfüllt, next = frühestens dann der nächste, told = sie hat ihn schon gesagt */
+  tw: { date: string; id: string; n: number; next: number; told: boolean; last: string }
   /** Werkzeuge, die er schon bekommen hat */
   tools: ToolId[]
   /** Werkzeug in der Hand */
@@ -106,6 +108,8 @@ interface GiftState {
   plansOpen: boolean
   tradeOpen: boolean
 
+  /** was Anna gerade von selbst tut (nur damit der Knopf „Mitmachen“ gleich erscheint) */
+  annaTut: string | null
   near: string | null
   dialog: Dialog | null
   letter: Chapter | null
@@ -162,7 +166,9 @@ export const useGift = create<GiftState>()(
       hearts: [],
       settings: { sound: true, music: true, autoCam: true, reducedMotion: prefersReducedMotion },
       hints: [],
+      annaTut: null,
       daily: { date: '', idx: -1 },
+      tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' },
       tools: [],
       tool: null,
       bag: {},
@@ -240,7 +246,7 @@ export const useGift = create<GiftState>()(
       markHint: (id) => {
         if (!get().hints.includes(id)) set({ hints: [...get().hints, id] })
       },
-      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
+      reset: () => set({ stage: 'intro', done: [], hearts: [], hints: [], daily: { date: '', idx: -1 }, tw: { date: '', id: '', n: 0, next: 0, told: false, last: '' }, tools: [], tool: null, bag: {}, beds: [], plots: {}, shaken: {}, shells: { date: '', taken: [] }, fish: {}, notes: [], counts: {}, taler: 0, plans: [], weeds: { t: 0, on: [] }, wild: [] }),
     }),
     {
       name: 'unsere-insel',
@@ -254,6 +260,7 @@ export const useGift = create<GiftState>()(
         settings: s.settings,
         hints: s.hints,
         daily: s.daily,
+        tw: s.tw,
         tools: s.tools,
         tool: s.tool,
         bag: s.bag,

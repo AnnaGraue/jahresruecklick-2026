@@ -49,6 +49,7 @@ export function Pad() {
   const fishing = useGift((s) => s.fishing)
   const hintRod = useGift((s) => s.tool === 'angel' && !s.hints.includes('angeln'))
   useGift((s) => s.bag)
+  useGift((s) => s.annaTut)
   useGift((s) => s.plots)
   if (!show) return null
   const item = near ? interactables().find((i) => i.id === near) : null

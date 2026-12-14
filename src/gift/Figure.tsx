@@ -653,7 +653,7 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     } else if (act === 'tanzen' || act === 'kopfstand' || act === 'klatschen') {
       eyes = 'froh'
       mouth = 'grinsen'
-    } else if (act === 'gitarre' && !pose.emote) {
+    } else if (act === 'gitarre' && (!pose.emote || pose.emote === 'wunsch')) {
       mouth = Math.sin(t * 7) > 0 ? 'offen' : 'laecheln'
     } else if (act === 'telefon') {
       eyes = eyes === 'zu' ? 'zu' : 'gross'

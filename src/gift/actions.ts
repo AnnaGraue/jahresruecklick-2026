@@ -11,6 +11,7 @@ import { chapterById, chapters, datumText, memKey, memoriesOf, personById, spiel
 import { DUO, busy, currentChapter, duoAt, foundIn, levelInfo, searchChapter, useGift, type Choice, type DuoId, type Page } from './store'
 import { THINGS, thingName } from './things'
 import { BOARD, CRATE, PLAN_SPOTS, earn, eggReady, planById, usePlan } from './plans'
+import { currentWish, wishHit, wishTold } from './wishes'
 import { DOOR, DOOR_STAND, GARDEN, HOME_EXIT, HOME_SPAWN, TREASURE, beds, blocked, dist, holeSpots, memorySpots, fromSite, plantSpots, plots, resolvePosition, roomOfMemory, roomSpot, siteById, sites, spotByKey, trees, worldState, type Bed, type MemorySpot, type PlantSpot, type Site, type Tree, type Vec } from './world'
 
 /**
@@ -158,6 +159,9 @@ function annaLabel(s = useGift.getState()) {
   if (s.stage === 'brief' && s.call === 'da') return `${spiel.anna.name} hat was für dich`
   const ch = currentChapter(s)
   if (s.stage === 'weg' && ch && runtime.anna.arrived && dist(runtime.anna, siteById.get(ch.id)!.wait) < 2.5) return 'Zuhören'
+  // sie ist gerade mit etwas beschäftigt: er kann mitmachen
+  const tut = runtime.annaDo && !runtime.annaDo.joined ? spiel.annaTut[runtime.annaDo.kind] : null
+  if (tut) return tut.knopf
   return `${spiel.anna.name} ansprechen`
 }
 
@@ -390,8 +394,62 @@ function talkToAnna() {
   }
   // steht noch ein Geschenk aus?
   if (offerToolGift()) return
+  if (runtime.annaDo && !runtime.annaDo.joined && spiel.annaTut[runtime.annaDo.kind]) return joinAnna()
+  // ihr Wunsch für heute: Den sagt sie ihm einmal, danach steht er oben im Menü
+  const w = currentWish()
+  if (w && !s.tw.told) {
+    wishTold()
+    return say(toPages([{ wer: 'anna', text: spiel.tageswunsch.frage, gefuehl: 'frage' }, { wer: 'anna', text: w.wunsch, gefuehl: 'herz' }]), annaFocus(), () => useGift.setState({ duoOpen: true }))
+  }
   pop(1.3)
   useGift.setState({ duoOpen: true })
+}
+
+/** Was er tut, wenn er bei Annas Beschäftigung mitmacht */
+const JOIN: Record<string, Act> = { gitarre: 'wiegen', tanzen: 'tanzen', yoga: 'yoga', strecken: 'strecken', trinken: 'trinken', sitzen: 'sitzen', schauen: 'schauen' }
+
+/** Anna tut gerade etwas von selbst – er macht einfach mit */
+function joinAnna() {
+  const d = runtime.annaDo
+  if (!d) return
+  const kind = d.kind
+  const ms = kind === 'gitarre' ? 7000 : kind === 'strecken' ? 3600 : 5200
+  d.joined = true
+  d.until = performance.now() + ms + 400
+  const a = runtime.anna
+  const side = kind === 'sitzen' || kind === 'schauen' || kind === 'trinken'
+  // daneben sitzen und in dieselbe Richtung schauen – oder ihr zugewandt mitmachen
+  startAct(JOIN[kind] ?? 'freude', ms, side ? { x: runtime.player.x + Math.sin(a.yaw) * 6, z: runtime.player.z + Math.cos(a.yaw) * 6 } : a)
+  if (side) {
+    // er rückt neben sie (auf die Seite, von der er kommt)
+    const px = Math.cos(a.yaw)
+    const pz = -Math.sin(a.yaw)
+    const sgn = (runtime.player.x - a.x) * px + (runtime.player.z - a.z) * pz >= 0 ? 1 : -1
+    const to = { x: a.x + px * sgn * 0.95, z: a.z + pz * sgn * 0.95 }
+    const safe = { ...to }
+    resolvePosition(safe, 0.3, (id) => useGift.getState().done.includes(id))
+    if (dist(safe, to) < 0.25) {
+      const from = { x: runtime.player.x, z: runtime.player.z }
+      const t0 = performance.now()
+      const glide = () => {
+        const k = Math.min(1, (performance.now() - t0) / 420)
+        const e = k * k * (3 - 2 * k)
+        runtime.player.x = from.x + (to.x - from.x) * e
+        runtime.player.z = from.z + (to.z - from.z) * e
+        if (k < 1) requestAnimationFrame(glide)
+      }
+      glide()
+    }
+  }
+  chime([523.3, 659.3, 784], 0.1, 0.07)
+  if (kind === 'tanzen') for (let i = 0; i < 4; i++) window.setTimeout(() => runtime.fx.push({ kind: 'funkeln', x: a.x, y: 2.2, z: a.z, n: 4 }), 500 + i * 1100)
+  window.setTimeout(() => {
+    if (runtime.annaDo === d) runtime.annaDo = null
+    if (busy()) return
+    const w = wishHit('mit')
+    const lines = spiel.annaTut[kind].danach
+    say(annaSays(w ? w.danke : nextOf('tut:' + kind, lines), kind === 'gitarre' ? 'note' : 'herz'), annaFocus(), () => bump('mitmachen'))
+  }, ms)
 }
 
 /** Anna gibt ihm den Brief zur nächsten Station */
@@ -490,9 +548,15 @@ function both(er: Act, sie: Act, ms: number) {
 }
 const between = () => ({ x: (runtime.anna.x + runtime.player.x) / 2, z: (runtime.anna.z + runtime.player.z) / 2 })
 /** danach sagt Anna etwas dazu, die Kamera ganz nah */
-const afterDuo = (text: string, gefuehl: Line['gefuehl'], counter: string) => {
+const afterDuo = (text: string, gefuehl: Line['gefuehl'], counter: string, id: DuoId) => {
   bump(counter)
-  film(annaSays(text, gefuehl), annaFocus(), { anna: false })
+  const w = wishHit('duo', id)
+  film(annaSays(w ? w.danke : text, w ? 'herz' : gefuehl), annaFocus(), { anna: false })
+}
+/** nach einer Szene zu zweit: War das ihr Wunsch, bedankt sie sich noch */
+const wishAfter = (id: DuoId) => {
+  const w = wishHit('duo', id)
+  if (w) window.setTimeout(() => !busy() && say(annaSays(w.danke, 'herz'), annaFocus()), 500)
 }
 
 /** Auswahl „Zusammen“: was die beiden miteinander tun */
@@ -516,7 +580,10 @@ export function together(id: DuoId) {
   }
   if (id === 'sitzen') {
     useGift.setState({ duoOpen: false })
-    return viewScene(spiel.zusammen.sitzen, () => bump('sitzen'))
+    return viewScene(spiel.zusammen.sitzen, () => {
+      bump('sitzen')
+      wishAfter('sitzen')
+    })
   }
   if (id === 'selfie') {
     useGift.setState({ duoOpen: false })
@@ -536,7 +603,10 @@ export function together(id: DuoId) {
         view = y
       }
     }
-    return film(toPages([{ wer: 'anna', text: nextOf('selfie', spiel.zusammen.selfie), gefuehl: 'lachen', er: 'freude' }]), { ...at, h: 1.6 }, { anna: true, view, selfie: true }, () => bump('selfie'))
+    return film(toPages([{ wer: 'anna', text: nextOf('selfie', spiel.zusammen.selfie), gefuehl: 'lachen', er: 'freude' }]), { ...at, h: 1.6 }, { anna: true, view, selfie: true }, () => {
+      bump('selfie')
+      wishAfter('selfie')
+    })
   }
   if (id === 'kuss')
     return duoStart(id, 1.4, (done) => {
@@ -548,7 +618,7 @@ export function together(id: DuoId) {
       }, 450)
       window.setTimeout(() => {
         done()
-        afterDuo(nextOf('kuss', spiel.zusammen.kuss), 'rot', 'kuss')
+        afterDuo(nextOf('kuss', spiel.zusammen.kuss), 'rot', 'kuss', 'kuss')
       }, 1600)
     })
   if (id === 'umarmen')
@@ -557,7 +627,7 @@ export function together(id: DuoId) {
       chime([523.3, 659.3, 784], 0.14, 0.08)
       window.setTimeout(() => {
         done()
-        afterDuo(nextOf('umarmen', spiel.zusammen.umarmen), 'herz', 'umarmen')
+        afterDuo(nextOf('umarmen', spiel.zusammen.umarmen), 'herz', 'umarmen', 'umarmen')
       }, 2400)
     })
   if (id === 'tanzen')
@@ -569,7 +639,7 @@ export function together(id: DuoId) {
       for (let i = 0; i < 4; i++) window.setTimeout(() => runtime.fx.push({ kind: 'funkeln', x: at.x, y: 2.2, z: at.z, n: 5 }), 400 + i * 1000)
       window.setTimeout(() => {
         done()
-        afterDuo(nextOf('tanzen', spiel.zusammen.tanzen), 'note', 'duotanz')
+        afterDuo(nextOf('tanzen', spiel.zusammen.tanzen), 'note', 'duotanz', 'tanzen')
       }, 4500)
     })
   if (id === 'kopfstand')
@@ -582,7 +652,7 @@ export function together(id: DuoId) {
       window.setTimeout(
         () => {
           done()
-          afterDuo(nextOf('kopfstand', spiel.zusammen.kopfstand), 'lachen', 'kopfstand')
+          afterDuo(nextOf('kopfstand', spiel.zusammen.kopfstand), 'lachen', 'kopfstand', 'kopfstand')
         },
         too ? 6000 : 3300,
       )
@@ -1172,7 +1242,8 @@ export function giveToAnna(item: string) {
   addItem(item, -1, true)
   startAct('geben', 1200, runtime.anna)
   const key = item.startsWith('fisch:') ? 'fisch' : item
-  const text = spiel.danke[key] ?? spiel.danke.sonst
+  const w = wishHit('gib', key)
+  const text = w ? w.danke : (spiel.danke[key] ?? spiel.danke.sonst)
   window.setTimeout(() => {
     chime([659.3, 880, 1318.5], 0.1, 0.1)
     say(toPages([{ wer: 'anna', text, gefuehl: item === 'stiefel' ? 'lachen' : 'herz' }]), annaFocus(), () => bump('schenken'))

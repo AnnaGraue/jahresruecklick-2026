@@ -57,6 +57,10 @@ export const runtime = {
   annaPlace: null as { x: number; z: number } | null,
   /** was Anna gerade tut (gemeinsame Aktion) */
   annaAct: null as { kind: Act; until: number } | null,
+  /** was Anna gerade von selbst tut (Gitarre, tanzen, aufs Wasser schauen …); er kann mitmachen */
+  annaDo: null as { kind: Act; until: number; joined?: boolean } | null,
+  /** Annas offener Tageswunsch (Kennung) – für die Gedankenblase */
+  wish: null as string | null,
   /** gemeinsame Aktion: Anna kommt auf `dist` Meter heran, dann geht es los */
   duo: null as { dist: number; since: number; arrived: boolean; onArrive: () => void } | null,
   /** die beiden gehen Hand in Hand */

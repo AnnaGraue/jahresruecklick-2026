@@ -5,6 +5,7 @@ import { chapters, datumText, memoriesOf, allMemories, spiel } from '../story'
 import { DUO, currentChapter, foundIn, levelInfo, levelSteps, useGift } from '../store'
 import { STAMPS } from '../things'
 import { heartSpots } from '../world'
+import { currentWish } from '../wishes'
 import { HeartIcon } from './Hud'
 import { Icon } from './Icons'
 import { FriendsList } from './Friends'
@@ -17,12 +18,14 @@ export function TogetherSheet() {
   const hearts = useGift((s) => s.hearts.length)
   // in der freien Zeit: Hier holt er sich die nächste Mission
   const mission = useGift((s) => s.stage === 'brief' && !!currentChapter(s))
+  const wishId = useGift((s) => s.tw.id)
   const fresh = useRef(0)
   useEffect(() => {
     if (open) fresh.current = performance.now()
   }, [open])
   if (!open) return null
   const lv = levelInfo(done, hearts).level
+  const wish = wishId ? currentWish() : null
   const close = () => {
     pop(0.9)
     useGift.setState({ duoOpen: false })
@@ -42,6 +45,15 @@ export function TogetherSheet() {
             </span>
             <i aria-hidden>›</i>
           </button>
+        )}
+        {wish && (
+          <div className="duo-wish">
+            <Icon id="herz" size={30} />
+            <span>
+              <small>{spiel.tageswunsch.titel}</small>
+              <b>{wish.kurz}</b>
+            </span>
+          </div>
         )}
         <div className="duo-grid">
           {DUO.map((d, i) => {

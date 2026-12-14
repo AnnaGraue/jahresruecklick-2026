@@ -31,19 +31,54 @@ export function emoteTexture(kind: string) {
   g.fillStyle = '#fff8e4'
   g.strokeStyle = 'rgba(107,84,52,0.25)'
   g.lineWidth = 4
-  g.beginPath()
-  g.arc(64, 58, 50, 0, Math.PI * 2)
-  g.fill()
-  g.stroke()
-  g.beginPath()
-  g.moveTo(50, 102)
-  g.lineTo(64, 124)
-  g.lineTo(78, 102)
-  g.closePath()
-  g.fill()
+  if (kind === 'wunsch') {
+    // Gedankenwolke: sie wünscht sich etwas
+    const puffs: [number, number, number][] = [[40, 56, 26], [64, 40, 30], [90, 54, 26], [78, 70, 26], [50, 72, 24]]
+    g.beginPath()
+    for (const [x, y, r] of puffs) {
+      g.moveTo(x + r, y)
+      g.arc(x, y, r, 0, Math.PI * 2)
+    }
+    g.stroke()
+    g.fill()
+    for (const [x, y, r] of [[46, 104, 8], [36, 119, 5]]) {
+      g.beginPath()
+      g.arc(x, y, r, 0, Math.PI * 2)
+      g.fill()
+      g.stroke()
+    }
+  } else {
+    g.beginPath()
+    g.arc(64, 58, 50, 0, Math.PI * 2)
+    g.fill()
+    g.stroke()
+    g.beginPath()
+    g.moveTo(50, 102)
+    g.lineTo(64, 124)
+    g.lineTo(78, 102)
+    g.closePath()
+    g.fill()
+  }
   g.lineCap = 'round'
   g.lineJoin = 'round'
-  if (kind === 'herz') {
+  if (kind === 'wunsch') {
+    // kleines Herz mit Stern: ein Wunsch
+    g.fillStyle = '#ff4f6d'
+    g.save()
+    g.translate(64, 57)
+    g.scale(0.62, 0.62)
+    g.translate(-64, -57)
+    g.beginPath()
+    g.moveTo(64, 88)
+    g.bezierCurveTo(52, 76, 30, 62, 30, 46)
+    g.bezierCurveTo(30, 32, 42, 26, 52, 26)
+    g.bezierCurveTo(58, 26, 62, 30, 64, 36)
+    g.bezierCurveTo(66, 30, 70, 26, 76, 26)
+    g.bezierCurveTo(86, 26, 98, 32, 98, 46)
+    g.bezierCurveTo(98, 62, 76, 76, 64, 88)
+    g.fill()
+    g.restore()
+  } else if (kind === 'herz') {
     g.fillStyle = '#ff4f6d'
     g.beginPath()
     g.moveTo(64, 88)

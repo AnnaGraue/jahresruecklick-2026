@@ -4,10 +4,12 @@ import * as THREE from 'three'
 import { chime } from '../audio/sound'
 import { G } from './config'
 import { Figure, makePose } from './Figure'
+import type { Act } from './Figure'
 import { angleDamp } from './Player'
 import { runtime } from './runtime'
 import { spiel } from './story'
 import { currentChapter, isUnlocked, searchChapter, useGift } from './store'
+import { syncWish } from './wishes'
 import { DOCK_MEET, PLAZA_SPOT, coastR, dist, heightAt, inlandD, landSd, memorySpots, polar, resolvePosition, route, siteById, sites, TAU, type Vec } from './world'
 
 const SPEED = 4.4
@@ -48,6 +50,17 @@ function quarterSpot(id: string): Vec {
   return { x: base.x + Math.sin(a) * 1.9, z: base.z + Math.cos(a) * 1.9 }
 }
 
+/** Was sie tut, wenn sie irgendwo stehen bleibt: am Wasser eher still, sonst alles Mögliche */
+const AT_WATER: Act[] = ['sitzen', 'schauen', 'gitarre', 'sitzen', 'trinken']
+const ANYWHERE: Act[] = ['gitarre', 'tanzen', 'yoga', 'strecken', 'trinken', 'gitarre', 'tanzen', 'schauen']
+/** was sie beim Gitarrespielen zupft (leise, nur in der Nähe zu hören) */
+const CHORDS = [
+  [261.6, 329.6, 392, 523.3],
+  [220, 261.6, 329.6, 440],
+  [174.6, 220, 261.6, 349.2],
+  [196, 246.9, 293.7, 392],
+]
+
 /** Handlungen, bei denen die beiden ganz nah beieinander stehen */
 /** Abstand von Mitte zu Mitte: die großen Köpfe sollen sich berühren, aber nicht ineinander stecken */
 export const CLOSE: Record<string, number> = { kuss: 1.4, umarmen: 1.16 }
@@ -60,7 +73,7 @@ export const CLOSE: Record<string, number> = { kuss: 1.4, umarmen: 1.16 }
  */
 export function Anna() {
   const pose = useMemo(makePose, [])
-  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false, indoor: null as Vec | null, close: 0, stuck: 0 })
+  const st = useRef({ pageKey: '', pageAt: 0, init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], goalKey: '', pause: 2, waveUntil: 0, wasNear: false, indoor: null as Vec | null, close: 0, stuck: 0, jog: false, hadPath: false, lastDo: '' as string, strum: 0, bar: 0, wishAt: 0 })
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -96,6 +109,21 @@ export function Anna() {
     const hand = island && runtime.handInHand
     const inDialog = !!game.dialog || !!game.unlock || !!game.photos || !!game.reward || game.duoOpen || !!game.card
 
+    // einmal alle paar Sekunden nachsehen, ob sie sich heute etwas wünscht
+    if (t > s.wishAt) {
+      s.wishAt = t + 3
+      syncWish()
+    }
+    // ihre eigene Beschäftigung endet von selbst – oder wenn etwas Wichtigeres ansteht
+    let doing = runtime.annaDo
+    if (doing && (now > doing.until || duo || hand || film || !island || game.stage === 'intro' || game.stage === 'weg' || (game.stage === 'brief' && game.call) || (inDialog && !doing.joined))) {
+      runtime.annaDo = doing = null
+      s.pause = Math.max(s.pause, 2.5)
+    }
+
+    const tut = doing && !doing.joined ? doing.kind : null
+    if (tut !== game.annaTut) useGift.setState({ annaTut: tut })
+
     // ---------------------------------------------------- Ziel wählen
     let goal: Vec | null = null
     let goalKey = ''
@@ -121,11 +149,24 @@ export function Anna() {
     if ((game.stage === 'frei' || search || (game.stage === 'brief' && !call)) && !inDialog && !duo && !hand && island) {
       // bummeln: am Ziel eine Weile bleiben, dann weiter
       if (!s.path.length) {
-        s.pause -= dt
-        if (s.pause <= 0 && playerDist > 4) {
+        // gerade angekommen: oft fällt ihr dort etwas ein, das sie tun möchte
+        if (s.hadPath && !doing && s.goalKey.startsWith('bummel') && Math.random() < (search ? 0.4 : 0.7)) {
+          const water = landSd(s.x, s.z) > G.walk - 3
+          const list = (water ? AT_WATER : ANYWHERE).filter((k) => k !== s.lastDo)
+          const kind = list[Math.floor(Math.random() * list.length)]
+          s.lastDo = kind
+          const secs = kind === 'gitarre' ? 24 : kind === 'strecken' ? 9 : 16
+          runtime.annaDo = doing = { kind, until: now + (secs + Math.random() * 6) * 1000 }
+          s.bar = 0
+          s.strum = 0
+        }
+        if (!doing) s.pause -= dt
+        if (s.pause <= 0 && !doing && playerDist > 4) {
           goal = search ? quarterSpot(search.id) : wanderSpot()
           goalKey = 'bummel' + t.toFixed(1)
           s.pause = search ? 3.5 + Math.random() * 4 : 5 + Math.random() * 6
+          // manchmal joggt sie ihre Runde
+          s.jog = !search && Math.random() < 0.25
         }
       }
     }
@@ -163,8 +204,9 @@ export function Anna() {
 
     // ---------------------------------------------------- laufen
     // Kommt er nah, bleibt sie stehen – außer sie geht gerade voraus
-    const top = call ? 6.6 : SPEED
+    const top = call ? 6.6 : s.jog && s.goalKey.startsWith('bummel') ? 6.2 : SPEED
     const stopForHim = playerDist < (call ? 2.7 : 3.4) && !leading
+    s.hadPath = s.path.length > 0
     let speedTarget = 0
     let desiredYaw = s.yaw
     let free = true
@@ -230,6 +272,9 @@ export function Anna() {
     } else if (film && page && page.wer !== 'anna' && page.wer !== 'clemens' && dist(film.spot, here) > 0.6) {
       // jemand anderes spricht oder es wird erzählt: sie schaut hin
       desiredYaw = Math.atan2(film.spot.x - s.x, film.spot.z - s.z)
+    } else if (doing && !inDialog) {
+      // sie bleibt bei ihrer Sache; am Wasser schaut sie hinaus
+      if (landSd(s.x, s.z) > G.walk - 3) desiredYaw = Math.atan2(s.x, s.z)
     } else if (speedTarget === 0 && (inDialog || playerDist < 7)) {
       desiredYaw = Math.atan2(runtime.player.x - s.x, runtime.player.z - s.z)
     } else if (speedTarget === 0 && arrived && landSd(s.x, s.z) > G.walk - 3) {
@@ -249,7 +294,7 @@ export function Anna() {
 
     // ---------------------------------------------------- winken, wenn er kommt
     const near = playerDist < 8
-    if (near && !s.wasNear && s.speed < 0.5 && !inDialog) s.waveUntil = t + 1.6
+    if (near && !s.wasNear && s.speed < 0.5 && !inDialog && !doing) s.waveUntil = t + 1.6
     s.wasNear = near
     // am Missionsziel winkt sie immer wieder, bis er da ist
     if (leading && arrived && playerDist > 3.5 && playerDist < 22 && t > s.waveUntil + 2.2) s.waveUntil = t + 1.4
@@ -262,7 +307,15 @@ export function Anna() {
 
     // was sie gerade tut: aus der Szene (Seite der Sprechblase) oder aus der gemeinsamen Aktion
     if (runtime.annaAct && now > runtime.annaAct.until) runtime.annaAct = null
-    const act = page?.sie ?? runtime.annaAct?.kind ?? (hand ? 'hand' : null)
+    const act = page?.sie ?? runtime.annaAct?.kind ?? (hand ? 'hand' : s.speed < 0.3 ? (doing?.kind ?? null) : null)
+    // Gitarre: leise gezupfte Akkorde, nur zu hören, wenn er in der Nähe ist
+    if (act === 'gitarre' && doing && playerDist < 13 && !inDialog) {
+      s.strum -= dt
+      if (s.strum <= 0) {
+        s.strum = 1.92
+        chime(CHORDS[s.bar++ % CHORDS.length], 0.24, 0.05 * (1 - playerDist / 16), 'triangle')
+      }
+    }
     // Kuss und Umarmung in einer Szene: sie rückt ganz nah an ihn heran
     const closeTo = page?.sie && page.sie === page.er ? CLOSE[page.sie] : undefined
     s.close = THREE.MathUtils.damp(s.close, closeTo ? 1 : 0, 7, dt)
@@ -306,9 +359,9 @@ export function Anna() {
       s.pageAt = now
     }
     const mine = !!page && page.wer === 'anna' && (!!film || (!!runtime.focus && dist(runtime.focus, here) < 1))
-    pose.emote = mine ? (page.gefuehl ?? null) : call && !inDialog && playerDist < 16 ? 'ruf' : null
+    pose.emote = mine ? (page.gefuehl ?? null) : call && !inDialog && playerDist < 16 ? 'ruf' : runtime.wish && !inDialog && !film && !duo && island && playerDist < 16 && game.stage !== 'weg' ? 'wunsch' : null
     pose.talk = mine && now - s.pageAt < page.text.length * 25 + 200
-    pose.lookAt = film && film.view !== null ? null : playerDist < 9 || inRoom ? runtime.player : null
+    pose.lookAt = film && film.view !== null ? null : (playerDist < 9 && !(doing && !doing.joined)) || inRoom ? runtime.player : null
   })
 
   return <Figure look={spiel.anna.look} pose={pose} />
