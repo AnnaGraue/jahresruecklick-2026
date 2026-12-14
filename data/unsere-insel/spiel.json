@@ -48,18 +48,18 @@
     }
   },
   "levels": [
-    "Gematcht",
-    "Verknallt",
+    "Herzklopfen",
+    "Total verknallt",
     "Verliebt",
-    "Angekommen",
-    "Wir zwei"
+    "Große Liebe",
+    "Angekommen"
   ],
   "levelTexte": [
     "Zum Glück hast du Ja gesagt.",
     "Schmetterlinge. Überall.",
     "Ich mag dich. Sehr sogar.",
-    "Bei dir bin ich daheim.",
-    "Du und ich. Das sind wir."
+    "Du und ich. Das sind wir.",
+    "Bei dir bin ich daheim."
   ],
   "herzen": {
     "titel": "So sammelst du Herzen",
@@ -82,6 +82,11 @@
       {
         "icon": "stempel",
         "text": "Einen Stempel verdienen",
+        "plus": 1
+      },
+      {
+        "icon": "geschenk",
+        "text": "Freunden einen Wunsch erfüllen",
         "plus": 1
       }
     ]

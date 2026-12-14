@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { applyCurve } from '../materials/curve'
 import { softGradient, toon } from '../materials/toon'
-import { facePatch, faceSet, type EyeState, type MouthState } from './face'
+import { faceCombo, facePatch, faceSet, type EyeState, type MouthState } from './face'
 import { ball, box, fuse, lathe, place, ring, tint, tube, withDetail, type Geo } from './geo'
 import { hairGeometry } from './hair'
 import { emoteTexture } from './shapes'
@@ -313,8 +313,8 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
         head: buildHead(look),
         hair: hairGeometry(look.frisur, R, look.haare, lite),
         face: facePatch(R * 1.004, lite ? 18 : 32, lite ? 12 : 22),
-        face2: facePatch(R * 1.008, lite ? 18 : 32, lite ? 12 : 22),
-        face3: facePatch(R * 1.012, lite ? 18 : 32, lite ? 12 : 22),
+        face2: lite ? null : facePatch(R * 1.008, 32, 22),
+        face3: lite ? null : facePatch(R * 1.012, 32, 22),
         torso: buildTorso(look),
         armL: buildArm(look, -1),
         armR: buildArm(look, 1),
@@ -326,7 +326,8 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
   const shadow = !lite
   const wide = look.breite ?? 1
   const mats = useMemo(() => {
-    const faces = faceSet(look)
+    // Freunde im Hintergrund: das ganze Gesicht auf einer Textur (ein Netz statt drei)
+    const faces = lite ? null : faceSet(look)
     const layer = (map: THREE.Texture, order: number) => {
       const m = applyCurve(new THREE.MeshToonMaterial({ map, transparent: true, depthWrite: false, gradientMap: softGradient() }))
       m.polygonOffset = true
@@ -338,12 +339,12 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
       faces,
       solid: toon('#ffffff', { vertexColors: true, soft: true }),
       hair: toon('#ffffff', { vertexColors: true, soft: true, side: THREE.DoubleSide }),
-      base: layer(faces.base, 1),
-      eyes: layer(faces.eyes.offen, 2),
-      mouth: layer(faces.mouth.laecheln, 3),
+      base: layer(faces ? faces.base : faceCombo(look, 'offen', 'laecheln'), 1),
+      eyes: faces ? layer(faces.eyes.offen, 2) : null,
+      mouth: faces ? layer(faces.mouth.laecheln, 3) : null,
       scarf: look.schal ? toon('#ffffff', { map: scarfTexture(look.schal), soft: true }) : null,
     }
-  }, [look])
+  }, [look, lite])
 
   useFrame(({ clock, camera }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
@@ -659,13 +660,21 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
     }
     if (pose.wave && !pose.emote) mouth = 'offen'
     if (pose.talk) mouth = Math.sin(t * 19) > -0.1 ? 'offen' : mouth === 'grinsen' ? 'grinsen' : 'laecheln'
-    if (eyes !== s.eyes) {
-      s.eyes = eyes
-      mats.eyes.map = mats.faces.eyes[eyes]
-    }
-    if (mouth !== s.mouth) {
-      s.mouth = mouth
-      mats.mouth.map = mats.faces.mouth[mouth]
+    if (!mats.faces) {
+      if (eyes !== s.eyes || mouth !== s.mouth) {
+        s.eyes = eyes
+        s.mouth = mouth
+        mats.base.map = faceCombo(look, eyes, mouth)
+      }
+    } else {
+      if (eyes !== s.eyes) {
+        s.eyes = eyes
+        mats.eyes!.map = mats.faces.eyes[eyes]
+      }
+      if (mouth !== s.mouth) {
+        s.mouth = mouth
+        mats.mouth!.map = mats.faces.mouth[mouth]
+      }
     }
 
     const stepIdx = Math.floor(s.phase / Math.PI)
@@ -705,8 +714,8 @@ export function Figure({ look, pose, onStep, lite = false }: { look: Look; pose:
               <mesh geometry={geo.head} material={mats.solid} castShadow={shadow} />
               <mesh geometry={geo.hair} material={mats.hair} />
               <mesh geometry={geo.face} material={mats.base} renderOrder={1} />
-              <mesh geometry={geo.face2} material={mats.eyes} renderOrder={2} />
-              <mesh geometry={geo.face3} material={mats.mouth} renderOrder={3} />
+              {geo.face2 && mats.eyes && <mesh geometry={geo.face2} material={mats.eyes} renderOrder={2} />}
+              {geo.face3 && mats.mouth && <mesh geometry={geo.face3} material={mats.mouth} renderOrder={3} />}
             </group>
           </group>
           <group ref={armL} position={[-0.3 * wide, SHOULDER, 0]}>

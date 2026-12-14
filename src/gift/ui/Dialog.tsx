@@ -20,6 +20,7 @@ export function DialogBubble() {
   const dialog = useGift((s) => s.dialog)
   const advance = useGift((s) => s.advance)
   const choose = useGift((s) => s.choose)
+  const film = useGift((s) => s.film)
   const page = dialog?.pages[dialog.index]
   const [shown, setShown] = useState(0)
   const bubble = useRef<HTMLDivElement>(null)
@@ -67,7 +68,7 @@ export function DialogBubble() {
     advance()
   }
   return (
-    <div className="dialog-layer g-dialog" onPointerUp={onTap} role="dialog" aria-live="polite">
+    <div className={`dialog-layer g-dialog ${film ? 'in-film' : ''}`} onPointerUp={onTap} role="dialog" aria-live="polite">
       {page.choices && complete && (
         <div className="choices">
           {page.choices.map((c, i) => (

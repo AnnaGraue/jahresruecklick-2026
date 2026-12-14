@@ -200,7 +200,10 @@ function Resident({ person, index, early }: { person: Person; index: number; ear
       for (const [id, n] of Object.entries(runtime.npcs)) {
         if (id !== person.id && n.shown && (game.counts['rede:' + id] ?? 0) === 0 && Math.hypot(n.x - runtime.player.x, n.z - runtime.player.z) < playerDist) fresh = false
       }
-    if (playerDist > 17) chatEmote = null
+    // in Filmszenen und bei Kuss, Tanz & Co. bleiben die Bläschen der Freunde weg
+    const quiet = !!runtime.film || !!runtime.duo
+    if (playerDist > 17 || quiet) chatEmote = null
+    if (quiet) fresh = false
     pose.emote = mine ? (page.gefuehl ?? null) : chatEmote ?? (fresh && !inDialog ? 'hallo' : busyNow && routine.akt === 'tanzen' && Math.floor(t / 2.4) % 2 === 0 ? 'note' : null)
     pose.talk = (mine && now - s.pageAt < page.text.length * 25 + 200) || chatTalk
     pose.lookAt = playerDist < 8 ? runtime.player : partner

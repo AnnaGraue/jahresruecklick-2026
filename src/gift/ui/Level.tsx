@@ -88,11 +88,15 @@ const ART: ReactNode[] = [
   </g>,
 ]
 
+/** welches Bild zu welchem Level gehört: Große Liebe = zwei Herzen, Angekommen = Häuschen */
+const ART_OF = [0, 1, 2, 4, 3]
+
 /** rundes Abzeichen eines Levels; `locked` = noch nicht erreicht (blass, mit Schloss) */
 export function LevelEmblem({ level, size = 40, locked = false }: { level: number; size?: number; locked?: boolean }) {
   const i = Math.max(0, Math.min(ART.length - 1, level))
   const [light, base, deep] = LEVEL_COLORS[i]
   const id = 'lvg' + i
+  const art = ART[ART_OF[i] ?? i]
   return (
     <svg className={`emblem ${locked ? 'locked' : ''}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <defs>
@@ -107,7 +111,7 @@ export function LevelEmblem({ level, size = 40, locked = false }: { level: numbe
       <circle cx="32" cy="33.5" r="30" fill={deep} opacity="0.35" />
       <circle cx="32" cy="32" r="30" fill="#fff" />
       <circle cx="32" cy="32" r="26.5" fill={`url(#${id})`} />
-      <g clipPath={`url(#${id}c)`}>{ART[i]}</g>
+      <g clipPath={`url(#${id}c)`}>{art}</g>
       <circle cx="32" cy="32" r="26.5" fill="none" stroke={deep} strokeWidth="1.2" opacity="0.35" />
       {locked && (
         <g transform="translate(46 46)">

@@ -37,8 +37,21 @@ function canvas(): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [c, g]
 }
 
+/** Kantenlänge der fertigen Textur; gezeichnet wird immer auf SIZE und dann verkleinert */
+let OUT = SIZE
+
 function finish(c: HTMLCanvasElement) {
-  const t = new THREE.CanvasTexture(c)
+  let src = c
+  if (OUT !== SIZE) {
+    src = document.createElement('canvas')
+    src.width = src.height = OUT
+    const g = src.getContext('2d')!
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(c, 0, 0, OUT, OUT)
+    // die große Zeichenfläche gleich freigeben (Handys haben wenig Canvas-Speicher)
+    c.width = c.height = 0
+  }
+  const t = new THREE.CanvasTexture(src)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 4
   return t
@@ -364,18 +377,44 @@ function drawMouth(look: Look, state: MouthState) {
 
 const sets = new Map<string, FaceSet>()
 
-export function faceSet(look: Look): FaceSet {
-  const key = JSON.stringify(look)
+/** Gesichts-Lagen einer Figur. `size`: Kantenlänge der Texturen (Hauptfiguren 768, Freunde 512). */
+export function faceSet(look: Look, size = 768): FaceSet {
+  const key = size + JSON.stringify(look)
   let s = sets.get(key)
   if (!s) {
+    OUT = size
     s = {
       base: drawBase(look),
       eyes: { offen: drawEyes(look, 'offen'), zu: drawEyes(look, 'zu'), froh: drawEyes(look, 'froh'), gross: drawEyes(look, 'gross') },
       mouth: { laecheln: drawMouth(look, 'laecheln'), offen: drawMouth(look, 'offen'), oh: drawMouth(look, 'oh'), grinsen: drawMouth(look, 'grinsen') },
     }
+    OUT = SIZE
     sets.set(key, s)
   }
   return s
+}
+
+const combos = new Map<string, THREE.CanvasTexture>()
+
+/**
+ * Ein fertiges Gesicht aus allen drei Lagen auf einer Textur – für Figuren im Hintergrund:
+ * ein Netz statt drei. Entsteht erst, wenn der Ausdruck gebraucht wird.
+ */
+export function faceCombo(look: Look, eyes: EyeState, mouth: MouthState, size = 512) {
+  const key = size + eyes + mouth + JSON.stringify(look)
+  let t = combos.get(key)
+  if (!t) {
+    const set = faceSet(look, size)
+    const c = document.createElement('canvas')
+    c.width = c.height = size
+    const g = c.getContext('2d')!
+    for (const layer of [set.base, set.eyes[eyes], set.mouth[mouth]]) g.drawImage(layer.image as HTMLCanvasElement, 0, 0)
+    t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 4
+    combos.set(key, t)
+  }
+  return t
 }
 
 /**

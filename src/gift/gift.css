@@ -187,6 +187,12 @@
   justify-content: flex-end;
   align-items: stretch;
   gap: 26px;
+  padding-bottom: calc(var(--safe-bottom) + 10px);
+}
+
+/* in Filmszenen sitzt die Blase klar über dem unteren Balken */
+.g-dialog.in-film {
+  padding-bottom: calc(5vh + var(--safe-bottom) + 8px);
 }
 
 .choices {
