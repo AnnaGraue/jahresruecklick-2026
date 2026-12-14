@@ -229,7 +229,7 @@ export const BRIDGE = (() => {
 /** Merkpunkte zum Orientieren: die große Eiche im Westen und der Steinkreis im Osten */
 export const OAK = (() => {
   const p = polar(rad(75), 32.5)
-  return { ...p, rot: Math.atan2(-p.x, -p.z) }
+  return { ...p, rot: Math.atan2(-p.x, -p.z), s: 2.35 }
 })()
 export const STONE_RING = (() => {
   const c = polar(rad(296), 32.5)
@@ -553,6 +553,8 @@ export const heartSpots: { id: string; x: number; z: number }[] = []
     if (!free(p.x, p.z, 0.05, 0.25)) continue
     put(nature.tufts, p, 0.7 + rnd() * 0.9, TUFTS[Math.floor(rnd() * TUFTS.length)])
   }
+  // die große Eiche: ein besonders großer Baum im selben Netz wie alle anderen (kein Zufall, damit sich sonst nichts verschiebt)
+  nature.trees.push({ x: OAK.x, y: heightAt(OAK.x, OAK.z) - 0.06, z: OAK.z, s: OAK.s, rot: OAK.rot, color: 0x5fb06a })
   // versteckte Herzen: abseits der Wege, gut verteilt
   let h = 0
   for (let tries = 0; tries < 600 && h < 12; tries++) {

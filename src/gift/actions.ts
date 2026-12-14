@@ -1066,6 +1066,25 @@ function unlockChapter(ch: Chapter, site: Site) {
   )
 }
 
+/** Fotoalbum: je offenem Ort alle Fotos; `offen` = schon gefunden */
+export function albumPages(done: string[], hearts: string[]): { id: string; ort: string; fotos: { foto: Photo; offen: boolean }[] }[] {
+  return chapters
+    .filter((c) => done.includes(c.id))
+    .map((c) => {
+      const mems = memoriesOf(c)
+      const all = foundIn(c, hearts) >= mems.length
+      const list = [
+        ...c.fotos.map((foto) => ({ foto, offen: true })),
+        ...mems.flatMap((m) => m.fotos.map((foto) => ({ foto, offen: hearts.includes(memKey(m.id)) }))),
+        ...(c.wand ?? []).map((foto) => ({ foto, offen: all })),
+      ]
+      // jedes Bild nur einmal; ist es an einer Stelle schon offen, dann zählt das
+      const fotos = list.filter((p, i) => list.findIndex((o) => o.foto.datei === p.foto.datei) === i).map((p) => ({ foto: p.foto, offen: list.some((o) => o.foto.datei === p.foto.datei && o.offen) }))
+      return { id: c.id, ort: c.ort, fotos }
+    })
+    .filter((p) => p.fotos.length)
+}
+
 export function showPhotos(all: Photo[], onEnd?: () => void) {
   // jedes Bild nur einmal
   const list = all.filter((p, i) => all.findIndex((o) => o.datei === p.datei) === i)

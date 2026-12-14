@@ -43,7 +43,7 @@ function Sleeping({ target }: { target: boolean }) {
         <mesh material={toon('#a8713f')} position-y={0.6}>
           <cylinderGeometry args={[0.07, 0.08, 1.2, 6]} />
         </mesh>
-        <TagBoard text="?" y={1.45} color={PALETTE.holz} />
+        <TagBoard text="?" y={1.45} color={PALETTE.holz} far={72} />
       </group>
       {target && (
         <group ref={marker} position-y={5.3}>
@@ -78,7 +78,7 @@ function SiteView({ site }: { site: Site }) {
           <Quarter site={site} />
           {sign && (
             <group position={[sign.x, 0, sign.z]}>
-              <TagBoard text={site.chapter.ort} y={1.75} color={PALETTE.koralle} />
+              <TagBoard text={site.chapter.ort} y={1.75} color={PALETTE.koralle} far={72} />
             </group>
           )}
         </group>

@@ -25,6 +25,8 @@ Aufwand: **klein** = etwa eine Stunde Arbeit von Claude, **mittel** = eine läng
 - **Karte nach Himmelsrichtungen (Stufe A):** Mannheim im Norden am Fluss (unser „Neckar“ mit der Brücke), der Botanische Garten (Luisenpark) direkt daneben, Marktplatz im Westen auf der anderen Flussseite, Kollersee gleich südlich der Mannheim-Gruppe im Osten, München im Südosten, Zürich im Süden beim Steg. Westen und Südwesten sind frei für Frankreich, der Norden für Berlin.
 - **Wegweiser und Merkpunkte:** an jeder Abzweigung vom Rundweg ein Wegweiser (der Name erscheint, sobald er den Ort kennt), die große Eiche mit Schaukel und Herz in der Rinde im Westen, der Steinkreis mit Blick auf den Leuchtturm im Osten. Beide stehen auch auf der Karte.
 - **Einführung von Anna:** Begrüßung am Steg, dann läuft sie voraus bis vors Haus und erklärt dort in acht kurzen Sätzen alles (ansprechen, Herzen, Briefkasten, freie Zeit, Kamera und Karte). Danach kommt der erste Brief.
+- **Fotoalbum:** in der Tasche unter „Sammlung“. Je offenem Ort eine Reihe; jedes gefundene Foto klebt von selbst ein, fehlende sind gestrichelte Felder mit Fragezeichen. Antippen zeigt die Fotos groß zum Durchblättern.
+- **Leistung:** Figuren der Freunde und Namensschilder werden auf große Entfernung nicht mehr gezeichnet. Höchstwert im Test jetzt 152 Zeichenaufrufe (vorher 166, Ziel unter 150), Dreiecke unter 300.000.
 
 Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) sind **Entwürfe** in `data/unsere-insel/spiel.json` und warten auf Annas Blick.
 
@@ -32,15 +34,14 @@ Alle neuen Texte (Pläne, Wünsche, Liebesbriefe, Gutscheine, Sätze von Anna) s
 
 | Nr. | Was | Aufwand |
 |---|---|---|
-| 1 | **Fotoalbum im Haus** zum Durchblättern, füllt sich von selbst mit jeder gefundenen Erinnerung | klein bis mittel |
-| 2 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
-| 3 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
-| 4 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
-| 5 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
-| 6 | **Erstes Date am Neckar** als eigene erste Station | mittel |
-| 7 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
-| 8 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
-| 9 | **Karte Stufe B** (nach Weihnachten): Insel länglich mit Buchten, größere Wälder, weitere Merkpunkte | mittel |
+| 1 | **Übergabe-Ordner** für Annas Webhosting, mit Passwortschutz | klein |
+| 2 | **Mannheim-Haus größer** (Küche, Schlafzimmer, großes Wohnzimmer mit riesiger Couch, Balkon, Bad, Annas Zimmer) | mittel bis groß |
+| 3 | **Vorfreude-Orte**: Frankreich bei seinen Eltern (bei Avignon, Tiny House) und Berlin (Mama, Paul, Moritz, Cousin). Sichtbar, noch nicht spielbar | mittel |
+| 4 | **Aufgaben der Freunde in der Welt**: Valle, Nick | mittel je Freund |
+| 5 | **Erstes Date am Neckar** als eigene erste Station | mittel |
+| 6 | Straßenmusik als Taler-Quelle, weitere Pläne (Wohnung in Zürich, Balkon, Musikzimmer) | klein bis mittel |
+| 7 | Sternschnuppe als kleine Szene in Nahaufnahme (bisher: Lichtspur und Wunsch-Zettel) | klein |
+| 8 | **Karte Stufe B** (nach Weihnachten): Insel länglich mit Buchten, größere Wälder, weitere Merkpunkte | mittel |
 
 Nicht bauen: drei Stufen für Können (zu umfangreich).
 

@@ -27,8 +27,10 @@ function tagTexture(text: string, color: string) {
   return t
 }
 
+const spot = new THREE.Vector3()
+
 /** Schwebendes Schild, das immer zur Kamera schaut („Du bist hier“, „Bald“) */
-export function TagBoard({ text, y, x = 0, color, bob = false }: { text: string; y: number; x?: number; color: string; bob?: boolean }) {
+export function TagBoard({ text, y, x = 0, color, bob = false, far = 0 }: { text: string; y: number; x?: number; color: string; bob?: boolean; far?: number }) {
   const ref = useRef<THREE.Mesh>(null)
   const [mat, setMat] = useState<THREE.MeshBasicMaterial | null>(null)
   useEffect(() => {
@@ -51,6 +53,12 @@ export function TagBoard({ text, y, x = 0, color, bob = false }: { text: string;
   useFrame(({ camera, clock }) => {
     const m = ref.current
     if (!m) return
+    // aus großer Entfernung ist das Schild nicht mehr lesbar: dann wird es nicht gezeichnet
+    if (far) {
+      m.getWorldPosition(spot)
+      m.visible = spot.distanceToSquared(camera.position) < far * far
+      if (!m.visible) return
+    }
     m.quaternion.copy(camera.quaternion)
     m.position.y = y + (bob ? Math.sin(clock.elapsedTime * 2) * 0.15 : 0)
   })

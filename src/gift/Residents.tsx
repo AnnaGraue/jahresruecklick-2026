@@ -57,7 +57,7 @@ function Resident({ person, index, early }: { person: Person; index: number; ear
   const pose = useMemo(makePose, [])
   const st = useRef({ init: false, x: 0, z: 0, y: 0, yaw: 0, speed: 0, path: [] as Vec[], pause: 1 + index * 1.7, waveUntil: 0, wasNear: false, posted: false, pageKey: '', pageAt: 0, tun: 0, tunAt: 0, chatFor: 0 })
 
-  useFrame(({ clock }, rawDt) => {
+  useFrame(({ clock, camera }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20)
     const t = clock.elapsedTime
     const s = st.current
@@ -169,7 +169,8 @@ function Resident({ person, index, early }: { person: Person; index: number; ear
       s.pageAt = now
     }
     const mine = !!page && page.wer === person.id && playerDist < 12
-    pose.visible = slot.shown
+    // weit weg ist die Figur nur noch ein Punkt: dann wird sie gar nicht erst gezeichnet
+    pose.visible = slot.shown && Math.hypot(camera.position.x - s.x, camera.position.z - s.z) < 78
     pose.x = s.x
     pose.y = s.y
     pose.z = s.z

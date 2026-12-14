@@ -14,7 +14,7 @@ import { BRIDGE, ISLETS, TREASURE, bridgeY, heightAt, worldField } from './world
  * der Leuchtturm auf der kleinen Insel im Osten, die Bank auf der Herzinsel,
  * die Schatztruhe neben dem Leuchtturm und das X am Strand, unter dem ihr Schlüssel liegt.
  */
-function buildBridge() {
+export function buildBridge() {
   const parts: Geo[] = []
   const n = 17
   for (let i = 0; i < n; i++) {
@@ -94,7 +94,7 @@ function buildMark() {
 }
 
 export function Landmarks() {
-  const geo = useMemo(() => ({ bridge: buildBridge(), tower: buildLighthouse(), bench: buildBench(), chest: buildChest(), mark: buildMark() }), [])
+  const geo = useMemo(() => ({ tower: buildLighthouse(), bench: buildBench(), chest: buildChest(), mark: buildMark() }), [])
   const open = useGift((s) => s.notes.includes('schatz'))
   const dug = useGift((s) => s.notes.includes('schluessel'))
   const ch = TREASURE.chest
@@ -104,7 +104,6 @@ export function Landmarks() {
   const h = ISLETS.herz
   return (
     <>
-      <mesh geometry={geo.bridge} material={solid} position={[BRIDGE.x, 0, BRIDGE.z]} rotation-y={BRIDGE.rot} castShadow receiveShadow />
       <group position={[t.x, heightAt(t.x, t.z) - 0.1, t.z]} rotation-y={Math.atan2(-t.x, -t.z)}>
         <mesh geometry={geo.tower.solid} material={solid} castShadow />
         <mesh geometry={geo.tower.glow} material={glowMaterial()} />

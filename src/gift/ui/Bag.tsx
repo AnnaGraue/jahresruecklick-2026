@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { pop } from '../../audio/sound'
-import { annaNear, giveToAnna } from '../actions'
+import { albumPages, annaNear, giveToAnna, showPhotos } from '../actions'
 import { plantHere } from '../garden'
 import { closeCard, equip, toast } from '../inventory'
-import { spiel } from '../story'
+import { photoUrl, spiel } from '../story'
 import { useGift } from '../store'
 import { FISH, STAMPS, THINGS, TOOLS, TOOL_ORDER, thingName } from '../things'
 import { TREE_NOTES } from '../world'
@@ -23,6 +23,7 @@ export function Bag() {
   const taler = useGift((s) => s.taler)
   const plans = useGift((s) => s.plans)
   const chestGot = useGift((s) => s.chest.got)
+  const done = useGift((s) => s.done)
   const mailRead = useGift((s) => s.mail.read)
   const starWishes = useGift((s) => s.starWishes)
   const outside = useGift((s) => s.scene === 'island')
@@ -45,6 +46,10 @@ export function Bag() {
   const zettel = notes.filter((n) => n.startsWith('z')).sort()
   const flaschen = notes.filter((n) => n.startsWith('f')).sort()
   const noteText = (id: string) => (id[0] === 'z' ? spiel.zettel : spiel.flaschenpost)[Number(id.slice(1))] ?? ''
+  // Fotoalbum: füllt sich mit jeder gefundenen Erinnerung
+  const album = tab === 'sammlung' ? albumPages(done, hearts) : []
+  const albumOpen = album.flatMap((p) => p.fotos.filter((f) => f.offen).map((f) => f.foto))
+  const albumAll = album.reduce((n, p) => n + p.fotos.length, 0)
   // Gutscheine: aus erfüllten Plänen, aus Truhen und aus dem Schatz
   const vouchers = [
     ...spiel.kasse.plaene.filter((pl) => pl.gutschein && plans.includes(pl.id)).map((pl) => pl.gutschein!),
@@ -148,6 +153,41 @@ export function Bag() {
 
         {tab === 'sammlung' && (
           <>
+            <div className="bag-label">
+              Unser Fotoalbum{albumAll ? ` ${albumOpen.length}/${albumAll}` : ''}
+            </div>
+            {album.length ? (
+              album.map((page) => (
+                <div className="album-page" key={page.id}>
+                  <div className="album-ort">{page.ort}</div>
+                  <div className="album-strip">
+                    {page.fotos.map((f) =>
+                      f.offen ? (
+                        <button
+                          key={f.foto.datei}
+                          className="album-pic"
+                          aria-label={f.foto.notiz}
+                          onClick={() => {
+                            pop(1.3)
+                            const i = albumOpen.indexOf(f.foto)
+                            useGift.setState({ bagOpen: false })
+                            showPhotos([...albumOpen.slice(i), ...albumOpen.slice(0, i)])
+                          }}
+                        >
+                          <img src={photoUrl(f.foto.datei)} alt="" loading="lazy" />
+                        </button>
+                      ) : (
+                        <div key={f.foto.datei} className="album-pic leer">
+                          ?
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="bag-empty">Hier kleben bald unsere Fotos: eins für jede Erinnerung, die du findest.</p>
+            )}
             <div className="bag-label">
               Briefe von {anna} {mailRead.length}/{spiel.liebespost.briefe.length}
             </div>

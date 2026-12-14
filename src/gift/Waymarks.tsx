@@ -4,14 +4,13 @@ import * as THREE from 'three'
 import { PALETTE } from '../config'
 import { toon } from '../materials/toon'
 import { TagBoard } from '../scene/TagBoard'
-import { crownGeo } from './flora'
 import { fuse, place, tint, type Geo } from './geo'
+import { buildBridge } from './Landmarks'
 import { B, C, K, WOOD } from './Quarters'
 import { runtime } from './runtime'
 import { heartGeometry } from './shapes'
 import { currentChapter, useGift } from './store'
-import { leafTex } from './textures'
-import { OAK, STONE_RING, heightAt, signposts } from './world'
+import { BRIDGE, OAK, STONE_RING, heightAt, signposts } from './world'
 
 const BARK = '#7a5a3c'
 const STONE = '#b9b2a6'
@@ -29,20 +28,14 @@ function signpost(): Geo[] {
   ]
 }
 
-/** Die große Eiche: dicker Stamm, drei Äste, an einem hängt eine Schaukel */
-function oakTrunk(): Geo[] {
+/** An der großen Eiche (der Baum selbst steht bei den anderen Bäumen): ein Ast mit Schaukel und ein Herz in der Rinde */
+function oakExtras(): Geo[] {
   return [
-    C(0.44, 0.8, 3.5, BARK, [0, 1.75, 0], 9),
-    C(0.8, 1.08, 0.36, BARK, [0, 0.18, 0], 9),
     C(0.15, 0.24, 2.6, BARK, [0, 3.05, 1.25], 6, [Math.PI / 2 - 0.12, 0, 0]),
-    C(0.14, 0.22, 2.2, BARK, [-0.95, 3.5, -0.4], 6, [0.2, 0, 0.9]),
-    C(0.14, 0.22, 2.2, BARK, [0.95, 3.6, -0.3], 6, [0.15, 0, -0.9]),
-    // Schaukel
     B(0.035, 2.3, 0.035, '#e9dcc0', [-0.36, 1.8, 2.05]),
     B(0.035, 2.3, 0.035, '#e9dcc0', [0.36, 1.8, 2.05]),
     B(0.92, 0.07, 0.3, WOOD, [0, 0.66, 2.05]),
-    // ein Herz in der Rinde
-    tint(place(heartGeometry().clone(), { p: [0, 1.5, 0.63], s: [0.2, 0.2, 0.1] }), PALETTE.koralle),
+    tint(place(heartGeometry().clone(), { p: [0, 1.5, 0.44], s: [0.2, 0.2, 0.1] }), PALETTE.koralle),
   ]
 }
 
@@ -61,14 +54,18 @@ function stoneRing(): Geo[] {
 
 /**
  * Merkpunkte, an denen er sich orientieren kann: Wegweiser an jeder Abzweigung,
- * die große Eiche mit der Schaukel und der Steinkreis. Alles Feste ist ein einziges Netz.
+ * die Schaukel an der großen Eiche und der Steinkreis. Zusammen mit der Brücke ist das ein einziges Netz.
  */
 export function Waymarks() {
+  // Brücke, Wegweiser, Schaukel und Steinkreis: zusammen ein einziges Netz
   const geo = useMemo(
-    () => ({
-      solid: fuse([...signposts.map((sp) => at(signpost(), sp.x, sp.z, sp.rot, -0.03)), at(oakTrunk(), OAK.x, OAK.z, OAK.rot, -0.05), ...stoneRing()]),
-      crown: tint(place(crownGeo(), { s: 2.35 }), '#74b552', 0.34),
-    }),
+    () =>
+      fuse([
+        place(buildBridge(), { p: [BRIDGE.x, 0, BRIDGE.z], r: [0, BRIDGE.rot, 0] }),
+        ...signposts.map((sp) => at(signpost(), sp.x, sp.z, sp.rot, -0.03)),
+        at(oakExtras(), OAK.x, OAK.z, OAK.rot, -0.05),
+        ...stoneRing(),
+      ]),
     [],
   )
   const done = useGift((s) => s.done)
@@ -87,11 +84,9 @@ export function Waymarks() {
   })
   const show = near ? near.split(',').map(Number) : []
   const solid = toon('#ffffff', { vertexColors: true, season: 'snow' })
-  const leaf = toon('#ffffff', { vertexColors: true, wind: 0.012, map: leafTex(), fade: true, season: 'leaf' })
   return (
     <>
-      <mesh geometry={geo.solid} material={solid} castShadow receiveShadow />
-      <mesh geometry={geo.crown} material={leaf} position={[OAK.x, heightAt(OAK.x, OAK.z) - 0.3, OAK.z]} rotation-y={OAK.rot} castShadow />
+      <mesh geometry={geo} material={solid} castShadow receiveShadow />
       {show.map((i) => {
         const sp = signposts[i]
         if (!done.includes(sp.site.id) && goal !== sp.site.id) return null
